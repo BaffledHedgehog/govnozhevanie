@@ -1,0 +1,34 @@
+{
+  "seedA": 1906593179,
+  "importedFeatureSources": 11,
+  "importedStructureSources": 7,
+  "nativePlacedFeatures": 62,
+  "nativeStructures": 24,
+  "templateCount": 293,
+  "chunks": [
+    {
+      "world": "govnoshevanie2:nexus/bwo3k0/world",
+      "x": 0,
+      "z": 0,
+      "fullGenerationMs": 1475,
+      "nonAirBlocks": 26912
+    },
+    {
+      "world": "govnoshevanie2:nexus/bwo3k0/world",
+      "x": 1,
+      "z": 1,
+      "fullGenerationMs": 800,
+      "nonAirBlocks": 36286
+    }
+  ],
+  "seedB": 597554235,
+  "templateCacheAfterBOpen": 321,
+  "templateCacheAfterAClose": 0,
+  "structureBiomeHolderIdentityMatches": 3,
+  "templateCacheAfterAReopen": 293,
+  "cleanupComplete": true,
+  "status": "PASS",
+  "error": "",
+  "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf",
+  "world_and_ledger_saved": true
+}

@@ -1,0 +1,833 @@
+{
+  "status": "PASS",
+  "checks": [
+    "fresh-JVM restore retains identical imported feature IDs",
+    "fresh-JVM restore retains identical imported structure IDs",
+    "fresh-JVM restore retains identical imported template definitions",
+    "fresh-JVM restore retains source receipt JSON"
+  ],
+  "failures": [],
+  "error": "",
+  "details": {
+    "saved_receipt": {
+      "schema": 1,
+      "projects": [
+        {
+          "id": "arboria",
+          "sha256": "930b6b287fb428b298a67ff3ca8d9fd7ca7bf7de6fdaec5a3feaaae453596f09",
+          "revision": "unZF8tmM",
+          "url": "https://modrinth.com/datapack/arboria",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "arboria:snowy_plains/andesite/slope",
+              "id": "govnoshevanie2:nexus/gvztek/import/arboria/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "arboria:windswept_hills/fallen_trees/north_layer_2",
+              "id": "govnoshevanie2:nexus/gvztek/import/arboria/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "arboria:taiga/podzol/blobs",
+              "id": "govnoshevanie2:nexus/gvztek/import/arboria/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "arboria:fallen_tree/trunk/spruce_z",
+              "id": "govnoshevanie2:nexus/gvztek/import/arboria/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [],
+          "features": 4,
+          "structures": 0
+        },
+        {
+          "id": "better-cave-worlds",
+          "sha256": "525da946e82ac61e011a6a12957b0968f6cd76f71bb8d6019c9a45c27b304e9f",
+          "revision": "t3RtQTC2",
+          "url": "https://modrinth.com/datapack/better-cave-worlds",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "minecraft:sea_pickle",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-cave-worlds/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "minecraft:trees_badlands",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-cave-worlds/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "minecraft:spruce_on_snow",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-cave-worlds/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "minecraft:trees_meadow",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-cave-worlds/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [
+            {
+              "source_id": "minecraft:trail_ruins",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-cave-worlds/structure/0"
+            },
+            {
+              "source_id": "minecraft:village_snowy",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-cave-worlds/structure/1"
+            }
+          ],
+          "features": 4,
+          "structures": 2
+        },
+        {
+          "id": "better-lush-caves",
+          "sha256": "977c86bbdcac6370db4d7b709fbe70c3d162b316cad32961ef5d36055e6f58ef",
+          "revision": "FTd1bWvS",
+          "url": "https://modrinth.com/datapack/better-lush-caves",
+          "license": "Apache-2.0",
+          "accepted_features": [
+            {
+              "source_id": "minecraft:aquifer_seagrass",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-lush-caves/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "minecraft:aquifer_dripleaf",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-lush-caves/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "minecraft:waterlily_cave",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-lush-caves/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "minecraft:lush_caves_grass",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-lush-caves/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [],
+          "features": 4,
+          "structures": 0
+        },
+        {
+          "id": "better-trees",
+          "sha256": "edd5c13e4b0bc5bf66bf95a6427fa980855114bf97580df937e47f0d972ce1d6",
+          "revision": "xoBqxOVe",
+          "url": "https://modrinth.com/datapack/better-trees",
+          "license": "Apache-2.0",
+          "accepted_features": [
+            {
+              "source_id": "better_trees:trees/jungle_no_vine/branches",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-trees/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "minecraft:mega_jungle_tree",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-trees/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "better_trees:trees/acacia",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-trees/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "better_trees:trees/mega_pine/tree",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-trees/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [],
+          "features": 4,
+          "structures": 0
+        },
+        {
+          "id": "dense-trees",
+          "sha256": "dd615a0ededce2361ab4ca84cdadaf8d29e42d2efb9f562312e03306e4beb53b",
+          "revision": "oeovtkSo",
+          "url": "https://modrinth.com/mod/dense-trees",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "densetrees:dense_birch_bees_0002_leaf_litter",
+              "id": "govnoshevanie2:nexus/gvztek/import/dense-trees/placed/0",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [],
+          "features": 1,
+          "structures": 0
+        },
+        {
+          "id": "dusk-worldgen",
+          "sha256": "8f145e9ae1d1c4f9723e26d0dd72214b75d19b774f8c5cbbfa46416e7c70404b",
+          "revision": "UkBVvBcp",
+          "url": "https://modrinth.com/datapack/dusk-worldgen-datapack",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "minecraft:cherry",
+              "id": "govnoshevanie2:nexus/gvztek/import/dusk-worldgen/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "minceraft:structures/mangrove_village_center",
+              "id": "govnoshevanie2:nexus/gvztek/import/dusk-worldgen/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "minceraft:trees_warm_plains",
+              "id": "govnoshevanie2:nexus/gvztek/import/dusk-worldgen/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "minceraft:tall_mangrove_frozen_checked",
+              "id": "govnoshevanie2:nexus/gvztek/import/dusk-worldgen/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [
+            {
+              "source_id": "minceraft:village_swamp",
+              "id": "govnoshevanie2:nexus/gvztek/import/dusk-worldgen/structure/2"
+            },
+            {
+              "source_id": "minceraft:village_mangrove_swamp",
+              "id": "govnoshevanie2:nexus/gvztek/import/dusk-worldgen/structure/3"
+            }
+          ],
+          "features": 4,
+          "structures": 2
+        },
+        {
+          "id": "end-caves",
+          "sha256": "21b9ce2799174a26c348a11813a5c0e09a59d86b1b6ac9531e929e2dbb6d6697",
+          "revision": "rKJpZQJp",
+          "url": "https://modrinth.com/mod/end-caves",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "minecraft:chorus_plant",
+              "id": "govnoshevanie2:nexus/gvztek/import/end-caves/placed/0",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [
+            {
+              "source_id": "end_caves:end_fountain_hole",
+              "id": "govnoshevanie2:nexus/gvztek/import/end-caves/structure/4"
+            }
+          ],
+          "features": 1,
+          "structures": 1
+        },
+        {
+          "id": "many-flowers",
+          "sha256": "087d8df286ab9db28bf2ee62627799a18c4199e50d475cad5cca66ff2d837644",
+          "revision": "lbij6f9F",
+          "url": "https://modrinth.com/mod/many-flowers",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "many_flowers:gold_flower_placed",
+              "id": "govnoshevanie2:nexus/gvztek/import/many-flowers/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "many_flowers:bone_flower_placed",
+              "id": "govnoshevanie2:nexus/gvztek/import/many-flowers/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "many_flowers:coal_flower_placed",
+              "id": "govnoshevanie2:nexus/gvztek/import/many-flowers/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "many_flowers:diamond_flower_placed",
+              "id": "govnoshevanie2:nexus/gvztek/import/many-flowers/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [],
+          "features": 4,
+          "structures": 0
+        },
+        {
+          "id": "old-biomes",
+          "sha256": "912884c6ce005cfa3d27ad793e735392e1fa74424673201e766e7c4b2533f484",
+          "revision": "CYADcuHu",
+          "url": "https://modrinth.com/mod/old-biomes",
+          "license": "Apache-2.0",
+          "accepted_features": [
+            {
+              "source_id": "old_bioms:seastree_1",
+              "id": "govnoshevanie2:nexus/gvztek/import/old-biomes/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "old_bioms:rainforest_tree",
+              "id": "govnoshevanie2:nexus/gvztek/import/old-biomes/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "old_bioms:rainforestfern",
+              "id": "govnoshevanie2:nexus/gvztek/import/old-biomes/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "old_bioms:birch",
+              "id": "govnoshevanie2:nexus/gvztek/import/old-biomes/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [],
+          "features": 4,
+          "structures": 0
+        },
+        {
+          "id": "ornamental-plants",
+          "sha256": "73329589085b322a2621941a4a56578e94476f7a3d75b6caeb3fd037458d1db9",
+          "revision": "mJzEjuT8",
+          "url": "https://modrinth.com/mod/ornamental-plants",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "ornamental_plants:glowstone_grass",
+              "id": "govnoshevanie2:nexus/gvztek/import/ornamental-plants/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "ornamental_plants:stone_placed",
+              "id": "govnoshevanie2:nexus/gvztek/import/ornamental-plants/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "ornamental_plants:orange_osmanthus",
+              "id": "govnoshevanie2:nexus/gvztek/import/ornamental-plants/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "ornamental_plants:moth_orchid_grove_placed",
+              "id": "govnoshevanie2:nexus/gvztek/import/ornamental-plants/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [
+            {
+              "source_id": "ornamental_plants:mount_mei_tudi_temple",
+              "id": "govnoshevanie2:nexus/gvztek/import/ornamental-plants/structure/5"
+            },
+            {
+              "source_id": "ornamental_plants:xiangxue_pavilion",
+              "id": "govnoshevanie2:nexus/gvztek/import/ornamental-plants/structure/6"
+            }
+          ],
+          "features": 4,
+          "structures": 2
+        },
+        {
+          "id": "snowy-ruins",
+          "sha256": "bcb9198d93a0f1d185fc8ed0b6df7302516a52d8cdab7494f09fd149de37d079",
+          "revision": "vgF0ToES",
+          "url": "https://modrinth.com/datapack/snowy-ruins",
+          "license": "MIT",
+          "accepted_features": [],
+          "accepted_structures": [
+            {
+              "source_id": "sr:snowy_ruins",
+              "id": "govnoshevanie2:nexus/gvztek/import/snowy-ruins/structure/7"
+            }
+          ],
+          "features": 0,
+          "structures": 1
+        },
+        {
+          "id": "terrabiomes",
+          "sha256": "0833bfa263a78111dc95885bb64b6483a7e39348cdd9ea16fb4358770cd53edb",
+          "revision": "KkG9L31H",
+          "url": "https://modrinth.com/datapack/terrabiomes",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "terrabiomes:grassland/bushes/medium",
+              "id": "govnoshevanie2:nexus/gvztek/import/terrabiomes/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "terrabiomes:grassland/bushes/small",
+              "id": "govnoshevanie2:nexus/gvztek/import/terrabiomes/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "terrabiomes:maple/tree",
+              "id": "govnoshevanie2:nexus/gvztek/import/terrabiomes/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "terrabiomes:ice_swamp/surface",
+              "id": "govnoshevanie2:nexus/gvztek/import/terrabiomes/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [
+            {
+              "source_id": "travelers-adventures:cavern",
+              "id": "govnoshevanie2:nexus/gvztek/import/terrabiomes/structure/8"
+            },
+            {
+              "source_id": "travelers-adventures:fortress",
+              "id": "govnoshevanie2:nexus/gvztek/import/terrabiomes/structure/9"
+            }
+          ],
+          "features": 4,
+          "structures": 2
+        },
+        {
+          "id": "unwrecked-ships",
+          "sha256": "a5db6e5fe9d6daf8bd906bd0b660ca4c98ada9e4ee9390f7da558ebf24400de8",
+          "revision": "FrJNgD2B",
+          "url": "https://modrinth.com/mod/unwrecked-ships",
+          "license": "MIT",
+          "accepted_features": [],
+          "accepted_structures": [
+            {
+              "source_id": "unwrecked_ships:nether_ship",
+              "id": "govnoshevanie2:nexus/gvztek/import/unwrecked-ships/structure/10"
+            }
+          ],
+          "features": 0,
+          "structures": 1
+        }
+      ],
+      "rejected": [
+        {
+          "source": "unwrecked-ships",
+          "kind": "structure",
+          "id": "unwrecked_ships:ship",
+          "reason": "Tried to read NBT tag that was too big; tried to allocate: 2295198 + 12 bytes where max allowed: 2295203"
+        }
+      ],
+      "template_accounted_bytes": 76557392
+    },
+    "restore_receipt": {
+      "schema": 1,
+      "projects": [
+        {
+          "id": "arboria",
+          "sha256": "930b6b287fb428b298a67ff3ca8d9fd7ca7bf7de6fdaec5a3feaaae453596f09",
+          "revision": "unZF8tmM",
+          "url": "https://modrinth.com/datapack/arboria",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "arboria:snowy_plains/andesite/slope",
+              "id": "govnoshevanie2:nexus/gvztek/import/arboria/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "arboria:windswept_hills/fallen_trees/north_layer_2",
+              "id": "govnoshevanie2:nexus/gvztek/import/arboria/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "arboria:taiga/podzol/blobs",
+              "id": "govnoshevanie2:nexus/gvztek/import/arboria/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "arboria:fallen_tree/trunk/spruce_z",
+              "id": "govnoshevanie2:nexus/gvztek/import/arboria/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [],
+          "features": 4,
+          "structures": 0
+        },
+        {
+          "id": "better-cave-worlds",
+          "sha256": "525da946e82ac61e011a6a12957b0968f6cd76f71bb8d6019c9a45c27b304e9f",
+          "revision": "t3RtQTC2",
+          "url": "https://modrinth.com/datapack/better-cave-worlds",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "minecraft:sea_pickle",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-cave-worlds/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "minecraft:trees_badlands",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-cave-worlds/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "minecraft:spruce_on_snow",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-cave-worlds/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "minecraft:trees_meadow",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-cave-worlds/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [
+            {
+              "source_id": "minecraft:trail_ruins",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-cave-worlds/structure/0"
+            },
+            {
+              "source_id": "minecraft:village_snowy",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-cave-worlds/structure/1"
+            }
+          ],
+          "features": 4,
+          "structures": 2
+        },
+        {
+          "id": "better-lush-caves",
+          "sha256": "977c86bbdcac6370db4d7b709fbe70c3d162b316cad32961ef5d36055e6f58ef",
+          "revision": "FTd1bWvS",
+          "url": "https://modrinth.com/datapack/better-lush-caves",
+          "license": "Apache-2.0",
+          "accepted_features": [
+            {
+              "source_id": "minecraft:aquifer_seagrass",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-lush-caves/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "minecraft:aquifer_dripleaf",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-lush-caves/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "minecraft:waterlily_cave",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-lush-caves/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "minecraft:lush_caves_grass",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-lush-caves/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [],
+          "features": 4,
+          "structures": 0
+        },
+        {
+          "id": "better-trees",
+          "sha256": "edd5c13e4b0bc5bf66bf95a6427fa980855114bf97580df937e47f0d972ce1d6",
+          "revision": "xoBqxOVe",
+          "url": "https://modrinth.com/datapack/better-trees",
+          "license": "Apache-2.0",
+          "accepted_features": [
+            {
+              "source_id": "better_trees:trees/jungle_no_vine/branches",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-trees/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "minecraft:mega_jungle_tree",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-trees/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "better_trees:trees/acacia",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-trees/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "better_trees:trees/mega_pine/tree",
+              "id": "govnoshevanie2:nexus/gvztek/import/better-trees/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [],
+          "features": 4,
+          "structures": 0
+        },
+        {
+          "id": "dense-trees",
+          "sha256": "dd615a0ededce2361ab4ca84cdadaf8d29e42d2efb9f562312e03306e4beb53b",
+          "revision": "oeovtkSo",
+          "url": "https://modrinth.com/mod/dense-trees",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "densetrees:dense_birch_bees_0002_leaf_litter",
+              "id": "govnoshevanie2:nexus/gvztek/import/dense-trees/placed/0",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [],
+          "features": 1,
+          "structures": 0
+        },
+        {
+          "id": "dusk-worldgen",
+          "sha256": "8f145e9ae1d1c4f9723e26d0dd72214b75d19b774f8c5cbbfa46416e7c70404b",
+          "revision": "UkBVvBcp",
+          "url": "https://modrinth.com/datapack/dusk-worldgen-datapack",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "minecraft:cherry",
+              "id": "govnoshevanie2:nexus/gvztek/import/dusk-worldgen/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "minceraft:structures/mangrove_village_center",
+              "id": "govnoshevanie2:nexus/gvztek/import/dusk-worldgen/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "minceraft:trees_warm_plains",
+              "id": "govnoshevanie2:nexus/gvztek/import/dusk-worldgen/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "minceraft:tall_mangrove_frozen_checked",
+              "id": "govnoshevanie2:nexus/gvztek/import/dusk-worldgen/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [
+            {
+              "source_id": "minceraft:village_swamp",
+              "id": "govnoshevanie2:nexus/gvztek/import/dusk-worldgen/structure/2"
+            },
+            {
+              "source_id": "minceraft:village_mangrove_swamp",
+              "id": "govnoshevanie2:nexus/gvztek/import/dusk-worldgen/structure/3"
+            }
+          ],
+          "features": 4,
+          "structures": 2
+        },
+        {
+          "id": "end-caves",
+          "sha256": "21b9ce2799174a26c348a11813a5c0e09a59d86b1b6ac9531e929e2dbb6d6697",
+          "revision": "rKJpZQJp",
+          "url": "https://modrinth.com/mod/end-caves",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "minecraft:chorus_plant",
+              "id": "govnoshevanie2:nexus/gvztek/import/end-caves/placed/0",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [
+            {
+              "source_id": "end_caves:end_fountain_hole",
+              "id": "govnoshevanie2:nexus/gvztek/import/end-caves/structure/4"
+            }
+          ],
+          "features": 1,
+          "structures": 1
+        },
+        {
+          "id": "many-flowers",
+          "sha256": "087d8df286ab9db28bf2ee62627799a18c4199e50d475cad5cca66ff2d837644",
+          "revision": "lbij6f9F",
+          "url": "https://modrinth.com/mod/many-flowers",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "many_flowers:gold_flower_placed",
+              "id": "govnoshevanie2:nexus/gvztek/import/many-flowers/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "many_flowers:bone_flower_placed",
+              "id": "govnoshevanie2:nexus/gvztek/import/many-flowers/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "many_flowers:coal_flower_placed",
+              "id": "govnoshevanie2:nexus/gvztek/import/many-flowers/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "many_flowers:diamond_flower_placed",
+              "id": "govnoshevanie2:nexus/gvztek/import/many-flowers/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [],
+          "features": 4,
+          "structures": 0
+        },
+        {
+          "id": "old-biomes",
+          "sha256": "912884c6ce005cfa3d27ad793e735392e1fa74424673201e766e7c4b2533f484",
+          "revision": "CYADcuHu",
+          "url": "https://modrinth.com/mod/old-biomes",
+          "license": "Apache-2.0",
+          "accepted_features": [
+            {
+              "source_id": "old_bioms:seastree_1",
+              "id": "govnoshevanie2:nexus/gvztek/import/old-biomes/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "old_bioms:rainforest_tree",
+              "id": "govnoshevanie2:nexus/gvztek/import/old-biomes/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "old_bioms:rainforestfern",
+              "id": "govnoshevanie2:nexus/gvztek/import/old-biomes/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "old_bioms:birch",
+              "id": "govnoshevanie2:nexus/gvztek/import/old-biomes/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [],
+          "features": 4,
+          "structures": 0
+        },
+        {
+          "id": "ornamental-plants",
+          "sha256": "73329589085b322a2621941a4a56578e94476f7a3d75b6caeb3fd037458d1db9",
+          "revision": "mJzEjuT8",
+          "url": "https://modrinth.com/mod/ornamental-plants",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "ornamental_plants:glowstone_grass",
+              "id": "govnoshevanie2:nexus/gvztek/import/ornamental-plants/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "ornamental_plants:stone_placed",
+              "id": "govnoshevanie2:nexus/gvztek/import/ornamental-plants/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "ornamental_plants:orange_osmanthus",
+              "id": "govnoshevanie2:nexus/gvztek/import/ornamental-plants/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "ornamental_plants:moth_orchid_grove_placed",
+              "id": "govnoshevanie2:nexus/gvztek/import/ornamental-plants/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [
+            {
+              "source_id": "ornamental_plants:mount_mei_tudi_temple",
+              "id": "govnoshevanie2:nexus/gvztek/import/ornamental-plants/structure/5"
+            },
+            {
+              "source_id": "ornamental_plants:xiangxue_pavilion",
+              "id": "govnoshevanie2:nexus/gvztek/import/ornamental-plants/structure/6"
+            }
+          ],
+          "features": 4,
+          "structures": 2
+        },
+        {
+          "id": "snowy-ruins",
+          "sha256": "bcb9198d93a0f1d185fc8ed0b6df7302516a52d8cdab7494f09fd149de37d079",
+          "revision": "vgF0ToES",
+          "url": "https://modrinth.com/datapack/snowy-ruins",
+          "license": "MIT",
+          "accepted_features": [],
+          "accepted_structures": [
+            {
+              "source_id": "sr:snowy_ruins",
+              "id": "govnoshevanie2:nexus/gvztek/import/snowy-ruins/structure/7"
+            }
+          ],
+          "features": 0,
+          "structures": 1
+        },
+        {
+          "id": "terrabiomes",
+          "sha256": "0833bfa263a78111dc95885bb64b6483a7e39348cdd9ea16fb4358770cd53edb",
+          "revision": "KkG9L31H",
+          "url": "https://modrinth.com/datapack/terrabiomes",
+          "license": "MIT",
+          "accepted_features": [
+            {
+              "source_id": "terrabiomes:grassland/bushes/medium",
+              "id": "govnoshevanie2:nexus/gvztek/import/terrabiomes/placed/0",
+              "stage": 9
+            },
+            {
+              "source_id": "terrabiomes:grassland/bushes/small",
+              "id": "govnoshevanie2:nexus/gvztek/import/terrabiomes/placed/1",
+              "stage": 9
+            },
+            {
+              "source_id": "terrabiomes:maple/tree",
+              "id": "govnoshevanie2:nexus/gvztek/import/terrabiomes/placed/2",
+              "stage": 9
+            },
+            {
+              "source_id": "terrabiomes:ice_swamp/surface",
+              "id": "govnoshevanie2:nexus/gvztek/import/terrabiomes/placed/3",
+              "stage": 9
+            }
+          ],
+          "accepted_structures": [
+            {
+              "source_id": "travelers-adventures:cavern",
+              "id": "govnoshevanie2:nexus/gvztek/import/terrabiomes/structure/8"
+            },
+            {
+              "source_id": "travelers-adventures:fortress",
+              "id": "govnoshevanie2:nexus/gvztek/import/terrabiomes/structure/9"
+            }
+          ],
+          "features": 4,
+          "structures": 2
+        },
+        {
+          "id": "unwrecked-ships",
+          "sha256": "a5db6e5fe9d6daf8bd906bd0b660ca4c98ada9e4ee9390f7da558ebf24400de8",
+          "revision": "FrJNgD2B",
+          "url": "https://modrinth.com/mod/unwrecked-ships",
+          "license": "MIT",
+          "accepted_features": [],
+          "accepted_structures": [
+            {
+              "source_id": "unwrecked_ships:nether_ship",
+              "id": "govnoshevanie2:nexus/gvztek/import/unwrecked-ships/structure/10"
+            }
+          ],
+          "features": 0,
+          "structures": 1
+        }
+      ],
+      "rejected": [
+        {
+          "source": "unwrecked-ships",
+          "kind": "structure",
+          "id": "unwrecked_ships:ship",
+          "reason": "Tried to read NBT tag that was too big; tried to allocate: 2295198 + 12 bytes where max allowed: 2295203"
+        }
+      ],
+      "template_accounted_bytes": 76557392
+    }
+  },
+  "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf",
+  "world_and_ledger_saved": true
+}

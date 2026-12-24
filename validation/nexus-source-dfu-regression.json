@@ -1,0 +1,75 @@
+{
+  "summary": {
+    "status": "PASS",
+    "source_count": 1,
+    "codec_accepted_source_count": 1,
+    "codec_accepted_feature_count": 0,
+    "codec_accepted_structure_count": 1,
+    "assigned_role_accepted_source_count": 1,
+    "material_analogs_enabled": true,
+    "published_server_registries": false,
+    "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf",
+    "audit_validator_sha256": "6aa8d4d2283114a389803086201f4e53fdd970eab577bfa3f427318ac47cf0ba",
+    "checkpoint_directory": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\native-dfu-regression\\checkpoints",
+    "accepted_catalog": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\native-dfu-regression\\catalog.json",
+    "report": "D:\\servers_mew\\govnozhevanie\\.tools\\ronin-check\\content-edge-nexus-catalog-audit.json"
+  },
+  "details": {
+    "status": "PASS",
+    "catalog": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\batch-v4\\audit-dfu-regression.json",
+    "source_count": 1,
+    "codec_accepted_source_count": 1,
+    "codec_accepted_feature_count": 0,
+    "codec_accepted_structure_count": 1,
+    "assigned_role_accepted_source_count": 1,
+    "rejection_count": 0,
+    "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf",
+    "audit_validator_sha256": "6aa8d4d2283114a389803086201f4e53fdd970eab577bfa3f427318ac47cf0ba",
+    "material_analogs_enabled": true,
+    "physical_placement": "not_checked",
+    "published_server_registries": false,
+    "server_registry_access_identity_unchanged": true,
+    "server_registry_ids_and_counts_unchanged": true,
+    "server_registry_version_unchanged": true,
+    "server_registry_snapshot_before": {
+      "registry_count": 147,
+      "entry_count": 9486,
+      "sha256": "1d4a14f9e662e946f8e6afee2b862e5085b7cab5a19be7cb307567344f83633d"
+    },
+    "server_registry_snapshot_after": {
+      "registry_count": 147,
+      "entry_count": 9486,
+      "sha256": "1d4a14f9e662e946f8e6afee2b862e5085b7cab5a19be7cb307567344f83633d"
+    },
+    "inline_only_custom_block_tag_fixture": {
+      "passed": true,
+      "flattened": true,
+      "native_codec_accepted": true,
+      "codec_error": "",
+      "source_tag": "gv2_import_probe:source_only",
+      "expanded_value": {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "minecraft:stone",
+          "minecraft:andesite",
+          "minecraft:dirt"
+        ]
+      }
+    },
+    "sources": [
+      {
+        "id": "modrinth-gtiduvss-10997fe4",
+        "revision": "9bbA23fu",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 1,
+        "accepted_features": 0,
+        "accepted_structures": 1,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      }
+    ],
+    "error_samples": []
+  }
+}

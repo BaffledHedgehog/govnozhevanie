@@ -28,6 +28,8 @@ server/config/bStats/
 server/server.properties
 *.tmp
 /sftp.txt
+/config/govnoshevanie2/nexus-import/
+/server/config/govnoshevanie2/nexus-import/
 server/config/EasyAuth/*.db*
 
 server/.lss/

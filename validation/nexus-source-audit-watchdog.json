@@ -1,0 +1,31 @@
+{
+  "status": "FAIL",
+  "phase": "offline_native_catalog_audit",
+  "cause": "Native structure DataFixer exceeded a 60-second server tick; watchdog stopped isolated test server.",
+  "progress_at_failure": {
+    "phase": "project_complete",
+    "processed_projects": 290,
+    "total_projects": 732,
+    "accepted_features": 2144,
+    "accepted_structures": 390,
+    "rejections": 2629,
+    "last_completed_source": "modrinth-gtgvkb2h-3a47ec07"
+  },
+  "active_source": "modrinth-gtiduvss-10997fe4",
+  "source_title": "Desert Pillager Wall",
+  "template": {
+    "data_version": 3465,
+    "uncompressed_bytes": 206117,
+    "size": [
+      29,
+      19,
+      9
+    ],
+    "blocks": 4959,
+    "entities": 12
+  },
+  "tested_mod_sha256": "df8df57eca4c61bbb96acc7d86af274929b271580cba3cd815a3637c38cb0ecf",
+  "world_and_ledger_saved": true,
+  "main_server_touched": false,
+  "required_fix": "Offline worker upgrade and current-data-version template output; no legacy structure DFU in normal dimension creation."
+}

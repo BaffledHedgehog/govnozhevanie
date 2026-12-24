@@ -27,7 +27,7 @@ MAX_TOTAL_OUTPUT = 32 * 1024 * 1024
 MAX_RELEVANT_INPUT = 64 * 1024 * 1024
 MAX_FEATURES_PER_SOURCE = 64
 MAX_UNSUPPORTED_STAGE_REFS = 256
-IMPORTER_SCHEMA = 4
+IMPORTER_SCHEMA = 5
 GENERATION_STEPS = {
     "raw_generation": 0, "lakes": 1, "local_modifications": 2,
     "underground_structures": 3, "surface_structures": 4,
@@ -167,10 +167,13 @@ def main() -> int:
     feature_rejections: list[dict] = []
     configured_features: dict[str, dict] = {}
     placed_features: dict[str, dict] = {}
+    rejected_placed_features: dict[str, str] = {}
+    rejected_configured_features: dict[str, str] = {}
     structure_defs: dict[str, dict] = {}
     pools: dict[str, dict] = {}
     processors: dict[str, dict] = {}
     templates: dict[str, dict] = {}
+    template_infos: dict[str, tuple[str, str]] = {}
     source_block_tags: dict[str, dict] = {}
     source_block_tag_paths: dict[str, str] = {}
     block_tag_path_aliases: list[dict] = []
@@ -180,6 +183,11 @@ def main() -> int:
     source_stage_warnings: list[dict] = []
     ignored_trailing_empty_source_stages: list[dict] = []
     unsupported_stage_by_feature: dict[str, list[dict]] = {}
+    resource_rejections: list[dict] = []
+    resource_warnings: list[dict] = []
+    rejected_templates: dict[str, str] = {}
+    rejected_pools: dict[str, str] = {}
+    rejected_processors: dict[str, str] = {}
     try:
         import nbtlib
     except ImportError:
@@ -192,6 +200,23 @@ def main() -> int:
         relevant_input_bytes += size
         if relevant_input_bytes > MAX_RELEVANT_INPUT:
             fail(f"relevant uncompressed source data exceeds 64 MiB while reading {path}")
+
+    def read_json_resource(zf: zipfile.ZipFile, info: zipfile.ZipInfo, path: str,
+                           kind: str, warning_only: bool = False) -> tuple[bytes | None, object | None]:
+        try:
+            raw = read_bounded(zf, info, MAX_JSON)
+        except ValueError as exc:
+            (resource_warnings if warning_only else resource_rejections).append(
+                {"source_path": path, "kind": kind, "reason": str(exc)[:500]})
+            return None, None
+        account_relevant(len(raw), path)
+        try:
+            value = json.loads(raw.decode("utf-8-sig"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            (resource_warnings if warning_only else resource_rejections).append(
+                {"source_path": path, "kind": kind, "reason": f"invalid UTF-8/JSON: {exc}"[:500]})
+            return None, None
+        return raw, value
 
     with zipfile.ZipFile(args.archive) as zf:
         entries = zf.infolist()
@@ -209,12 +234,9 @@ def main() -> int:
             desc = registry_file(path)
             if (len(path.parts) >= 5 and path.parts[0] == "data" and
                     path.parts[2:4] == ("worldgen", "biome") and path.suffix == ".json"):
-                raw = read_bounded(zf, info, MAX_JSON)
-                account_relevant(len(raw), canonical)
-                try:
-                    value = json.loads(raw.decode("utf-8-sig"))
-                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-                    fail(f"{canonical}: invalid UTF-8/JSON biome: {exc}")
+                _, value = read_json_resource(zf, info, canonical, "biome_stage_metadata", warning_only=True)
+                if value is None:
+                    continue
                 stages = value.get("features") if isinstance(value, dict) else None
                 if isinstance(stages, list):
                     for step, refs in enumerate(stages):
@@ -240,38 +262,63 @@ def main() -> int:
                                     "reason": warning["reason"]})
                             continue
                         if not isinstance(refs, list):
+                            resource_warnings.append({"source_path": canonical, "kind": "biome_stage_metadata",
+                                                      "source_index": step,
+                                                      "reason": "biome feature stage is not an array; no stage inferred"})
                             continue
                         for feature_id in placed_feature_ids(refs):
                             source_stage_evidence.setdefault(feature_id, []).append({
                                 "stage": step, "source_path": canonical,
                                 "source_kind": "worldgen/biome.features"})
+                else:
+                    resource_warnings.append({"source_path": canonical, "kind": "biome_stage_metadata",
+                                              "reason": "biome features is absent or not an array; no stage inferred"})
             elif (len(path.parts) >= 5 and path.parts[0] == "data" and
                     path.parts[2] in ("forge", "neoforge") and
                     path.parts[3] == "biome_modifier" and path.suffix == ".json"):
-                raw = read_bounded(zf, info, MAX_JSON)
-                account_relevant(len(raw), canonical)
-                try:
-                    value = json.loads(raw.decode("utf-8-sig"))
-                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-                    fail(f"{canonical}: invalid UTF-8/JSON biome modifier: {exc}")
+                _, value = read_json_resource(zf, info, canonical, "biome_modifier_stage_metadata", warning_only=True)
+                if value is None:
+                    continue
                 kind = value.get("type", "") if isinstance(value, dict) else ""
                 if isinstance(kind, str) and kind.rsplit(":", 1)[-1] == "add_features":
-                    step = generation_step(value.get("step"), canonical)
-                    for feature_id in placed_feature_ids(value.get("features")):
-                        source_stage_evidence.setdefault(feature_id, []).append({
-                            "stage": step, "source_path": canonical,
-                            "source_kind": "forge/neoforge add_features biome modifier"})
+                    feature_ids = placed_feature_ids(value.get("features"))
+                    if not feature_ids:
+                        resource_warnings.append({"source_path": canonical, "kind": "biome_modifier_stage_metadata",
+                                                  "reason": "add_features modifier has no string feature IDs; no stage inferred"})
+                    try:
+                        step = generation_step(value.get("step"), canonical)
+                    except ValueError as exc:
+                        resource_warnings.append({"source_path": canonical, "kind": "biome_modifier_stage_metadata",
+                                                  "reason": str(exc)[:500], "feature_refs": feature_ids[:256],
+                                                  "feature_ref_count": len(feature_ids)})
+                    else:
+                        for feature_id in feature_ids:
+                            source_stage_evidence.setdefault(feature_id, []).append({
+                                "stage": step, "source_path": canonical,
+                                "source_kind": "forge/neoforge add_features biome modifier"})
+                elif not isinstance(value, dict):
+                    resource_warnings.append({"source_path": canonical, "kind": "biome_modifier_stage_metadata",
+                                              "reason": "biome modifier root is not an object; no stage inferred"})
             elif desc and desc[0] == "feature":
-                raw = read_bounded(zf, info, MAX_JSON)
-                account_relevant(len(raw), canonical)
-                try:
-                    value = json.loads(raw.decode("utf-8-sig"))
-                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-                    fail(f"{canonical}: invalid UTF-8/JSON: {exc}")
+                raw, value = read_json_resource(zf, info, canonical, "feature_json")
+                if value is None:
+                    continue
                 if "/worldgen/placed_feature/" in canonical:
+                    if not isinstance(value, dict):
+                        reason = "placed feature JSON root is not an object"
+                        rejected_placed_features[desc[1]] = reason
+                        resource_rejections.append({"source_path": canonical, "kind": "placed_feature_json",
+                                                    "id": desc[1], "reason": reason})
+                        continue
                     placed_features[desc[1]] = {"value": value, "source_path": canonical,
                                                 "sha256": hashlib.sha256(raw).hexdigest()}
                 else:
+                    if not isinstance(value, dict):
+                        reason = "configured feature JSON root is not an object"
+                        rejected_configured_features[desc[1]] = reason
+                        resource_rejections.append({"source_path": canonical, "kind": "configured_feature_json",
+                                                    "id": desc[1], "reason": reason})
+                        continue
                     priority=2 if "/worldgen/feature/" in canonical else 1
                     old=configured_feature_priorities.get(desc[1],0)
                     record={"value":value,"source_path":canonical,"sha256":hashlib.sha256(raw).hexdigest()}
@@ -284,34 +331,32 @@ def main() -> int:
                             "selected_path":configured_features[desc[1]]["source_path"],
                             "reason":"native worldgen/feature path supersedes legacy configured_feature path"})
                     else:
-                        fail(f"{canonical}: duplicate configured feature ID {desc[1]}")
+                        fail(f"{canonical}: duplicate configured feature ID {desc[1]} at equal path priority")
             elif desc and desc[0] == "structure":
-                raw = read_bounded(zf, info, MAX_JSON)
-                account_relevant(len(raw), canonical)
-                try:
-                    value = json.loads(raw.decode("utf-8-sig"))
-                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-                    fail(f"{canonical}: invalid UTF-8/JSON: {exc}")
+                raw, value = read_json_resource(zf, info, canonical, "structure_json")
+                if value is None:
+                    continue
                 structure_defs[desc[1]] = {"id": desc[1], "value": value,
                                            "source_path": canonical,
                                            "sha256": hashlib.sha256(raw).hexdigest()}
             elif len(path.parts) >= 5 and path.parts[0] == "data" and path.parts[2:4] == ("worldgen", "template_pool") and path.suffix == ".json":
-                raw = read_bounded(zf, info, MAX_JSON)
-                account_relevant(len(raw), canonical)
-                try:
-                    value = json.loads(raw.decode("utf-8-sig"))
-                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-                    fail(f"{canonical}: invalid UTF-8/JSON: {exc}")
                 pool_id = path.parts[1] + ":" + "/".join(path.parts[4:])[:-5]
+                raw, value = read_json_resource(zf, info, canonical, "template_pool_json")
+                if value is None:
+                    rejected_pools[pool_id] = "pool resource JSON was malformed or exceeded the per-resource bound"
+                    continue
+                if not isinstance(value, dict):
+                    rejected_pools[pool_id] = "pool JSON root is not an object"
+                    resource_rejections.append({"source_path": canonical, "kind": "template_pool_json",
+                                                "id": pool_id, "reason": rejected_pools[pool_id]})
+                    continue
                 pools[pool_id] = value
             elif len(path.parts) >= 5 and path.parts[0] == "data" and path.parts[2:4] == ("worldgen", "processor_list") and path.suffix == ".json":
-                raw = read_bounded(zf, info, MAX_JSON)
-                account_relevant(len(raw), canonical)
-                try:
-                    value = json.loads(raw.decode("utf-8-sig"))
-                except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-                    fail(f"{canonical}: invalid UTF-8/JSON: {exc}")
                 processor_id = path.parts[1] + ":" + "/".join(path.parts[4:])[:-5]
+                raw, value = read_json_resource(zf, info, canonical, "processor_list_json")
+                if value is None:
+                    rejected_processors[processor_id] = "processor resource JSON was malformed or exceeded the per-resource bound"
+                    continue
                 processors[processor_id] = value
             elif len(path.parts) >= 5 and path.parts[0] == "data" and path.parts[2] == "tags" and path.parts[3] in ("block", "blocks") and path.suffix == ".json":
                 raw = read_bounded(zf, info, MAX_JSON)
@@ -343,59 +388,79 @@ def main() -> int:
                 if output_bytes > MAX_TOTAL_OUTPUT:
                     fail("normalized output exceeds 32 MiB")
             elif len(path.parts) >= 4 and path.parts[0] == "data" and path.parts[2] in ("structure", "structures") and path.suffix == ".nbt":
-                raw = read_bounded(zf, info, MAX_NBT)
                 namespace = path.parts[1]
                 template_id = namespace + ":" + "/".join(path.parts[3:])[:-4]
-                # Minecraft structure NBT files are usually already gzip wrapped.
-                # Preserve a valid wrapper; only gzip raw NBT payloads, avoiding
-                # the double compression that would make NbtIo decode to gzip bytes.
-                if raw.startswith(b"\x1f\x8b"):
-                    try:
-                        with gzip.GzipFile(fileobj=__import__("io").BytesIO(raw)) as stream:
-                            decoded = stream.read(MAX_NBT + 1)
-                            if len(decoded) > MAX_NBT or stream.read(1):
-                                fail(f"{canonical}: decompressed NBT exceeds {MAX_NBT}")
-                    except OSError as exc:
-                        fail(f"{canonical}: malformed gzip NBT: {exc}")
-                    compressed = raw
-                else:
-                    decoded = raw
-                    compressed = gzip.compress(raw, mtime=0)
-                account_relevant(len(decoded), canonical)
-                jigsaw_pools: list[str] = []
-                if nbtlib is None:
-                    fail("NBT jigsaw closure requires the nbtlib Python package")
-                try:
-                    template_nbt = nbtlib.File.parse(io.BytesIO(decoded))
-                except Exception as exc:
-                    fail(f"{canonical}: invalid structure NBT: {exc}")
-                for block in template_nbt.get("blocks", []):
-                    tile = block.get("nbt")
-                    if tile is not None and str(tile.get("id", "")) == "minecraft:jigsaw":
-                        pool_id = str(tile.get("pool", ""))
-                        if pool_id and pool_id not in jigsaw_pools:
-                            jigsaw_pools.append(pool_id)
-                encoded = base64.b64encode(compressed).decode("ascii")
-                output_bytes += len(encoded)
-                previous=templates.get(template_id)
+                previous=template_infos.get(template_id)
                 if previous is not None:
-                    previous_legacy="/structures/" in previous["source_path"]
+                    previous_legacy="/structures/" in previous[0]
                     current_legacy="/structures/" in canonical
                     if previous_legacy and not current_legacy:
-                        resource_path_aliases.append({"id":template_id,"ignored_path":previous["source_path"],"selected_path":canonical,
+                        resource_path_aliases.append({"id":template_id,"ignored_path":previous[0],"selected_path":canonical,
                             "reason":"native structure path supersedes legacy structures alias"})
                     elif not previous_legacy and current_legacy:
-                        resource_path_aliases.append({"id":template_id,"ignored_path":canonical,"selected_path":previous["source_path"],
+                        resource_path_aliases.append({"id":template_id,"ignored_path":canonical,"selected_path":previous[0],
                             "reason":"native structure path supersedes legacy structures alias"})
                         continue
                     else:
-                        fail(f"{canonical}: duplicate structure template ID {template_id}")
-                templates[template_id] = {"template": encoded,
-                                          "source_path": canonical,
-                                          "sha256": hashlib.sha256(raw).hexdigest(),
-                                          "jigsaw_pools": sorted(jigsaw_pools)}
+                        resource_rejections.append({"source_path": canonical, "kind": "structure_nbt",
+                                                    "id": template_id, "reason": "duplicate structure template ID"})
+                        rejected_templates[template_id] = "duplicate structure template ID"
+                        continue
+                template_infos[template_id] = (canonical, info.filename)
             if output_bytes > MAX_TOTAL_OUTPUT:
                 fail("normalized output exceeds 32 MiB")
+
+    template_zip: zipfile.ZipFile | None = None
+
+    def load_template(template_id: str) -> dict | None:
+        nonlocal output_bytes
+        if template_id in templates:
+            return templates[template_id]
+        if template_id in rejected_templates:
+            return None
+        indexed = template_infos.get(template_id)
+        if indexed is None:
+            return None
+        canonical, member_name = indexed
+        try:
+            if template_zip is None:
+                raise RuntimeError("lazy template ZIP reader is not active")
+            raw = read_bounded(template_zip, template_zip.getinfo(member_name), MAX_NBT)
+            if raw.startswith(b"\x1f\x8b"):
+                with gzip.GzipFile(fileobj=io.BytesIO(raw)) as stream:
+                    decoded = stream.read(MAX_NBT + 1)
+                    if len(decoded) > MAX_NBT or stream.read(1):
+                        raise ValueError(f"decompressed NBT exceeds {MAX_NBT}")
+                compressed = raw
+            else:
+                decoded = raw
+                compressed = gzip.compress(raw, mtime=0)
+            if nbtlib is None:
+                raise ValueError("NBT jigsaw closure requires the nbtlib Python package")
+            template_nbt = nbtlib.File.parse(io.BytesIO(decoded))
+        except Exception as exc:
+            rejected_templates[template_id] = str(exc)[:500]
+            resource_rejections.append({"source_path": canonical, "kind": "structure_nbt",
+                                        "id": template_id, "reason": str(exc)[:500]})
+            return None
+        account_relevant(len(decoded), canonical)
+        jigsaw_pools: list[str] = []
+        for block in template_nbt.get("blocks", []):
+            tile = block.get("nbt")
+            if tile is not None and str(tile.get("id", "")) == "minecraft:jigsaw":
+                pool_id = str(tile.get("pool", ""))
+                if pool_id and pool_id not in jigsaw_pools:
+                    jigsaw_pools.append(pool_id)
+        encoded = base64.b64encode(compressed).decode("ascii")
+        output_bytes += len(encoded)
+        if output_bytes > MAX_TOTAL_OUTPUT:
+            fail("normalized output exceeds 32 MiB")
+        template = {"template": encoded, "source_path": canonical,
+                    "sha256": hashlib.sha256(raw).hexdigest(),
+                    "jigsaw_pools": sorted(jigsaw_pools)}
+        templates[template_id] = template
+        return template
+
     feature_library = libraryFeatureReferences(
         {key: value["value"] for key, value in configured_features.items()},
         {key: value["value"] for key, value in placed_features.items()})
@@ -424,9 +489,12 @@ def main() -> int:
         feature_library = libraryFeatureReferences(
             {key: value["value"] for key, value in configured_features.items()},
             {key: value["value"] for key, value in placed_features.items()})
-    selected_feature_ids = sorted(placed_features,
+    selected_feature_ids = sorted(set(placed_features) | set(rejected_placed_features),
                                   key=lambda item: hashlib.sha256((args.source_id + "/" + item).encode("utf-8")).digest())[:MAX_FEATURES_PER_SOURCE]
     for feature_id in sorted(selected_feature_ids):
+        if feature_id in rejected_placed_features:
+            feature_rejections.append({"id": feature_id, "reason": rejected_placed_features[feature_id]})
+            continue
         record = placed_features[feature_id]
         try:
             placed = feature_library.placed(record["value"])
@@ -459,85 +527,148 @@ def main() -> int:
             fail("normalized output exceeds 32 MiB")
     features.sort(key=lambda x: (x["id"], x["source_path"]))
     structures: list[dict] = []
-    for root_id, root in sorted(structure_defs.items()):
-        root_pool = root.get("value", {}).get("start_pool")
-        pending = [root_pool] if isinstance(root_pool, str) else []
-        reachable_pools: dict[str, dict] = {}
-        reachable_processors: dict[str, dict] = {}
-        reachable_templates: dict[str, dict] = {}
-        missing: set[str] = set()
-        # Jigsaw blocks inside NBT templates can select another pool at runtime.
-        # The pool IDs are not visible in the JSON pool element itself, so include
-        # the root village/structure family (siblings and zombie variants) as a
-        # bounded conservative closure. Java can prune further after NBT parsing.
-        family_prefix = root_pool.rsplit("/", 1)[0] + "/" if isinstance(root_pool, str) and "/" in root_pool else None
-        if family_prefix:
-            pending.extend(k for k in pools if k.startswith(family_prefix))
-        while pending:
-            pool_id = pending.pop()
-            if pool_id in reachable_pools:
+    template_zip = zipfile.ZipFile(args.archive)
+    try:
+        for root_id, root in sorted(structure_defs.items()):
+            root_value = root.get("value")
+            if not isinstance(root_value, dict):
+                resource_rejections.append({"source_path": root["source_path"], "kind": "structure_json",
+                                            "id": root_id, "reason": "structure definition value is not an object"})
                 continue
-            if pool_id == "minecraft:empty":
-                continue
-            pool = pools.get(pool_id)
-            if pool is None:
-                if pool_id not in ("minecraft:empty", "empty") and not pool_id.startswith("minecraft:"):
-                    missing.add("pool:" + pool_id)
-                continue
-            reachable_pools[pool_id] = pool
-            fallback = pool.get("fallback")
-            if isinstance(fallback, str) and fallback not in reachable_pools:
-                pending.append(fallback)
-            for entry in pool.get("elements", []):
-                element = entry.get("element", {}) if isinstance(entry, dict) else {}
+            root_pool = root_value.get("start_pool")
+            pending = [pool_remap.get(root_pool, root_pool)] if isinstance(root_pool, str) else []
+            reachable_pools: dict[str, dict] = {}
+            reachable_processors: dict[str, dict] = {}
+            reachable_templates: dict[str, dict] = {}
+            referenced_feature_ids: set[str] = set()
+            missing: set[str] = set()
+            closure_nodes = 0
+
+            def missing_dependency(kind: str, dependency_id: str) -> None:
+                missing.add(f"{kind}:{dependency_id}")
+
+            def queue_pool(dependency_id: str) -> None:
+                if len(pending) >= 4096:
+                    missing_dependency("closure", "pending_pool_limit")
+                    return
+                pending.append(dependency_id)
+
+            def visit_element(element: object, depth: int = 0) -> None:
+                nonlocal closure_nodes
+                closure_nodes += 1
+                if depth > 128 or closure_nodes > 4096:
+                    missing_dependency("closure", "element_limit")
+                    return
                 if not isinstance(element, dict):
-                    continue
-                loc = element.get("location")
-                if isinstance(loc, str):
-                    template = templates.get(loc)
-                    if template is None:
-                        if not loc.startswith("minecraft:"):
-                            missing.add("template:" + loc)
-                    else:
-                        reachable_templates[loc] = template
-                        pending.extend(pool_remap.get(ref, ref) for ref in template.get("jigsaw_pools", []))
-                proc = element.get("processors")
-                if isinstance(proc, str) and proc not in ("minecraft:empty",):
-                    if proc in processors:
-                        reachable_processors[proc] = processors[proc]
-                    elif not proc.startswith("minecraft:"):
-                        missing.add("processor:" + proc)
-                nested = element.get("feature_pool")
-                if isinstance(nested, str):
-                    pending.append(nested)
-        feature_definitions: dict[str, dict] = {}
-        for pool in reachable_pools.values():
-            for entry in pool.get("elements", []):
-                element = entry.get("element", {}) if isinstance(entry, dict) else {}
-                if not isinstance(element, dict) or element.get("element_type") != "minecraft:feature_pool_element":
-                    continue
-                feature_id = element.get("feature")
-                if not isinstance(feature_id, str):
-                    continue
-                feature_record = placed_features.get(feature_id)
-                if feature_record is not None:
-                    raw_feature = feature_library.placed(feature_id)
-                elif feature_id in configured_features:
-                    raw_feature = feature_library.placed({"feature": feature_id, "placement": []})
+                    return
+                element_type = element.get("element_type", "")
+                short_type = element_type.rsplit(":", 1)[-1] if isinstance(element_type, str) else ""
+                if short_type in {"single_pool_element", "legacy_single_pool_element"}:
+                    location = element.get("location")
+                    if isinstance(location, str):
+                        template = load_template(location)
+                        if template is None:
+                            if location in rejected_templates or not location.startswith("minecraft:"):
+                                missing_dependency("template", location)
+                        else:
+                            if location not in reachable_templates and len(reachable_templates) >= 256:
+                                missing_dependency("closure", "template_limit")
+                            else:
+                                reachable_templates[location] = template
+                                for ref in template.get("jigsaw_pools", []):
+                                    if isinstance(ref, str):
+                                        queue_pool(pool_remap.get(ref, ref))
+                    processor_id = element.get("processors")
+                    if isinstance(processor_id, str) and processor_id != "minecraft:empty":
+                        if processor_id in processors:
+                            if processor_id not in reachable_processors and len(reachable_processors) >= 128:
+                                missing_dependency("closure", "processor_limit")
+                            else:
+                                reachable_processors[processor_id] = processors[processor_id]
+                        elif processor_id in rejected_processors or not processor_id.startswith("minecraft:"):
+                            missing_dependency("processor", processor_id)
+                elif short_type == "feature_pool_element":
+                    feature_id = element.get("feature")
+                    if isinstance(feature_id, str):
+                        referenced_feature_ids.add(feature_id)
+                elif short_type == "list_pool_element":
+                    children = element.get("elements", [])
+                    if isinstance(children, list):
+                        for child in children:
+                            visit_element(child.get("element") if isinstance(child, dict) and "element" in child else child,
+                                          depth + 1)
+                elif short_type in {"empty_pool_element"}:
+                    pass
                 else:
-                    if not feature_id.startswith("minecraft:"):
-                        missing.add("feature:" + feature_id)
+                    # Preserve unknown element JSON for native validation, but inspect
+                    # nested composites so they cannot hide authored dependencies.
+                    for key in ("element", "elements"):
+                        child = element.get(key)
+                        if isinstance(child, list):
+                            for item in child:
+                                visit_element(item.get("element") if isinstance(item, dict) and "element" in item else item,
+                                              depth + 1)
+                        elif isinstance(child, dict):
+                            visit_element(child.get("element") if "element" in child else child, depth + 1)
+                nested_pool = element.get("feature_pool")
+                if isinstance(nested_pool, str):
+                    queue_pool(pool_remap.get(nested_pool, nested_pool))
+
+            while pending:
+                pool_id = pending.pop()
+                closure_nodes += 1
+                if closure_nodes > 4096:
+                    missing_dependency("closure", "node_limit")
+                    break
+                if pool_id in reachable_pools:
                     continue
-                feature_definitions[feature_id] = raw_feature
-        group = {"id": root_id, "value": root["value"],
-                           "templates": {k: v["template"] for k, v in sorted(reachable_templates.items())},
-                           "pools": {k: v for k, v in sorted(reachable_pools.items())},
-                           "processors": dict(sorted(reachable_processors.items())),
-                           "feature_definitions": dict(sorted(feature_definitions.items())),
-                           "pool_remap": {k: v for k, v in sorted(pool_remap.items())},
-                           "missing_dependencies": sorted(missing),
-                           "source_path": root["source_path"], "sha256": root["sha256"]}
-        structures.append(group)
+                if pool_id == "minecraft:empty":
+                    continue
+                pool = pools.get(pool_id)
+                if pool is None:
+                    if pool_id in rejected_pools or pool_id not in ("minecraft:empty", "empty") and not pool_id.startswith("minecraft:"):
+                        missing_dependency("pool", pool_id)
+                    continue
+                if len(reachable_pools) >= 128:
+                    missing_dependency("closure", "pool_limit")
+                    continue
+                reachable_pools[pool_id] = pool
+                fallback = pool.get("fallback")
+                if isinstance(fallback, str) and fallback not in reachable_pools:
+                    queue_pool(pool_remap.get(fallback, fallback))
+                for entry in pool.get("elements", []):
+                    element = entry.get("element", {}) if isinstance(entry, dict) else {}
+                    visit_element(element)
+            feature_definitions: dict[str, dict] = {}
+            for feature_id in sorted(referenced_feature_ids):
+                if feature_id not in placed_features and feature_id not in configured_features:
+                    if not feature_id.startswith("minecraft:"):
+                        missing_dependency("feature", feature_id)
+                    continue
+                try:
+                    raw_feature = feature_library.placed(
+                        feature_id if feature_id in placed_features else {"feature": feature_id, "placement": []})
+                except FeatureReferenceError as exc:
+                    missing_dependency("feature", feature_id)
+                    resource_warnings.append({"source_path": root["source_path"], "kind": "embedded_feature_closure",
+                                              "id": feature_id, "reason": str(exc)[:500]})
+                    continue
+                if isinstance(raw_feature, dict):
+                    if feature_id not in feature_definitions and len(feature_definitions) >= 256:
+                        missing_dependency("closure", "embedded_feature_limit")
+                    else:
+                        feature_definitions[feature_id] = raw_feature
+            group = {"id": root_id, "value": root_value,
+                               "templates": {k: v["template"] for k, v in sorted(reachable_templates.items())},
+                               "pools": {k: v for k, v in sorted(reachable_pools.items())},
+                               "processors": dict(sorted(reachable_processors.items())),
+                               "feature_definitions": dict(sorted(feature_definitions.items())),
+                               "pool_remap": {k: v for k, v in sorted(pool_remap.items())},
+                               "missing_dependencies": sorted(missing),
+                               "source_path": root["source_path"], "sha256": root["sha256"]}
+            structures.append(group)
+    finally:
+        template_zip.close()
     # Keep any loose templates out of the structures count; root-level placement
     # requires a structure JSON. Orphan template review can be done from archive.
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -553,6 +684,8 @@ def main() -> int:
              "block_tag_path_aliases": block_tag_path_aliases,
              "resource_path_aliases": resource_path_aliases,
              "rejected_features": feature_rejections,
+             "resource_rejections": resource_rejections,
+             "resource_warnings": resource_warnings,
              "unsupported_source_stages": source_stage_warnings,
              "ignored_trailing_empty_source_stages": ignored_trailing_empty_source_stages}
     asset_bytes = json.dumps(asset, ensure_ascii=False, sort_keys=True,
@@ -580,6 +713,8 @@ def main() -> int:
                       "resource_path_aliases": len(resource_path_aliases)+len(block_tag_path_aliases),
                       "relevant_uncompressed_input_bytes": relevant_input_bytes,
                       "rejected_features": len(feature_rejections),
+                      "resource_rejections": len(resource_rejections),
+                      "resource_warnings": len(resource_warnings),
                       "asset": str(asset_path), "output": str(args.output)}, indent=2))
     return 0
 

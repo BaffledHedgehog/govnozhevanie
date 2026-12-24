@@ -1,0 +1,2500 @@
+{
+  "summary": {
+    "status": "PASS",
+    "source_count": 65,
+    "codec_accepted_source_count": 43,
+    "codec_accepted_feature_count": 81,
+    "codec_accepted_structure_count": 66,
+    "assigned_role_accepted_source_count": 41,
+    "material_analogs_enabled": true,
+    "published_server_registries": false,
+    "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf",
+    "audit_validator_sha256": "494ed87f1a26ea7bb1ee7fa5703baef93c87165693e1996bfa3e2c9acbc387a3",
+    "checkpoint_directory": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\native-supplemental\\checkpoints",
+    "accepted_catalog": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\native-supplemental\\catalog.json",
+    "report": "D:\\servers_mew\\govnozhevanie\\.tools\\ronin-check\\content-edge-nexus-catalog-audit.json"
+  },
+  "details": {
+    "status": "PASS",
+    "catalog": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\batch-supplemental\\catalog.json",
+    "source_count": 65,
+    "codec_accepted_source_count": 43,
+    "codec_accepted_feature_count": 81,
+    "codec_accepted_structure_count": 66,
+    "assigned_role_accepted_source_count": 41,
+    "rejection_count": 214,
+    "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf",
+    "audit_validator_sha256": "494ed87f1a26ea7bb1ee7fa5703baef93c87165693e1996bfa3e2c9acbc387a3",
+    "material_analogs_enabled": true,
+    "physical_placement": "not_checked",
+    "published_server_registries": false,
+    "server_registry_access_identity_unchanged": true,
+    "server_registry_ids_and_counts_unchanged": true,
+    "server_registry_version_unchanged": true,
+    "server_registry_snapshot_before": {
+      "registry_count": 147,
+      "entry_count": 9486,
+      "sha256": "f3401f35a6ca38f0070ac61100215b88e88066d188218f4d666c08e5a842f917"
+    },
+    "server_registry_snapshot_after": {
+      "registry_count": 147,
+      "entry_count": 9486,
+      "sha256": "f3401f35a6ca38f0070ac61100215b88e88066d188218f4d666c08e5a842f917"
+    },
+    "inline_only_custom_block_tag_fixture": {
+      "passed": true,
+      "flattened": true,
+      "native_codec_accepted": true,
+      "codec_error": "",
+      "source_tag": "gv2_import_probe:source_only",
+      "expanded_value": {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "minecraft:stone",
+          "minecraft:andesite",
+          "minecraft:dirt"
+        ]
+      }
+    },
+    "typed_provider_remapping_fixture": {
+      "passed": true,
+      "typed_tree_states_remapped": true,
+      "implicit_rule_based_type_added": true,
+      "native_rule_provider_codec_accepted": true,
+      "native_rule_provider_codec_error": "",
+      "tree_fixture": {
+        "type": "minecraft:tree",
+        "trunk_provider": {
+          "id": "minecraft:acacia_log",
+          "properties": {
+            "axis": "y"
+          }
+        },
+        "foliage_provider": {
+          "id": "minecraft:acacia_leaves",
+          "properties": {
+            "distance": "7",
+            "persistent": "false",
+            "waterlogged": "false"
+          }
+        },
+        "entity": {
+          "id": "densetrees:dense_acacia_log"
+        },
+        "data": {
+          "id": "densetrees:dense_acacia_log"
+        },
+        "entries": [
+          {
+            "data": {
+              "id": "densetrees:dense_acacia_log"
+            }
+          }
+        ],
+        "fallback": {
+          "id": "densetrees:dense_acacia_log"
+        }
+      },
+      "rule_provider_fixture": {
+        "type": "minecraft:rule_based",
+        "fallback": {
+          "id": "minecraft:clay"
+        },
+        "rules": []
+      },
+      "block_remap": {
+        "densetrees:dense_acacia_log": "minecraft:acacia_log",
+        "densetrees:dense_acacia_leaves": "minecraft:acacia_leaves"
+      }
+    },
+    "no_effect_asset_gate_fixture": {
+      "passed": true,
+      "numeric_zero_count_rejected": true,
+      "constant_zero_int_provider_rejected": true,
+      "zero_ore_rejected": true,
+      "empty_targets_rejected": true,
+      "empty_scattered_ore_targets_rejected": true,
+      "air_carving_ore_accepted": true,
+      "empty_start_pool_rejected_after_remap": true,
+      "only_empty_pool_elements_rejected": true
+    },
+    "sources": [
+      {
+        "id": "modrinth-1uamf25f-9ae489b2",
+        "revision": "roHMqkXb",
+        "assigned_role": "feature",
+        "candidate_features": 3,
+        "candidate_structures": 0,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 3,
+        "errors": [
+          {
+            "source": "modrinth-1uamf25f-9ae489b2",
+            "kind": "feature",
+            "id": "mais_minerios:bioma_de_minerios_tree",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/tree_decorator_type]: mais_minerios:bioma_de_minerios_tree_leave_decorator; Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/tree_decorator_type]: mais_minerios:bioma_de_minerios_tree_trunk_decorator; Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/tree_decorator_type]: mais_minerios:bioma_de_minerios_tree_fruit_decorator",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-1uamf25f-9ae489b2",
+            "kind": "feature",
+            "id": "mais_minerios:mineriodesitrino",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"mais_minerios:mineriodesitrino\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: mais_minerios:mineriodesitrino; Failed to parse either. First: Not a string: {\"id\":\"mais_minerios:mineriodesitrino\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: mais_minerios:mineriodesitrino",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-1uamf25f-9ae489b2",
+            "kind": "feature",
+            "id": "mais_minerios:rubi",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"mais_minerios:rubi\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: mais_minerios:rubi; Failed to parse either. First: Not a string: {\"id\":\"mais_minerios:rubi\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: mais_minerios:rubi",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-2mdvini3-c901f61e",
+        "revision": "qh5NhE11",
+        "assigned_role": "structure",
+        "candidate_features": 2,
+        "candidate_structures": 2,
+        "accepted_features": 2,
+        "accepted_structures": 1,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-2mdvini3-c901f61e",
+            "kind": "structure",
+            "id": "prehistorica:facility",
+            "reason": "IllegalArgumentException: Missing template entity prehistorica:baryonyx",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-4hx5mxfx-08a0cb69",
+        "revision": "h2LHXd82",
+        "assigned_role": "feature",
+        "candidate_features": 3,
+        "candidate_structures": 0,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 3,
+        "errors": [
+          {
+            "source": "modrinth-4hx5mxfx-08a0cb69",
+            "kind": "feature",
+            "id": "new_ores_equipments:platinumo",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"new_ores_equipments:platinumo\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: new_ores_equipments:platinumo",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-4hx5mxfx-08a0cb69",
+            "kind": "feature",
+            "id": "new_ores_equipments:silver",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"new_ores_equipments:silver\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: new_ores_equipments:silver",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-4hx5mxfx-08a0cb69",
+            "kind": "feature",
+            "id": "new_ores_equipments:uraniumblock",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"new_ores_equipments:uraniumblock\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: new_ores_equipments:uraniumblock",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-4rj14d88-10b4a28d",
+        "revision": "9bJSa73w",
+        "assigned_role": "feature",
+        "candidate_features": 1,
+        "candidate_structures": 0,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-4rj14d88-10b4a28d",
+            "kind": "feature",
+            "id": "ores:imtestines",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: ores:imtestines",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-5emx10qi-b0452c2f",
+        "revision": "gznkKXv0",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 16,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 16,
+        "errors": [
+          {
+            "source": "modrinth-5emx10qi-b0452c2f",
+            "kind": "structure",
+            "id": "lam:birth_island",
+            "reason": "IllegalArgumentException: Missing template entity cobblemon:pokemon",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+          },
+          {
+            "source": "modrinth-5emx10qi-b0452c2f",
+            "kind": "structure",
+            "id": "lam:glacier",
+            "reason": "IllegalArgumentException: Missing template entity cobblemon:pokemon",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+          },
+          {
+            "source": "modrinth-5emx10qi-b0452c2f",
+            "kind": "structure",
+            "id": "lam:ice_cavern",
+            "reason": "IllegalArgumentException: Missing template entity cobblemon:pokemon",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+          },
+          {
+            "source": "modrinth-5emx10qi-b0452c2f",
+            "kind": "structure",
+            "id": "lam:ice_mountain",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999984 + 36 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-5p538vua-f31bfc4d",
+        "revision": "DW2R2dSr",
+        "assigned_role": "feature",
+        "candidate_features": 1,
+        "candidate_structures": 0,
+        "accepted_features": 1,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-750pjogu-1fba7b5f",
+        "revision": "ep5QmzlH",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 2,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 2,
+        "errors": [
+          {
+            "source": "modrinth-750pjogu-1fba7b5f",
+            "kind": "structure",
+            "id": "create_airwaves_structures:house",
+            "reason": "IllegalArgumentException: Missing structure block create:layered_scorchia (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          },
+          {
+            "source": "modrinth-750pjogu-1fba7b5f",
+            "kind": "structure",
+            "id": "create_airwaves_structures:station_36",
+            "reason": "IllegalArgumentException: Missing structure block create:brass_door (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-9ecdqydz-809604bd",
+        "revision": "3RmV3koK",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 1,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-9ecdqydz-809604bd",
+            "kind": "structure",
+            "id": "city_of_chambers:cityof_chambers",
+            "reason": "IllegalArgumentException: Template exceeds native local structure bounds",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateTemplateLimits(NexusImportedSources.java:264)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-9pz8roei-f22f2df0",
+        "revision": "zYvbs1Pq",
+        "assigned_role": "structure",
+        "candidate_features": 4,
+        "candidate_structures": 4,
+        "accepted_features": 4,
+        "accepted_structures": 3,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-9pz8roei-f22f2df0",
+            "kind": "structure",
+            "id": "end_cit_leg:superstructure",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"minecraft:chain\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: minecraft:chain; Failed to parse either. First: Not a string: {\"id\":\"minecraft:chain\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: minecraft:chain",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-ababw4w5-6e0a8ef4",
+        "revision": "9wHR5dzy",
+        "assigned_role": "feature",
+        "candidate_features": 3,
+        "candidate_structures": 0,
+        "accepted_features": 3,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-biegqkpj-8266efd3",
+        "revision": "HJATBmva",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 4,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 4,
+        "errors": [
+          {
+            "source": "modrinth-biegqkpj-8266efd3",
+            "kind": "structure",
+            "id": "mischief_illagers:illager_fortress_house",
+            "reason": "IllegalArgumentException: Missing template entity mischief_illagers:mischiever",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+          },
+          {
+            "source": "modrinth-biegqkpj-8266efd3",
+            "kind": "structure",
+            "id": "mischief_illagers:imprecator_hut",
+            "reason": "IllegalArgumentException: Missing template entity mischief_illagers:evil_book",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+          },
+          {
+            "source": "modrinth-biegqkpj-8266efd3",
+            "kind": "structure",
+            "id": "mischief_illagers:partyger_cabin",
+            "reason": "IllegalArgumentException: Missing template entity mischief_illagers:partyger",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+          },
+          {
+            "source": "modrinth-biegqkpj-8266efd3",
+            "kind": "structure",
+            "id": "mischief_illagers:withermancer_shack",
+            "reason": "IllegalArgumentException: Missing template entity mischief_illagers:mischiever",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-brhulcef-cdefe5ce",
+        "revision": "nH3qUONC",
+        "assigned_role": "feature",
+        "candidate_features": 4,
+        "candidate_structures": 0,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 4,
+        "errors": [
+          {
+            "source": "modrinth-brhulcef-cdefe5ce",
+            "kind": "feature",
+            "id": "more_ores_and_gems:master_gems_ore",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: more_ores_and_gems:master_gems_ore",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-brhulcef-cdefe5ce",
+            "kind": "feature",
+            "id": "more_ores_and_gems:scythle_ore",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: more_ores_and_gems:scythle_ore",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-brhulcef-cdefe5ce",
+            "kind": "feature",
+            "id": "more_ores_and_gems:titanium_ore",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: more_ores_and_gems:titanium_ore",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-brhulcef-cdefe5ce",
+            "kind": "feature",
+            "id": "more_ores_and_gems:tungsten_ore",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: more_ores_and_gems:tungsten_ore",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-c1aanqgj-3580d358",
+        "revision": "4e8w0W1i",
+        "assigned_role": "feature",
+        "candidate_features": 4,
+        "candidate_structures": 1,
+        "accepted_features": 3,
+        "accepted_structures": 0,
+        "rejection_count": 2,
+        "errors": [
+          {
+            "source": "modrinth-c1aanqgj-3580d358",
+            "kind": "feature",
+            "id": "more_ore_tiers:ion_crystal_ore",
+            "reason": "IllegalArgumentException: Referenced source block tag #minecraft:needs_diamond_tool cannot be fully resolved: IllegalArgumentException: Missing required source block tag member more_ore_tiers:alloyed_armor_block in #minecraft:needs_diamond_tool",
+            "location": "knot//dev.govnoshevanie2.NexusImportedCatalogAudit.requireResolvedSourceTag(NexusImportedCatalogAudit.java:491)"
+          },
+          {
+            "source": "modrinth-c1aanqgj-3580d358",
+            "kind": "structure",
+            "id": "more_ore_tiers:storage_vault_cache",
+            "reason": "IllegalArgumentException: Missing structure block more_ore_tiers:alloyed_armor_block (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-cwdn8j5b-72ae92d3",
+        "revision": "ftX6kn3c",
+        "assigned_role": "feature",
+        "candidate_features": 3,
+        "candidate_structures": 0,
+        "accepted_features": 3,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-dvzjt7ux-3fc521d1",
+        "revision": "IwbjzgGw",
+        "assigned_role": "feature",
+        "candidate_features": 4,
+        "candidate_structures": 0,
+        "accepted_features": 4,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-dzyqgnhg-b76b0907",
+        "revision": "waWd7wBu",
+        "assigned_role": "feature",
+        "candidate_features": 2,
+        "candidate_structures": 0,
+        "accepted_features": 2,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-f7i5zmz3-5d555c99",
+        "revision": "9roKvv1S",
+        "assigned_role": "feature",
+        "candidate_features": 2,
+        "candidate_structures": 0,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 2,
+        "errors": [
+          {
+            "source": "modrinth-f7i5zmz3-5d555c99",
+            "kind": "feature",
+            "id": "no_ore_mining:gold_splitter",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"no_ore_mining:gold_splitter\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: no_ore_mining:gold_splitter; Failed to parse either. First: Not a string: {\"id\":\"no_ore_mining:gold_splitter\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: no_ore_mining:gold_splitter",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-f7i5zmz3-5d555c99",
+            "kind": "feature",
+            "id": "no_ore_mining:iron_splitter",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"no_ore_mining:iron_splitter\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: no_ore_mining:iron_splitter; Failed to parse either. First: Not a string: {\"id\":\"no_ore_mining:iron_splitter\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: no_ore_mining:iron_splitter",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-fhljh7f6-48a27598",
+        "revision": "jzaWdwiC",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 34,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 34,
+        "errors": [
+          {
+            "source": "modrinth-fhljh7f6-48a27598",
+            "kind": "structure",
+            "id": "aiostructures:abandoned_campsite",
+            "reason": "IllegalArgumentException: Missing structure block cobblemon:potion (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          },
+          {
+            "source": "modrinth-fhljh7f6-48a27598",
+            "kind": "structure",
+            "id": "aiostructures:abandoned_farm",
+            "reason": "IllegalArgumentException: Missing structure block cobblemon:green_mint_leaf_litter (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          },
+          {
+            "source": "modrinth-fhljh7f6-48a27598",
+            "kind": "structure",
+            "id": "aiostructures:badlandsruins",
+            "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_pouch (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          },
+          {
+            "source": "modrinth-fhljh7f6-48a27598",
+            "kind": "structure",
+            "id": "aiostructures:boggeddungeon",
+            "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_pouch (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-fi4niwwm-7a851985",
+        "revision": "odi89P4a",
+        "assigned_role": "feature",
+        "candidate_features": 2,
+        "candidate_structures": 0,
+        "accepted_features": 2,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-fm12yet0-809d0267",
+        "revision": "UXqmA2oD",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 16,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 16,
+        "errors": [
+          {
+            "source": "modrinth-fm12yet0-809d0267",
+            "kind": "structure",
+            "id": "lands_of_legends:dragonhead",
+            "reason": "IllegalArgumentException: Missing template entity lands_of_legends:thefragmentofthepastdragon",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+          },
+          {
+            "source": "modrinth-fm12yet0-809d0267",
+            "kind": "structure",
+            "id": "lands_of_legends:dungeon",
+            "reason": "IllegalArgumentException: Missing template entity lands_of_legends:thefragmentofthepastdesert",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+          },
+          {
+            "source": "modrinth-fm12yet0-809d0267",
+            "kind": "structure",
+            "id": "lands_of_legends:herostatuebirchforest",
+            "reason": "IllegalArgumentException: Missing structure block lands_of_legends:herostatue_3 (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          },
+          {
+            "source": "modrinth-fm12yet0-809d0267",
+            "kind": "structure",
+            "id": "lands_of_legends:herostatuecherrygrove",
+            "reason": "IllegalArgumentException: Missing structure block lands_of_legends:herostatue_2 (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-gqp6oddb-2d77a775",
+        "revision": "Wdp78I2H",
+        "assigned_role": "feature",
+        "candidate_features": 2,
+        "candidate_structures": 0,
+        "accepted_features": 2,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-hcxseioa-bbb4fec3",
+        "revision": "vevFyRl9",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 1,
+        "accepted_features": 0,
+        "accepted_structures": 1,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-heghsnin-56562d74",
+        "revision": "SyVOq7J7",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 1,
+        "accepted_features": 0,
+        "accepted_structures": 1,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-hgu4dkmc-64d2462e",
+        "revision": "hScXBOqo",
+        "assigned_role": "feature",
+        "candidate_features": 6,
+        "candidate_structures": 0,
+        "accepted_features": 6,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-i8bpkodv-1833a9a6",
+        "revision": "EorCOdJx",
+        "assigned_role": "feature",
+        "candidate_features": 4,
+        "candidate_structures": 0,
+        "accepted_features": 3,
+        "accepted_structures": 0,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-i8bpkodv-1833a9a6",
+            "kind": "feature",
+            "id": "new_ores_and_weapons:linden_biome_tree",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/tree_decorator_type]: new_ores_and_weapons:linden_biome_tree_fruit_decorator",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-iatdsffq-2bb4a38f",
+        "revision": "2wxvFjOE",
+        "assigned_role": "feature",
+        "candidate_features": 1,
+        "candidate_structures": 0,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-iatdsffq-2bb4a38f",
+            "kind": "feature",
+            "id": "minecraft:ore_gravel",
+            "reason": "IllegalArgumentException: Zero-count placement cannot add Nexus content",
+            "location": "knot//dev.govnoshevanie2.NexusImportedCatalogAudit.requireEffectfulFeature(NexusImportedCatalogAudit.java:671)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-iskiweg7-f1b036c0",
+        "revision": "ccTuGsj7",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 4,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 4,
+        "errors": [
+          {
+            "source": "modrinth-iskiweg7-f1b036c0",
+            "kind": "structure",
+            "id": "leos_abandoned_skyscrapers:skyscraper_1",
+            "reason": "IllegalArgumentException: Imported root requires a native structure adapter: leosanlib:full_template",
+            "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:64)"
+          },
+          {
+            "source": "modrinth-iskiweg7-f1b036c0",
+            "kind": "structure",
+            "id": "leos_abandoned_skyscrapers:skyscraper_2",
+            "reason": "IllegalArgumentException: Imported root requires a native structure adapter: leosanlib:full_template",
+            "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:64)"
+          },
+          {
+            "source": "modrinth-iskiweg7-f1b036c0",
+            "kind": "structure",
+            "id": "leos_abandoned_skyscrapers:skyscraper_3",
+            "reason": "IllegalArgumentException: Imported root requires a native structure adapter: leosanlib:full_template",
+            "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:64)"
+          },
+          {
+            "source": "modrinth-iskiweg7-f1b036c0",
+            "kind": "structure",
+            "id": "leos_abandoned_skyscrapers:skyscraper_4",
+            "reason": "IllegalArgumentException: Imported root requires a native structure adapter: leosanlib:full_template",
+            "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:64)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-j4iibhfy-cc37b5b2",
+        "revision": "iuDganvN",
+        "assigned_role": "feature",
+        "candidate_features": 1,
+        "candidate_structures": 0,
+        "accepted_features": 1,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-ji5cklgo-752b6525",
+        "revision": "9xkRN6gI",
+        "assigned_role": "feature",
+        "candidate_features": 2,
+        "candidate_structures": 0,
+        "accepted_features": 2,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-jkkthp0v-6a6a4e35",
+        "revision": "WTgz4e8m",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 1,
+        "accepted_features": 0,
+        "accepted_structures": 1,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-krd03r7l-1f1d6784",
+        "revision": "j0FzXFGD",
+        "assigned_role": "feature",
+        "candidate_features": 4,
+        "candidate_structures": 0,
+        "accepted_features": 1,
+        "accepted_structures": 0,
+        "rejection_count": 3,
+        "errors": [
+          {
+            "source": "modrinth-krd03r7l-1f1d6784",
+            "kind": "feature",
+            "id": "the_ores:ancient_debrisov",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"the_ores:ancient_debrisov\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: the_ores:ancient_debrisov",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-krd03r7l-1f1d6784",
+            "kind": "feature",
+            "id": "the_ores:neatherrack",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"the_ores:neatherrack\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: the_ores:neatherrack",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-krd03r7l-1f1d6784",
+            "kind": "feature",
+            "id": "the_ores:quarts_oreov",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"the_ores:quarts_oreov\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: the_ores:quarts_oreov; Failed to parse either. First: Not a string: {\"id\":\"the_ores:quarts_oreov\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: the_ores:quarts_oreov; Failed to parse either. First: Not a string: {\"id\":\"the_ores:quarts_oreov\"}; Second: Unknown registry key in ResourceKe",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-kyydex8l-fa0f690a",
+        "revision": "sffxZdFa",
+        "assigned_role": "feature",
+        "candidate_features": 3,
+        "candidate_structures": 0,
+        "accepted_features": 3,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-mioraphg-d2e08f27",
+        "revision": "fZql15G3",
+        "assigned_role": "feature",
+        "candidate_features": 4,
+        "candidate_structures": 2,
+        "accepted_features": 3,
+        "accepted_structures": 1,
+        "rejection_count": 2,
+        "errors": [
+          {
+            "source": "modrinth-mioraphg-d2e08f27",
+            "kind": "feature",
+            "id": "ores_and_you:metalic_moss",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"ores_and_you:metalic_moss\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: ores_and_you:metalic_moss",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-mioraphg-d2e08f27",
+            "kind": "structure",
+            "id": "ores_and_you:template_tower",
+            "reason": "IllegalArgumentException: Missing structure block ores_and_you:magic_infuser (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-mly9khc0-12641984",
+        "revision": "sUGOdFY4",
+        "assigned_role": "feature",
+        "candidate_features": 1,
+        "candidate_structures": 0,
+        "accepted_features": 1,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-nbk1jwsj-96b678e1",
+        "revision": "NcRCsl04",
+        "assigned_role": "feature",
+        "candidate_features": 1,
+        "candidate_structures": 0,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-nbk1jwsj-96b678e1",
+            "kind": "feature",
+            "id": "notreepunching:loose_rocks",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: notreepunching:loose_rocks",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-nguxvjta-c0f7ab33",
+        "revision": "5J0Tdae7",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 58,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 58,
+        "errors": [
+          {
+            "source": "modrinth-nguxvjta-c0f7ab33",
+            "kind": "structure",
+            "id": "mns:bridge_1",
+            "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":false,\"land_search_direction\":\"LOWEST_LAND\",\"min_footprint_in_liquid\":0.75,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\",\"y_allowance\":{\"max_y_allowed\":32,\"",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-nguxvjta-c0f7ab33",
+            "kind": "structure",
+            "id": "mns:bridge_2",
+            "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":false,\"land_search_direction\":\"LOWEST_LAND\",\"min_footprint_in_liquid\":0.75,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\",\"y_allowance\":{\"max_y_allowed\":32,\"",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-nguxvjta-c0f7ab33",
+            "kind": "structure",
+            "id": "mns:bridge_3",
+            "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":false,\"land_search_direction\":\"LOWEST_LAND\",\"min_footprint_in_liquid\":0.75,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\",\"y_allowance\":{\"max_y_allowed\":32,\"",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-nguxvjta-c0f7ab33",
+            "kind": "structure",
+            "id": "mns:bridge_4",
+            "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":false,\"land_search_direction\":\"LOWEST_LAND\",\"min_footprint_in_liquid\":0.75,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\",\"y_allowance\":{\"max_y_allowed\":32,\"",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-njf9d7eo-deed0811",
+        "revision": "orhAoxLc",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 4,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 4,
+        "errors": [
+          {
+            "source": "modrinth-njf9d7eo-deed0811",
+            "kind": "structure",
+            "id": "bladebound:excalibur_church",
+            "reason": "IllegalArgumentException: Imported root requires a native structure adapter: bladebound:excalibur_church",
+            "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:64)"
+          },
+          {
+            "source": "modrinth-njf9d7eo-deed0811",
+            "kind": "structure",
+            "id": "bladebound:frieren_tower",
+            "reason": "IllegalArgumentException: Imported root requires a native structure adapter: bladebound:frieren_tower",
+            "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:64)"
+          },
+          {
+            "source": "modrinth-njf9d7eo-deed0811",
+            "kind": "structure",
+            "id": "bladebound:murasame_shrine",
+            "reason": "IllegalArgumentException: Imported root requires a native structure adapter: bladebound:murasame_shrine",
+            "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:64)"
+          },
+          {
+            "source": "modrinth-njf9d7eo-deed0811",
+            "kind": "structure",
+            "id": "bladebound:wado_dojo",
+            "reason": "IllegalArgumentException: Imported root requires a native structure adapter: bladebound:wado_dojo",
+            "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:64)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-oa01rh2f-3c3347ba",
+        "revision": "rP8ThIt9",
+        "assigned_role": "feature",
+        "candidate_features": 2,
+        "candidate_structures": 0,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 2,
+        "errors": [
+          {
+            "source": "modrinth-oa01rh2f-3c3347ba",
+            "kind": "feature",
+            "id": "my_first_mod:raw_iron_block",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"my_first_mod:raw_iron_block\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: my_first_mod:raw_iron_block",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-oa01rh2f-3c3347ba",
+            "kind": "feature",
+            "id": "my_first_mod:rawpower_block_deep",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"my_first_mod:rawpower_block_deep\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: my_first_mod:rawpower_block_deep",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-p9rbnrgc-5beb6c0c",
+        "revision": "NdHc0Nxc",
+        "assigned_role": "feature",
+        "candidate_features": 1,
+        "candidate_structures": 0,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-p9rbnrgc-5beb6c0c",
+            "kind": "feature",
+            "id": "easy_ores:easyoresdelight",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"easy_ores:easyoresdelight\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: easy_ores:easyoresdelight",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-pcgnjj39-3c371928",
+        "revision": "ea85NGVI",
+        "assigned_role": "structure",
+        "candidate_features": 11,
+        "candidate_structures": 10,
+        "accepted_features": 0,
+        "accepted_structures": 6,
+        "rejection_count": 15,
+        "errors": [
+          {
+            "source": "modrinth-pcgnjj39-3c371928",
+            "kind": "feature",
+            "id": "explorations:large_mushroom",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/tree_decorator_type]: explorations:lantern",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-pcgnjj39-3c371928",
+            "kind": "feature",
+            "id": "explorations:scarecrow",
+            "reason": "IllegalStateException: No key type in MapLike[{\"feature\":{\"arm_provider\":{\"state\":{\"id\":\"minecraft:bamboo_fence\"},\"type\":\"minecraft:simple\"},\"head_provider\":{\"entries\":[{\"data\":{\"id\":\"minecraft:carved_pumpkin\"},\"weight\":4},{\"data\":{\"id\":\"minecraft:jack_o_lantern\"},\"weight\":1}],\"type\":\"minecraft:weighted\"},\"leg_provider\":{\"state\":{\"id\":\"minecraft:bamboo_fence\"},\"type\":\"minecraft:simple\"},\"type\":\"explorations:scarecrow\"},\"placement\":[{\"chance\":50,\"type\":\"minecraft:rarity_filter\"},{\"type\":\"minecraf",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-pcgnjj39-3c371928",
+            "kind": "feature",
+            "id": "explorations:scarecrow_acacia",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: explorations:scarecrow",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-pcgnjj39-3c371928",
+            "kind": "feature",
+            "id": "explorations:scarecrow_bamboo",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: explorations:scarecrow",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-pluvdcyx-548464c3",
+        "revision": "1TvLlpkY",
+        "assigned_role": "feature",
+        "candidate_features": 4,
+        "candidate_structures": 0,
+        "accepted_features": 3,
+        "accepted_structures": 0,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-pluvdcyx-548464c3",
+            "kind": "feature",
+            "id": "arkanus_ores:ore_temple_feature",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: arkanus_ores:structure_feature",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-qkpvvhmq-d7a4cc52",
+        "revision": "Ba4Zh9gU",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 2,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 2,
+        "errors": [
+          {
+            "source": "modrinth-qkpvvhmq-d7a4cc52",
+            "kind": "structure",
+            "id": "the_middle_ages:blue",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999966 + 36 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          },
+          {
+            "source": "modrinth-qkpvvhmq-d7a4cc52",
+            "kind": "structure",
+            "id": "the_middle_ages:red",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999966 + 36 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-r29ramz1-336e3ad3",
+        "revision": "Bbqufkcd",
+        "assigned_role": "structure",
+        "candidate_features": 4,
+        "candidate_structures": 5,
+        "accepted_features": 4,
+        "accepted_structures": 4,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-r29ramz1-336e3ad3",
+            "kind": "structure",
+            "id": "end_cit:superstructure",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"minecraft:chain\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: minecraft:chain; Failed to parse either. First: Not a string: {\"id\":\"minecraft:chain\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: minecraft:chain",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-reer1x6y-4f3ebf5e",
+        "revision": "qUglznJl",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 4,
+        "accepted_features": 0,
+        "accepted_structures": 2,
+        "rejection_count": 2,
+        "errors": [
+          {
+            "source": "modrinth-reer1x6y-4f3ebf5e",
+            "kind": "structure",
+            "id": "recondite:ancient_tower",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999972 + 36 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          },
+          {
+            "source": "modrinth-reer1x6y-4f3ebf5e",
+            "kind": "structure",
+            "id": "recondite:frosted_thorn",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999988 + 28 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-rqmz5tvh-b98c2d80",
+        "revision": "YQ4LMzSV",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 1,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-rqmz5tvh-b98c2d80",
+            "kind": "structure",
+            "id": "iceologermod:ice_tower",
+            "reason": "IllegalArgumentException: Unsupported block property minecraft:spruce_planks/variant",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:304)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-rv4ezinu-8e93346c",
+        "revision": "s49dr29b",
+        "assigned_role": "structure",
+        "candidate_features": 3,
+        "candidate_structures": 2,
+        "accepted_features": 3,
+        "accepted_structures": 0,
+        "rejection_count": 2,
+        "errors": [
+          {
+            "source": "modrinth-rv4ezinu-8e93346c",
+            "kind": "structure",
+            "id": "call_of_yucutan:deadly_crypt",
+            "reason": "IllegalArgumentException: Missing structure block call_of_yucutan:polished_jade_block (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          },
+          {
+            "source": "modrinth-rv4ezinu-8e93346c",
+            "kind": "structure",
+            "id": "call_of_yucutan:overgrown_temple",
+            "reason": "IllegalArgumentException: Missing structure block call_of_yucutan:ancient_gold (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-sckmz9iv-3ee8615d",
+        "revision": "3eFEPrHJ",
+        "assigned_role": "feature",
+        "candidate_features": 5,
+        "candidate_structures": 0,
+        "accepted_features": 1,
+        "accepted_structures": 0,
+        "rejection_count": 4,
+        "errors": [
+          {
+            "source": "modrinth-sckmz9iv-3ee8615d",
+            "kind": "feature",
+            "id": "denseest_ores:dense_diamond",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"denseest_ores:dense_diamond\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: denseest_ores:dense_diamond",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-sckmz9iv-3ee8615d",
+            "kind": "feature",
+            "id": "denseest_ores:dense_emerald",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"denseest_ores:dense_emerald\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: denseest_ores:dense_emerald",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-sckmz9iv-3ee8615d",
+            "kind": "feature",
+            "id": "denseest_ores:dense_gold",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"denseest_ores:dense_gold\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: denseest_ores:dense_gold",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-sckmz9iv-3ee8615d",
+            "kind": "feature",
+            "id": "denseest_ores:dense_iron",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"denseest_ores:dense_iron\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: denseest_ores:dense_iron",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-sodxn1mr-3d1490c0",
+        "revision": "x6H9CV6a",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 3,
+        "accepted_features": 0,
+        "accepted_structures": 3,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-sy6xthft-6880956d",
+        "revision": "GGph7VUF",
+        "assigned_role": "structure",
+        "candidate_features": 1,
+        "candidate_structures": 2,
+        "accepted_features": 0,
+        "accepted_structures": 1,
+        "rejection_count": 2,
+        "errors": [
+          {
+            "source": "modrinth-sy6xthft-6880956d",
+            "kind": "feature",
+            "id": "the_forgotten_amulet:theunderneathbiome_tree",
+            "reason": "IllegalStateException: No key type in MapLike[{\"id\":\"the_forgotten_amulet:underneathnetherrack\"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: the_forgotten_amulet:underneathnetherrack",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-sy6xthft-6880956d",
+            "kind": "structure",
+            "id": "the_forgotten_amulet:orderofthestonetemple",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999990 + 12 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-t5tsmca5-e87968f3",
+        "revision": "twPRsjax",
+        "assigned_role": "feature",
+        "candidate_features": 3,
+        "candidate_structures": 0,
+        "accepted_features": 3,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-tw5o8foh-79bd4a2b",
+        "revision": "rWKe9ylU",
+        "assigned_role": "feature",
+        "candidate_features": 4,
+        "candidate_structures": 0,
+        "accepted_features": 3,
+        "accepted_structures": 0,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-tw5o8foh-79bd4a2b",
+            "kind": "feature",
+            "id": "echo_shard_update:echoore",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"echo_shard_update:echoore\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: echo_shard_update:echoore",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-tzmkkrwx-8c502ee7",
+        "revision": "eP9NWDqi",
+        "assigned_role": "feature",
+        "candidate_features": 1,
+        "candidate_structures": 0,
+        "accepted_features": 1,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-udwspesp-ffbea24b",
+        "revision": "plyMsJ17",
+        "assigned_role": "feature",
+        "candidate_features": 4,
+        "candidate_structures": 0,
+        "accepted_features": 4,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-ufpztpjp-9a87e302",
+        "revision": "E7dNcSXb",
+        "assigned_role": "feature",
+        "candidate_features": 2,
+        "candidate_structures": 0,
+        "accepted_features": 1,
+        "accepted_structures": 0,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-ufpztpjp-9a87e302",
+            "kind": "feature",
+            "id": "extra_ores:beritiumoreblock",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"extra_ores:beritiumoreblock\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: extra_ores:beritiumoreblock; Failed to parse either. First: Not a string: {\"id\":\"extra_ores:beritiumoreblock\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: extra_ores:beritiumoreblock; Failed to parse either. First: Not a string: {\"id\":\"extra_ores:beritiumoreblock\"}; Second: Unkn",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-uvgje7kr-57a6ed69",
+        "revision": "LTmjFSfL",
+        "assigned_role": "feature",
+        "candidate_features": 3,
+        "candidate_structures": 0,
+        "accepted_features": 3,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-vxjf2icr-edd8cc40",
+        "revision": "WOTQe4ko",
+        "assigned_role": "structure",
+        "candidate_features": 1,
+        "candidate_structures": 8,
+        "accepted_features": 1,
+        "accepted_structures": 4,
+        "rejection_count": 4,
+        "errors": [
+          {
+            "source": "modrinth-vxjf2icr-edd8cc40",
+            "kind": "structure",
+            "id": "laputa:laputas",
+            "reason": "IllegalArgumentException: Unresolved source graph: [\"template:laputa:laputaisland\"]",
+            "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+          },
+          {
+            "source": "modrinth-vxjf2icr-edd8cc40",
+            "kind": "structure",
+            "id": "laputa:observatory",
+            "reason": "IllegalArgumentException: Missing structure block laputa:block_of_aerium_crystal (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          },
+          {
+            "source": "modrinth-vxjf2icr-edd8cc40",
+            "kind": "structure",
+            "id": "laputa:old_aerium_generator",
+            "reason": "IllegalArgumentException: Missing structure block laputa:block_of_aerium_crystal (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          },
+          {
+            "source": "modrinth-vxjf2icr-edd8cc40",
+            "kind": "structure",
+            "id": "laputa:staircase_to_heaven",
+            "reason": "IllegalArgumentException: Missing structure block laputa:block_of_aerium_crystal (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-wfchkx5u-6725f0d9",
+        "revision": "XHGuW7Xh",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 3,
+        "accepted_features": 0,
+        "accepted_structures": 3,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-wkppbtag-7e417a70",
+        "revision": "XS33Frhy",
+        "assigned_role": "feature",
+        "candidate_features": 2,
+        "candidate_structures": 1,
+        "accepted_features": 0,
+        "accepted_structures": 1,
+        "rejection_count": 2,
+        "errors": [
+          {
+            "source": "modrinth-wkppbtag-7e417a70",
+            "kind": "feature",
+            "id": "new_ores:salt",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"new_ores:salt\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: new_ores:salt",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-wkppbtag-7e417a70",
+            "kind": "feature",
+            "id": "new_ores:uniore",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"new_ores:uniore\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: new_ores:uniore",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-x2yys3kd-20bb15e0",
+        "revision": "HEWPUHTN",
+        "assigned_role": "feature",
+        "candidate_features": 4,
+        "candidate_structures": 0,
+        "accepted_features": 4,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-x4mjqt3r-d5926aab",
+        "revision": "D4fUxRXS",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 37,
+        "accepted_features": 0,
+        "accepted_structures": 32,
+        "rejection_count": 5,
+        "errors": [
+          {
+            "source": "modrinth-x4mjqt3r-d5926aab",
+            "kind": "structure",
+            "id": "discoveria:bigpagoda",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999998 + 28 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          },
+          {
+            "source": "modrinth-x4mjqt3r-d5926aab",
+            "kind": "structure",
+            "id": "discoveria:castledistrict",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999966 + 36 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          },
+          {
+            "source": "modrinth-x4mjqt3r-d5926aab",
+            "kind": "structure",
+            "id": "discoveria:lowtemple",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999996 + 12 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          },
+          {
+            "source": "modrinth-x4mjqt3r-d5926aab",
+            "kind": "structure",
+            "id": "discoveria:quartz_temple",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999985 + 36 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-xn0pteqz-a1fdabd3",
+        "revision": "othHw8oP",
+        "assigned_role": "feature",
+        "candidate_features": 1,
+        "candidate_structures": 0,
+        "accepted_features": 1,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-y1xkcbdc-0cb5abe3",
+        "revision": "8oF3q5ca",
+        "assigned_role": "structure",
+        "candidate_features": 1,
+        "candidate_structures": 2,
+        "accepted_features": 1,
+        "accepted_structures": 2,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-yafbih71-210f272a",
+        "revision": "DkHEaHEk",
+        "assigned_role": "feature",
+        "candidate_features": 1,
+        "candidate_structures": 0,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-yafbih71-210f272a",
+            "kind": "feature",
+            "id": "ore_mod:obsidian_ore",
+            "reason": "IllegalArgumentException: Feature with no targets cannot add Nexus content",
+            "location": "knot//dev.govnoshevanie2.NexusImportedCatalogAudit.requireEffectfulFeature(NexusImportedCatalogAudit.java:686)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-yfqrvvh8-5f0ff0f0",
+        "revision": "xoGm2KhQ",
+        "assigned_role": "feature",
+        "candidate_features": 2,
+        "candidate_structures": 0,
+        "accepted_features": 2,
+        "accepted_structures": 0,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-zjuwhjty-22288e6a",
+        "revision": "g7V4TGOs",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 3,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 3,
+        "errors": [
+          {
+            "source": "modrinth-zjuwhjty-22288e6a",
+            "kind": "structure",
+            "id": "cobblestructures:pokecenter",
+            "reason": "IllegalArgumentException: Missing structure block another_furniture:oak_table (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          },
+          {
+            "source": "modrinth-zjuwhjty-22288e6a",
+            "kind": "structure",
+            "id": "cobblestructures:pokemart",
+            "reason": "IllegalArgumentException: Missing structure block another_furniture:blue_tall_stool (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          },
+          {
+            "source": "modrinth-zjuwhjty-22288e6a",
+            "kind": "structure",
+            "id": "cobblestructures:pokepitstop",
+            "reason": "IllegalArgumentException: Missing structure block another_furniture:oak_table (add block_remap)",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+          }
+        ],
+        "assigned_role_ready": false
+      }
+    ],
+    "error_samples": [
+      {
+        "source": "modrinth-1uamf25f-9ae489b2",
+        "kind": "feature",
+        "id": "mais_minerios:bioma_de_minerios_tree",
+        "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/tree_decorator_type]: mais_minerios:bioma_de_minerios_tree_leave_decorator; Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/tree_decorator_type]: mais_minerios:bioma_de_minerios_tree_trunk_decorator; Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/tree_decorator_type]: mais_minerios:bioma_de_minerios_tree_fruit_decorator",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-1uamf25f-9ae489b2",
+        "kind": "feature",
+        "id": "mais_minerios:mineriodesitrino",
+        "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"mais_minerios:mineriodesitrino\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: mais_minerios:mineriodesitrino; Failed to parse either. First: Not a string: {\"id\":\"mais_minerios:mineriodesitrino\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: mais_minerios:mineriodesitrino",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-1uamf25f-9ae489b2",
+        "kind": "feature",
+        "id": "mais_minerios:rubi",
+        "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"mais_minerios:rubi\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: mais_minerios:rubi; Failed to parse either. First: Not a string: {\"id\":\"mais_minerios:rubi\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: mais_minerios:rubi",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-2mdvini3-c901f61e",
+        "kind": "structure",
+        "id": "prehistorica:facility",
+        "reason": "IllegalArgumentException: Missing template entity prehistorica:baryonyx",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-4hx5mxfx-08a0cb69",
+        "kind": "feature",
+        "id": "new_ores_equipments:platinumo",
+        "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"new_ores_equipments:platinumo\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: new_ores_equipments:platinumo",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-4hx5mxfx-08a0cb69",
+        "kind": "feature",
+        "id": "new_ores_equipments:silver",
+        "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"new_ores_equipments:silver\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: new_ores_equipments:silver",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-4hx5mxfx-08a0cb69",
+        "kind": "feature",
+        "id": "new_ores_equipments:uraniumblock",
+        "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"new_ores_equipments:uraniumblock\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: new_ores_equipments:uraniumblock",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-4rj14d88-10b4a28d",
+        "kind": "feature",
+        "id": "ores:imtestines",
+        "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: ores:imtestines",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:birth_island",
+        "reason": "IllegalArgumentException: Missing template entity cobblemon:pokemon",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:glacier",
+        "reason": "IllegalArgumentException: Missing template entity cobblemon:pokemon",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:ice_cavern",
+        "reason": "IllegalArgumentException: Missing template entity cobblemon:pokemon",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:ice_mountain",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999984 + 36 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:iron_cavern",
+        "reason": "IllegalArgumentException: Missing template entity cobblemon:pokemon",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:lapis_peak",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:small_budding_sky_tumblestone (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:memory_lab",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999996 + 36 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:mesa_cavern",
+        "reason": "IllegalArgumentException: Missing template entity cobblemon:pokemon",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:mushroom",
+        "reason": "IllegalArgumentException: Missing template entity cobblemon:pokemon",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:musical_garden",
+        "reason": "IllegalArgumentException: Missing template entity cobblemon:pokemon",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:origin_mountain",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999970 + 36 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:redstone_peak",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:lam:readstone_peak\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:regi_mountain",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999986 + 28 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:regi_temple",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999986 + 28 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:sword_mountain",
+        "reason": "IllegalArgumentException: Missing template entity cobblemon:pokemon",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-5emx10qi-b0452c2f",
+        "kind": "structure",
+        "id": "lam:the_cogwork_sanctuary",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:display_case (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-750pjogu-1fba7b5f",
+        "kind": "structure",
+        "id": "create_airwaves_structures:house",
+        "reason": "IllegalArgumentException: Missing structure block create:layered_scorchia (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-750pjogu-1fba7b5f",
+        "kind": "structure",
+        "id": "create_airwaves_structures:station_36",
+        "reason": "IllegalArgumentException: Missing structure block create:brass_door (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-9ecdqydz-809604bd",
+        "kind": "structure",
+        "id": "city_of_chambers:cityof_chambers",
+        "reason": "IllegalArgumentException: Template exceeds native local structure bounds",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateTemplateLimits(NexusImportedSources.java:264)"
+      },
+      {
+        "source": "modrinth-9pz8roei-f22f2df0",
+        "kind": "structure",
+        "id": "end_cit_leg:superstructure",
+        "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"minecraft:chain\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: minecraft:chain; Failed to parse either. First: Not a string: {\"id\":\"minecraft:chain\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: minecraft:chain",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-biegqkpj-8266efd3",
+        "kind": "structure",
+        "id": "mischief_illagers:illager_fortress_house",
+        "reason": "IllegalArgumentException: Missing template entity mischief_illagers:mischiever",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-biegqkpj-8266efd3",
+        "kind": "structure",
+        "id": "mischief_illagers:imprecator_hut",
+        "reason": "IllegalArgumentException: Missing template entity mischief_illagers:evil_book",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-biegqkpj-8266efd3",
+        "kind": "structure",
+        "id": "mischief_illagers:partyger_cabin",
+        "reason": "IllegalArgumentException: Missing template entity mischief_illagers:partyger",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-biegqkpj-8266efd3",
+        "kind": "structure",
+        "id": "mischief_illagers:withermancer_shack",
+        "reason": "IllegalArgumentException: Missing template entity mischief_illagers:mischiever",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-brhulcef-cdefe5ce",
+        "kind": "feature",
+        "id": "more_ores_and_gems:master_gems_ore",
+        "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: more_ores_and_gems:master_gems_ore",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-brhulcef-cdefe5ce",
+        "kind": "feature",
+        "id": "more_ores_and_gems:scythle_ore",
+        "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: more_ores_and_gems:scythle_ore",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-brhulcef-cdefe5ce",
+        "kind": "feature",
+        "id": "more_ores_and_gems:titanium_ore",
+        "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: more_ores_and_gems:titanium_ore",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-brhulcef-cdefe5ce",
+        "kind": "feature",
+        "id": "more_ores_and_gems:tungsten_ore",
+        "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: more_ores_and_gems:tungsten_ore",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-c1aanqgj-3580d358",
+        "kind": "feature",
+        "id": "more_ore_tiers:ion_crystal_ore",
+        "reason": "IllegalArgumentException: Referenced source block tag #minecraft:needs_diamond_tool cannot be fully resolved: IllegalArgumentException: Missing required source block tag member more_ore_tiers:alloyed_armor_block in #minecraft:needs_diamond_tool",
+        "location": "knot//dev.govnoshevanie2.NexusImportedCatalogAudit.requireResolvedSourceTag(NexusImportedCatalogAudit.java:491)"
+      },
+      {
+        "source": "modrinth-c1aanqgj-3580d358",
+        "kind": "structure",
+        "id": "more_ore_tiers:storage_vault_cache",
+        "reason": "IllegalArgumentException: Missing structure block more_ore_tiers:alloyed_armor_block (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-f7i5zmz3-5d555c99",
+        "kind": "feature",
+        "id": "no_ore_mining:gold_splitter",
+        "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"no_ore_mining:gold_splitter\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: no_ore_mining:gold_splitter; Failed to parse either. First: Not a string: {\"id\":\"no_ore_mining:gold_splitter\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: no_ore_mining:gold_splitter",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-f7i5zmz3-5d555c99",
+        "kind": "feature",
+        "id": "no_ore_mining:iron_splitter",
+        "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"no_ore_mining:iron_splitter\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: no_ore_mining:iron_splitter; Failed to parse either. First: Not a string: {\"id\":\"no_ore_mining:iron_splitter\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: no_ore_mining:iron_splitter",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:abandoned_campsite",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:potion (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:abandoned_farm",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:green_mint_leaf_litter (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:badlandsruins",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_pouch (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:boggeddungeon",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_pouch (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:cargoshipwreck",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_pouch (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:deepslatedungeon",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_pouch (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:desertruins",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_pouch (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:endgreenhouse",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_pouch (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:endwarehouse",
+        "reason": "IllegalArgumentException: Missing template block-entity type cobblemon:chest",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptTemplate(NexusImportedSources.java:204)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:flower_forest_mochiguy",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:hearty_grain_bale (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:freezingcave",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:sky_tumblestone_cluster (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:geohabitat",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:fairy_gem_block (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:gimmiruinshouse",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_pouch (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:gravedungeon",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_sack (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:graveyard",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_sack (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:hoardersstump",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_sack (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:honeymount",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:saccharine_leaves (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:lightningpillar",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_pouch (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:mini_chamber",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:large_budding_tumblestone (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:movelab",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:damaged_monitor (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:oldcamp",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_pouch (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:outpost",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:black_tumblestone_cluster (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:overtakenstump",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:grass_gem_cluster (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:piglin_graveyard",
+        "reason": "IllegalArgumentException: Missing template block-entity type cobblemon:chest",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptTemplate(NexusImportedSources.java:204)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:pillar",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:medium_budding_black_tumblestone (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:silverfishdungeon",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_pouch (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:trailer",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:hearty_grain_bale (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:travelruins",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_pouch (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:underwaterpillars",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_pouch (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:well",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_pouch (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:wildpokcenter_taiga",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:relic_coin_sack (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:wildpokcentercherry",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:elixir (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:wildpokcentersavanna",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:tatami_mat (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fhljh7f6-48a27598",
+        "kind": "structure",
+        "id": "aiostructures:wildpokcentersnowy",
+        "reason": "IllegalArgumentException: Missing structure block cobblemon:ice_heal (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:dragonhead",
+        "reason": "IllegalArgumentException: Missing template entity lands_of_legends:thefragmentofthepastdragon",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:dungeon",
+        "reason": "IllegalArgumentException: Missing template entity lands_of_legends:thefragmentofthepastdesert",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:herostatuebirchforest",
+        "reason": "IllegalArgumentException: Missing structure block lands_of_legends:herostatue_3 (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:herostatuecherrygrove",
+        "reason": "IllegalArgumentException: Missing structure block lands_of_legends:herostatue_2 (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:herostatueforest",
+        "reason": "IllegalArgumentException: Missing structure block lands_of_legends:herostatue_2 (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:herostatueplains",
+        "reason": "IllegalArgumentException: Missing structure block lands_of_legends:herostatue_2 (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:herostatueswamp",
+        "reason": "IllegalArgumentException: Missing structure block lands_of_legends:herostatue_4 (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:herostatuetaiga",
+        "reason": "IllegalArgumentException: Missing structure block lands_of_legends:herostatue_1 (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:home",
+        "reason": "IllegalArgumentException: Missing template entity lands_of_legends:thefragmentofthepasthome",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:homebirchforest",
+        "reason": "IllegalArgumentException: Missing template entity lands_of_legends:thefragmentofthepasthome",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:hometaiga",
+        "reason": "IllegalArgumentException: Missing template entity lands_of_legends:thefragmentofthepasthome",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:huntinglodge",
+        "reason": "IllegalArgumentException: Missing template entity lands_of_legends:thefragmentofthepastlodge",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:outlawcamp",
+        "reason": "IllegalArgumentException: Missing template entity lands_of_legends:thefragmentofthepastcamp",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:pavilion",
+        "reason": "IllegalArgumentException: Missing template entity lands_of_legends:thefragmentofthepastpavilion",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:shrine",
+        "reason": "IllegalArgumentException: Missing template entity lands_of_legends:thefragmentofthepasttemple",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-fm12yet0-809d0267",
+        "kind": "structure",
+        "id": "lands_of_legends:windmill",
+        "reason": "IllegalArgumentException: Missing template entity lands_of_legends:thefragmentofthepastwindmill",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntity(NexusImportedSources.java:281)"
+      },
+      {
+        "source": "modrinth-i8bpkodv-1833a9a6",
+        "kind": "feature",
+        "id": "new_ores_and_weapons:linden_biome_tree",
+        "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/tree_decorator_type]: new_ores_and_weapons:linden_biome_tree_fruit_decorator",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-iatdsffq-2bb4a38f",
+        "kind": "feature",
+        "id": "minecraft:ore_gravel",
+        "reason": "IllegalArgumentException: Zero-count placement cannot add Nexus content",
+        "location": "knot//dev.govnoshevanie2.NexusImportedCatalogAudit.requireEffectfulFeature(NexusImportedCatalogAudit.java:671)"
+      },
+      {
+        "source": "modrinth-iskiweg7-f1b036c0",
+        "kind": "structure",
+        "id": "leos_abandoned_skyscrapers:skyscraper_1",
+        "reason": "IllegalArgumentException: Imported root requires a native structure adapter: leosanlib:full_template",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:64)"
+      },
+      {
+        "source": "modrinth-iskiweg7-f1b036c0",
+        "kind": "structure",
+        "id": "leos_abandoned_skyscrapers:skyscraper_2",
+        "reason": "IllegalArgumentException: Imported root requires a native structure adapter: leosanlib:full_template",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:64)"
+      },
+      {
+        "source": "modrinth-iskiweg7-f1b036c0",
+        "kind": "structure",
+        "id": "leos_abandoned_skyscrapers:skyscraper_3",
+        "reason": "IllegalArgumentException: Imported root requires a native structure adapter: leosanlib:full_template",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:64)"
+      },
+      {
+        "source": "modrinth-iskiweg7-f1b036c0",
+        "kind": "structure",
+        "id": "leos_abandoned_skyscrapers:skyscraper_4",
+        "reason": "IllegalArgumentException: Imported root requires a native structure adapter: leosanlib:full_template",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:64)"
+      },
+      {
+        "source": "modrinth-krd03r7l-1f1d6784",
+        "kind": "feature",
+        "id": "the_ores:ancient_debrisov",
+        "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"the_ores:ancient_debrisov\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: the_ores:ancient_debrisov",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-krd03r7l-1f1d6784",
+        "kind": "feature",
+        "id": "the_ores:neatherrack",
+        "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"the_ores:neatherrack\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: the_ores:neatherrack",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-krd03r7l-1f1d6784",
+        "kind": "feature",
+        "id": "the_ores:quarts_oreov",
+        "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"the_ores:quarts_oreov\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: the_ores:quarts_oreov; Failed to parse either. First: Not a string: {\"id\":\"the_ores:quarts_oreov\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: the_ores:quarts_oreov; Failed to parse either. First: Not a string: {\"id\":\"the_ores:quarts_oreov\"}; Second: Unknown registry key in ResourceKe",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-mioraphg-d2e08f27",
+        "kind": "feature",
+        "id": "ores_and_you:metalic_moss",
+        "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"ores_and_you:metalic_moss\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: ores_and_you:metalic_moss",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-mioraphg-d2e08f27",
+        "kind": "structure",
+        "id": "ores_and_you:template_tower",
+        "reason": "IllegalArgumentException: Missing structure block ores_and_you:magic_infuser (add block_remap)",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptPalette(NexusImportedSources.java:298)"
+      },
+      {
+        "source": "modrinth-nbk1jwsj-96b678e1",
+        "kind": "feature",
+        "id": "notreepunching:loose_rocks",
+        "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: notreepunching:loose_rocks",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:bridge_1",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":false,\"land_search_direction\":\"LOWEST_LAND\",\"min_footprint_in_liquid\":0.75,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\",\"y_allowance\":{\"max_y_allowed\":32,\"",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:bridge_2",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":false,\"land_search_direction\":\"LOWEST_LAND\",\"min_footprint_in_liquid\":0.75,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\",\"y_allowance\":{\"max_y_allowed\":32,\"",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:bridge_3",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":false,\"land_search_direction\":\"LOWEST_LAND\",\"min_footprint_in_liquid\":0.75,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\",\"y_allowance\":{\"max_y_allowed\":32,\"",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:bridge_4",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":false,\"land_search_direction\":\"LOWEST_LAND\",\"min_footprint_in_liquid\":0.75,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\",\"y_allowance\":{\"max_y_allowed\":32,\"",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:bridge_5",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":false,\"land_search_direction\":\"LOWEST_LAND\",\"min_footprint_in_liquid\":0.75,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\",\"y_allowance\":{\"max_y_allowed\":32,\"",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:bridge_6",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":false,\"land_search_direction\":\"LOWEST_LAND\",\"min_footprint_in_liquid\":0.75,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\",\"y_allowance\":{\"max_y_allowed\":32,\"",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:circle_blackstone",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"land_search_direction\":\"HIGHEST_LAND\",\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\"}]; No key use_expansion_hack in MapLike[{\"biomes\":[\"govnoshevanie2",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:circle_nether_brick",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"enhanced_terrain_adaptation\":{\"band\":{\"bottom\":1,\"top\":1},\"bottom\":\"bury\",\"kernel_distance\":16,\"kernel_size\":24,\"top\":\"carve\"},\"land_search_direction\":\"HIGHEST_LAND\",\"protect_from_carvers\":10,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:e",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:copper_tower",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"enhanced_terrain_adaptation\":{\"band\":{\"bottom\":1,\"top\":1},\"bottom\":\"bury\",\"bottom_offset\":1,\"kernel_distance\":16,\"kernel_size\":24,\"top\":\"carve\"},\"land_search_direction\":\"HIGHEST_LAND\",\"protect_from_carvers\":11,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":-2},\"start",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:crimson_forge",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"land_search_direction\":\"HIGHEST_LAND\",\"protect_from_carvers\":11,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"beard_thin\",\"type\":\"minecraft:jigsaw\"}]; No key use_expansion_hack in Ma",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:crimson_lava_well",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"land_search_direction\":\"HIGHEST_LAND\",\"protect_from_carvers\":11,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"beard_thin\",\"type\":\"minecraft:jigsaw\"}]; No key use_expansion_hack in Ma",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:crimson_library",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"land_search_direction\":\"HIGHEST_LAND\",\"protect_from_carvers\":11,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":1},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"beard_thin\",\"type\":\"minecraft:jigsaw\"}]; No key use_expansion_hack in Ma",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:crimson_manor",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"enhanced_terrain_adaptation\":{\"bottom\":\"bury\",\"kernel_distance\":16,\"kernel_size\":20,\"padding\":{\"bottom\":-1,\"top\":4,\"x\":0,\"z\":0},\"top\":\"carve\"},\"land_search_direction\":\"HIGHEST_LAND\",\"protect_from_carvers\":8,\"size\":2,\"spawn_overrides\":{},\"start_height\":{\"absolute\":1},\"start_poo",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:dragon_arena",
+        "reason": "IllegalStateException: No key use_expansion_hack in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":false,\"enhanced_terrain_adaptation\":{\"bottom\":\"bury\",\"kernel_distance\":36,\"kernel_size\":20,\"padding\":{\"bottom\":0,\"top\":4,\"x\":2,\"z\":2},\"top\":\"carve\"},\"land_search_direction\":\"FIXED_HEIGHT\",\"max_distance_from_center\":128,\"size\":20,\"spawn_overrides\":{},\"start_height\":{\"absolute\":31},\"start_p",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:giant_ribcage",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"burying_type\":\"LOWEST_CORNER\",\"cannot_spawn_in_liquid\":true,\"land_search_direction\":\"HIGHEST_LAND\",\"protect_from_carvers\":11,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"beard_thin\",\"type\":\"minecraft:jigsaw\"}]; ",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:giant_skull",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"enhanced_terrain_adaptation\":{\"bottom\":\"bury\",\"kernel_distance\":16,\"kernel_size\":20,\"padding\":{\"bottom\":-1,\"top\":4,\"x\":0,\"z\":0},\"top\":\"carve\"},\"land_search_direction\":\"HIGHEST_LAND\",\"protect_from_carvers\":11,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_po",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:grave_yard",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"land_search_direction\":\"HIGHEST_LAND\",\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\"}]; No key use_expansion_hack in MapLike[{\"biomes\":[\"govnoshevanie2",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:hanging_spire",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":false,\"land_search_direction\":\"CEILING\",\"ledge_offset_y\":3,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\",\"y_allowance\":{\"min_y_allowed\":40}}]; No key use_ex",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:large_arena",
+        "reason": "IllegalStateException: No key use_expansion_hack in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":false,\"land_search_direction\":\"FIXED_HEIGHT\",\"max_distance_from_center\":128,\"size\":20,\"spawn_overrides\":{},\"start_height\":{\"absolute\":35},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\"}]",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:large_blackstone_pillars",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"enhanced_terrain_adaptation\":{\"band\":{\"bottom\":1,\"top\":1},\"bottom\":\"bury\",\"kernel_distance\":16,\"kernel_size\":24,\"top\":\"carve\"},\"land_search_direction\":\"HIGHEST_LAND\",\"protect_from_carvers\":10,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:e",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:large_blackstone_walls",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"land_search_direction\":\"HIGHEST_LAND\",\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\"}]; No key use_expansion_hack in MapLike[{\"biomes\":[\"govnoshevanie2",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:large_house_1",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"enhanced_terrain_adaptation\":{\"bottom\":\"bury\",\"kernel_distance\":16,\"kernel_size\":20,\"padding\":{\"bottom\":-1,\"top\":4,\"x\":0,\"z\":0},\"top\":\"carve\"},\"land_search_direction\":\"HIGHEST_LAND\",\"protect_from_carvers\":8,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_poo",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:large_nether_brick",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"land_search_direction\":\"HIGHEST_LAND\",\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\"}]; No key use_expansion_hack in MapLike[{\"biomes\":[\"govnoshevanie2",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:lava_pool",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"land_search_direction\":\"LOWEST_LAND\",\"protect_from_carvers\":11,\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"beard_thin\",\"type\":\"minecraft:jigsaw\"}]; No key use_expansion_hack in Map",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:leafy_rubble",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"land_search_direction\":\"HIGHEST_LAND\",\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\"}]; No key use_expansion_hack in MapLike[{\"biomes\":[\"govnoshevanie2",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-nguxvjta-c0f7ab33",
+        "kind": "structure",
+        "id": "mns:medium_blackstone",
+        "reason": "IllegalStateException: No key max_distance_from_center in MapLike[{\"biomes\":[\"govnoshevanie2:nexus/bkrfhf/biome/0\",\"govnoshevanie2:nexus/bkrfhf/biome/1\",\"govnoshevanie2:nexus/bkrfhf/biome/2\"],\"cannot_spawn_in_liquid\":true,\"land_search_direction\":\"HIGHEST_LAND\",\"size\":1,\"spawn_overrides\":{},\"start_height\":{\"absolute\":0},\"start_pool\":\"minecraft:empty\",\"step\":\"surface_structures\",\"terrain_adaptation\":\"none\",\"type\":\"minecraft:jigsaw\"}]; No key use_expansion_hack in MapLike[{\"biomes\":[\"govnoshevanie2",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      }
+    ]
+  }
+}

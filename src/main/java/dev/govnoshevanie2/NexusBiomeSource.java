@@ -20,11 +20,13 @@ public final class NexusBiomeSource extends BiomeSource {
             Codec.INT.optionalFieldOf("gateway_spacing",64).forGetter(s->s.gatewaySpacing),
             Codec.INT.optionalFieldOf("gateway_salt",0x4e585547).forGetter(s->s.gatewaySalt),
             NexusTerrainDensity.SPEC.codec().optionalFieldOf("terrain").forGetter(s->s.terrain),
-            NexusAtlasDensity.SPEC.codec().optionalFieldOf("atlas").forGetter(s->s.atlas)
+            NexusAtlasDensity.SPEC.codec().optionalFieldOf("atlas").forGetter(s->s.atlas),
+            Codec.BOOL.optionalFieldOf("legacy_geometry",true).forGetter(s->s.legacyGeometry)
     ).apply(i,NexusBiomeSource::new));
     final List<Holder<Biome>> biomes; final long seed; final int spacing,separation,salt,portalBiome,gatewaySpacing,gatewaySalt;
     final Optional<NexusTerrainRules.Spec> terrain;
     final Optional<NexusAtlasRules.Spec> atlas;
+    final boolean legacyGeometry;
     public NexusBiomeSource(List<Holder<Biome>> biomes,long seed,int spacing,int separation,int salt,int portalBiome,int gatewaySpacing,int gatewaySalt) {
         this(biomes,seed,spacing,separation,salt,portalBiome,gatewaySpacing,gatewaySalt,Optional.empty());
     }
@@ -32,9 +34,13 @@ public final class NexusBiomeSource extends BiomeSource {
         this(biomes,seed,spacing,separation,salt,portalBiome,gatewaySpacing,gatewaySalt,terrain,Optional.empty());
     }
     public NexusBiomeSource(List<Holder<Biome>> biomes,long seed,int spacing,int separation,int salt,int portalBiome,int gatewaySpacing,int gatewaySalt,Optional<NexusTerrainRules.Spec> terrain,Optional<NexusAtlasRules.Spec> atlas) {
+        this(biomes,seed,spacing,separation,salt,portalBiome,gatewaySpacing,gatewaySalt,terrain,atlas,true);
+    }
+    public NexusBiomeSource(List<Holder<Biome>> biomes,long seed,int spacing,int separation,int salt,int portalBiome,int gatewaySpacing,int gatewaySalt,Optional<NexusTerrainRules.Spec> terrain,Optional<NexusAtlasRules.Spec> atlas,boolean legacyGeometry) {
         this.biomes=List.copyOf(biomes);this.seed=seed;this.spacing=spacing;this.separation=separation;this.salt=salt;this.portalBiome=portalBiome;this.gatewaySpacing=gatewaySpacing;this.gatewaySalt=gatewaySalt;
         this.terrain=terrain;
         this.atlas=atlas;
+        this.legacyGeometry=legacyGeometry;
         if(atlas.isPresent()&&atlas.get().biomeCount()!=biomes.size())throw new IllegalArgumentException("Atlas biome count mismatch");
         if(biomes.isEmpty()||portalBiome<0||portalBiome>=biomes.size()||spacing<4||spacing>256||separation<0||separation>=spacing||gatewaySpacing<32||gatewaySpacing>256)throw new IllegalArgumentException("Invalid Nexus biome palette or placement");
     }

@@ -1,0 +1,1398 @@
+{
+  "summary": {
+    "status": "PASS",
+    "source_count": 14,
+    "codec_accepted_source_count": 13,
+    "codec_accepted_feature_count": 483,
+    "codec_accepted_structure_count": 25,
+    "assigned_role_accepted_source_count": 0,
+    "material_analogs_enabled": true,
+    "published_server_registries": false,
+    "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf",
+    "audit_validator_sha256": "6aa8d4d2283114a389803086201f4e53fdd970eab577bfa3f427318ac47cf0ba",
+    "checkpoint_directory": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\native-reference\\checkpoints",
+    "accepted_catalog": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\native-reference\\catalog.json",
+    "report": "D:\\servers_mew\\govnozhevanie\\.tools\\ronin-check\\content-edge-nexus-catalog-audit.json"
+  },
+  "details": {
+    "status": "PASS",
+    "catalog": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\compiled\\catalog.json",
+    "source_count": 14,
+    "codec_accepted_source_count": 13,
+    "codec_accepted_feature_count": 483,
+    "codec_accepted_structure_count": 25,
+    "assigned_role_accepted_source_count": 0,
+    "rejection_count": 501,
+    "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf",
+    "audit_validator_sha256": "6aa8d4d2283114a389803086201f4e53fdd970eab577bfa3f427318ac47cf0ba",
+    "material_analogs_enabled": true,
+    "physical_placement": "not_checked",
+    "published_server_registries": false,
+    "server_registry_access_identity_unchanged": true,
+    "server_registry_ids_and_counts_unchanged": true,
+    "server_registry_version_unchanged": true,
+    "server_registry_snapshot_before": {
+      "registry_count": 147,
+      "entry_count": 9486,
+      "sha256": "c0c1db7f3b0b1c241677c00c3ca4f4351fdca8c8afee3d8aece45c35bdc5df68"
+    },
+    "server_registry_snapshot_after": {
+      "registry_count": 147,
+      "entry_count": 9486,
+      "sha256": "c0c1db7f3b0b1c241677c00c3ca4f4351fdca8c8afee3d8aece45c35bdc5df68"
+    },
+    "inline_only_custom_block_tag_fixture": {
+      "passed": true,
+      "flattened": true,
+      "native_codec_accepted": true,
+      "codec_error": "",
+      "source_tag": "gv2_import_probe:source_only",
+      "expanded_value": {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "minecraft:stone",
+          "minecraft:andesite",
+          "minecraft:dirt"
+        ]
+      }
+    },
+    "sources": [
+      {
+        "id": "arboria",
+        "revision": "unZF8tmM",
+        "assigned_role": "null",
+        "candidate_features": 253,
+        "candidate_structures": 29,
+        "accepted_features": 158,
+        "accepted_structures": 0,
+        "rejection_count": 124,
+        "errors": [
+          {
+            "source": "arboria",
+            "kind": "feature",
+            "id": "arboria:acacia/branch/2_west",
+            "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "arboria",
+            "kind": "feature",
+            "id": "arboria:bamboo_jungle/trees/layer_3",
+            "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "arboria",
+            "kind": "feature",
+            "id": "arboria:baobab/3",
+            "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "arboria",
+            "kind": "feature",
+            "id": "arboria:baobab/branch/1_north",
+            "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "better-cave-worlds",
+        "revision": "t3RtQTC2",
+        "assigned_role": "null",
+        "candidate_features": 146,
+        "candidate_structures": 13,
+        "accepted_features": 95,
+        "accepted_structures": 12,
+        "rejection_count": 52,
+        "errors": [
+          {
+            "source": "better-cave-worlds",
+            "kind": "feature",
+            "id": "minecraft:brown_mushroom_normal",
+            "reason": "IllegalStateException: Failed to get element minecraft:patch_brown_mushroom from registry minecraft:worldgen/feature",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "better-cave-worlds",
+            "kind": "feature",
+            "id": "minecraft:brown_mushroom_old_growth",
+            "reason": "IllegalStateException: Failed to get element minecraft:patch_brown_mushroom from registry minecraft:worldgen/feature",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "better-cave-worlds",
+            "kind": "feature",
+            "id": "minecraft:brown_mushroom_swamp",
+            "reason": "IllegalStateException: Failed to get element minecraft:patch_brown_mushroom from registry minecraft:worldgen/feature",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "better-cave-worlds",
+            "kind": "feature",
+            "id": "minecraft:brown_mushroom_taiga",
+            "reason": "IllegalStateException: Failed to get element minecraft:patch_brown_mushroom from registry minecraft:worldgen/feature",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "better-lush-caves",
+        "revision": "FTd1bWvS",
+        "assigned_role": "null",
+        "candidate_features": 21,
+        "candidate_structures": 0,
+        "accepted_features": 15,
+        "accepted_structures": 0,
+        "rejection_count": 6,
+        "errors": [
+          {
+            "source": "better-lush-caves",
+            "kind": "feature",
+            "id": "minecraft:clay_in_water",
+            "reason": "IllegalStateException: No key type in MapLike[{\"fallback\":{\"id\":\"minecraft:clay\"},\"rules\":[]}]; No key id in MapLike[{\"fallback\":{\"id\":\"minecraft:clay\"},\"rules\":[]}]",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "better-lush-caves",
+            "kind": "feature",
+            "id": "minecraft:clay_in_water_top",
+            "reason": "IllegalStateException: No key type in MapLike[{\"fallback\":{\"id\":\"minecraft:clay\"},\"rules\":[]}]; No key id in MapLike[{\"fallback\":{\"id\":\"minecraft:clay\"},\"rules\":[]}]",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "better-lush-caves",
+            "kind": "feature",
+            "id": "minecraft:moss_in_water",
+            "reason": "IllegalStateException: No key type in MapLike[{\"fallback\":{\"id\":\"minecraft:moss_block\"},\"rules\":[]}]; No key id in MapLike[{\"fallback\":{\"id\":\"minecraft:moss_block\"},\"rules\":[]}]",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "better-lush-caves",
+            "kind": "feature",
+            "id": "minecraft:moss_in_water_top",
+            "reason": "IllegalStateException: No key type in MapLike[{\"fallback\":{\"id\":\"minecraft:moss_block\"},\"rules\":[]}]; No key id in MapLike[{\"fallback\":{\"id\":\"minecraft:moss_block\"},\"rules\":[]}]",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "better-trees",
+        "revision": "xoBqxOVe",
+        "assigned_role": "null",
+        "candidate_features": 105,
+        "candidate_structures": 0,
+        "accepted_features": 104,
+        "accepted_structures": 0,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "better-trees",
+            "kind": "feature",
+            "id": "better_trees:detector",
+            "reason": "IllegalArgumentException: No-op feature does not add Nexus content",
+            "location": "knot//dev.govnoshevanie2.NexusImportFormats.requireAdditivePlaced(NexusImportFormats.java:16)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "dense-trees",
+        "revision": "oeovtkSo",
+        "assigned_role": "null",
+        "candidate_features": 73,
+        "candidate_structures": 0,
+        "accepted_features": 1,
+        "accepted_structures": 0,
+        "rejection_count": 72,
+        "errors": [
+          {
+            "source": "dense-trees",
+            "kind": "feature",
+            "id": "densetrees:dense_acacia_checked",
+            "reason": "IllegalStateException: No key type in MapLike[{\"id\":\"densetrees:dense_acacia_log\",\"properties\":{\"axis\":\"y\"}}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: densetrees:dense_acacia_log",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "dense-trees",
+            "kind": "feature",
+            "id": "densetrees:dense_azalea_tree",
+            "reason": "IllegalStateException: No key type in MapLike[{\"id\":\"densetrees:dense_oak_log\",\"properties\":{\"axis\":\"y\"}}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: densetrees:dense_oak_log",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "dense-trees",
+            "kind": "feature",
+            "id": "densetrees:dense_birch_bees_0002",
+            "reason": "IllegalStateException: No key type in MapLike[{\"id\":\"densetrees:dense_birch_log\",\"properties\":{\"axis\":\"y\"}}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: densetrees:dense_birch_log",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "dense-trees",
+            "kind": "feature",
+            "id": "densetrees:dense_birch_bees_002",
+            "reason": "IllegalStateException: No key type in MapLike[{\"id\":\"densetrees:dense_birch_log\",\"properties\":{\"axis\":\"y\"}}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: densetrees:dense_birch_log",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "dusk-worldgen",
+        "revision": "UkBVvBcp",
+        "assigned_role": "null",
+        "candidate_features": 13,
+        "candidate_structures": 2,
+        "accepted_features": 10,
+        "accepted_structures": 2,
+        "rejection_count": 3,
+        "errors": [
+          {
+            "source": "dusk-worldgen",
+            "kind": "feature",
+            "id": "minceraft:trees_mangrove_frozen",
+            "reason": "IllegalStateException: Failed to get element minceraft:mangrove_frozen_checked from registry minecraft:worldgen/placed_feature; Failed to get element minceraft:tall_mangrove_frozen_checked from registry minecraft:worldgen/placed_feature",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "dusk-worldgen",
+            "kind": "feature",
+            "id": "minceraft:trees_oak_birch_jungle",
+            "reason": "IllegalStateException: Failed to get element minecraft:oak_bees_0002 from registry minecraft:worldgen/placed_feature; Failed to get element minecraft:fancy_oak_bees_0002 from registry minecraft:worldgen/placed_feature",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "dusk-worldgen",
+            "kind": "feature",
+            "id": "minceraft:trees_oak_birch_spruce",
+            "reason": "IllegalStateException: Failed to get element minecraft:oak_bees_0002 from registry minecraft:worldgen/placed_feature; Failed to get element minecraft:fancy_oak_bees_0002 from registry minecraft:worldgen/placed_feature",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "dynamictrees",
+        "revision": "EfG1HBXA",
+        "assigned_role": "null",
+        "candidate_features": 6,
+        "candidate_structures": 0,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 6,
+        "errors": [
+          {
+            "source": "dynamictrees",
+            "kind": "feature",
+            "id": "dynamictrees:cave_rooted_tree",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/placement_modifier_type]: dynamictrees:cave_rooted_tree; Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: dynamictrees:cave_rooted_tree",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "dynamictrees",
+            "kind": "feature",
+            "id": "dynamictrees:dynamic_tree",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: dynamictrees:tree",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "dynamictrees",
+            "kind": "feature",
+            "id": "minecraft:crimson_forest_vegetation",
+            "reason": "IllegalArgumentException: Unsupported remapped block state provider: unknown provider type 'dynamictrees:replace_nylium_fungi' in a native state-provider field",
+            "location": "knot//dev.govnoshevanie2.NexusImportProviderChecks.unsupported(NexusImportProviderChecks.java:337)"
+          },
+          {
+            "source": "dynamictrees",
+            "kind": "feature",
+            "id": "minecraft:crimson_forest_vegetation_bonemeal",
+            "reason": "IllegalArgumentException: Unsupported remapped block state provider: unknown provider type 'dynamictrees:replace_nylium_fungi' in a native state-provider field",
+            "location": "knot//dev.govnoshevanie2.NexusImportProviderChecks.unsupported(NexusImportProviderChecks.java:337)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "end-caves",
+        "revision": "rKJpZQJp",
+        "assigned_role": "null",
+        "candidate_features": 1,
+        "candidate_structures": 1,
+        "accepted_features": 1,
+        "accepted_structures": 1,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "many-flowers",
+        "revision": "lbij6f9F",
+        "assigned_role": "null",
+        "candidate_features": 37,
+        "candidate_structures": 0,
+        "accepted_features": 9,
+        "accepted_structures": 0,
+        "rejection_count": 28,
+        "errors": [
+          {
+            "source": "many-flowers",
+            "kind": "feature",
+            "id": "many_flowers:alstroemeria_placed",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"many_flowers:alstroemeria\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: many_flowers:alstroemeria; No key type in MapLike[{\"id\":\"many_flowers:alstroemeria\"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: many_flowers:alstroemeria; List must have contents",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "many-flowers",
+            "kind": "feature",
+            "id": "many_flowers:autumn_asters_placed",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"many_flowers:autumn_asters\",\"properties\":{\"half\":\"lower\"}}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: many_flowers:autumn_asters; No key type in MapLike[{\"id\":\"many_flowers:autumn_asters\",\"properties\":{\"half\":\"lower\"}}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: many_flowers:autumn_asters; List must have contents",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "many-flowers",
+            "kind": "feature",
+            "id": "many_flowers:autumn_crocus_placed",
+            "reason": "IllegalStateException: No key type in MapLike[{\"id\":\"many_flowers:autumn_crocus\"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: many_flowers:autumn_crocus; List must have contents",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "many-flowers",
+            "kind": "feature",
+            "id": "many_flowers:begonia_placed",
+            "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"many_flowers:begonia\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: many_flowers:begonia; No key type in MapLike[{\"id\":\"many_flowers:begonia\"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: many_flowers:begonia; List must have contents",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "old-biomes",
+        "revision": "CYADcuHu",
+        "assigned_role": "null",
+        "candidate_features": 7,
+        "candidate_structures": 0,
+        "accepted_features": 6,
+        "accepted_structures": 0,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "old-biomes",
+            "kind": "feature",
+            "id": "old_bioms:grasssea",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: minecraft:seagrass",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "ornamental-plants",
+        "revision": "mJzEjuT8",
+        "assigned_role": "null",
+        "candidate_features": 256,
+        "candidate_structures": 9,
+        "accepted_features": 63,
+        "accepted_structures": 2,
+        "rejection_count": 200,
+        "errors": [
+          {
+            "source": "ornamental-plants",
+            "kind": "feature",
+            "id": "ornamental_plants:ancient_camphor_placed",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/trunk_placer_type]: ornamental_plants:ancient_camphor_trunk_placer",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "ornamental-plants",
+            "kind": "feature",
+            "id": "ornamental_plants:ancient_flavescens_mei",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/foliage_placer_type]: ornamental_plants:mei_foliage_placer; Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/trunk_placer_type]: ornamental_plants:ancient_mei_trunk_placer",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "ornamental-plants",
+            "kind": "feature",
+            "id": "ornamental_plants:ancient_golden_ginkgo_with_leaf_pile",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/tree_decorator_type]: ornamental_plants:leaf_pile_decorator",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "ornamental-plants",
+            "kind": "feature",
+            "id": "ornamental_plants:ancient_green_calyx_mei",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/foliage_placer_type]: ornamental_plants:mei_foliage_placer; Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/trunk_placer_type]: ornamental_plants:ancient_mei_trunk_placer",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "snowy-ruins",
+        "revision": "vgF0ToES",
+        "assigned_role": "null",
+        "candidate_features": 0,
+        "candidate_structures": 1,
+        "accepted_features": 0,
+        "accepted_structures": 1,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "terrabiomes",
+        "revision": "KkG9L31H",
+        "assigned_role": "null",
+        "candidate_features": 28,
+        "candidate_structures": 6,
+        "accepted_features": 21,
+        "accepted_structures": 5,
+        "rejection_count": 8,
+        "errors": [
+          {
+            "source": "terrabiomes",
+            "kind": "feature",
+            "id": "terrabiomes:grassland/bushes",
+            "reason": "IllegalStateException: No key placement in MapLike[{\"type\":\"minecraft:tree\",\"below_trunk_provider\":{\"id\":\"minecraft:dirt\"},\"decorators\":[],\"foliage_placer\":{\"height\":1,\"offset\":0,\"radius\":{\"max_inclusive\":1,\"min_inclusive\":1,\"type\":\"minecraft:uniform\"},\"type\":\"minecraft:pine_foliage_placer\"},\"foliage_provider\":{\"id\":\"minecraft:oak_leaves\",\"properties\":{\"distance\":\"7\",\"persistent\":\"false\",\"waterlogged\":\"false\"}},\"ignore_vines\":false,\"minimum_size\":{\"limit\":0,\"lower_size\":0,\"type\":\"minecraft:two_l",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "terrabiomes",
+            "kind": "feature",
+            "id": "terrabiomes:grassland/rock",
+            "reason": "IllegalStateException: Missing tag: 'terrabiomes:stone' in 'minecraft:block'",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "terrabiomes",
+            "kind": "feature",
+            "id": "terrabiomes:maple/flower",
+            "reason": "IllegalStateException: No key base_octave in MapLike[{\"amplitudes\":[1.0],\"firstOctave\":0}]; No key id in MapLike[{\"noise\":{\"amplitudes\":[1.0],\"firstOctave\":0},\"scale\":0.020833334,\"seed\":2345,\"states\":[{\"id\":\"minecraft:dandelion\"}],\"type\":\"minecraft:noise\"}]",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "terrabiomes",
+            "kind": "feature",
+            "id": "terrabiomes:maple/lake",
+            "reason": "IllegalStateException: Missing tag: 'terrabiomes:dirt_patch' in 'minecraft:block'",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "unwrecked-ships",
+        "revision": "FrJNgD2B",
+        "assigned_role": "null",
+        "candidate_features": 0,
+        "candidate_structures": 2,
+        "accepted_features": 0,
+        "accepted_structures": 2,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": false
+      }
+    ],
+    "error_samples": [
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:acacia/branch/2_west",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:bamboo_jungle/trees/layer_3",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:baobab/3",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:baobab/branch/1_north",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:baobab/branch/1_south",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:baobab/branch/1_up",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:baobab/branch/2_sw",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:big_birch/3",
+        "reason": "IllegalStateException: Missing tag: 'arboria:birch_log' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:big_jungle_tree/3",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:big_spruce/1",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:birch/all_bees/12",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:birch/branch/1_east",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:birch/branch/1_west",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:birch/branch/2_west",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:birch/branch/4_north",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:birch/branch/4_west",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:birch/more_bees/13",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:birch_forest/spring",
+        "reason": "IllegalStateException: Missing tag: 'arboria:stone' in 'minecraft:block'; Missing tag: 'arboria:stone' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:birch_forest/trees/layer_6",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:birch_forest/trees/layer_7",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:cold_ocean/islands/layer_1",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:cold_ocean/seagrass",
+        "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: minecraft:seagrass",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:dead_spruce/branch/1_west",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:deep_ocean/islands/layer_1",
+        "reason": "IllegalStateException: Missing tag: 'arboria:island/pink_glazed_terracotta' in 'minecraft:block'; Missing tag: 'arboria:island/lime_glazed_terracotta' in 'minecraft:block'; Missing tag: 'arboria:island/yellow_glazed_terracotta' in 'minecraft:block'; List must have contents; Missing tag: 'arboria:island/stone' in 'minecraft:block'; Missing tag: 'arboria:island/stone' in 'minecraft:block'; List must have contents; List must have contents; Missing tag: 'arboria:island/light_blue_yellow' in 'minecra",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:deep_ocean/islands/layer_2",
+        "reason": "IllegalStateException: Missing tag: 'arboria:island/pink_glazed_terracotta' in 'minecraft:block'; Missing tag: 'arboria:island/lime_glazed_terracotta' in 'minecraft:block'; Missing tag: 'arboria:island/yellow_glazed_terracotta' in 'minecraft:block'; List must have contents; Missing tag: 'arboria:island/stone' in 'minecraft:block'; Missing tag: 'arboria:island/stone' in 'minecraft:block'; List must have contents; List must have contents; Missing tag: 'arboria:island/light_blue_yellow' in 'minecra",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:flower_forest/trees/layer_3",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:forest_oak/branch/2_north",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:forest_oak/branch/2_top",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:forest_oak/branch/3_east",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:forest_oak/branch_set/4",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:jungle_tree/4",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:jungle_tree/branch/5_east",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:jungle_tree/branch/6_east",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:lake/birch_medium/5",
+        "reason": "IllegalStateException: Missing tag: 'arboria:stone' in 'minecraft:block'; Missing tag: 'arboria:stone' in 'minecraft:block'; Missing tag: 'arboria:black_glazed_terracotta' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:lake/forest_medium/6_hero",
+        "reason": "IllegalStateException: Missing tag: 'arboria:stone' in 'minecraft:block'; Missing tag: 'arboria:stone' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:lake/forest_pond/5_hero",
+        "reason": "IllegalStateException: Missing tag: 'arboria:stone' in 'minecraft:block'; Missing tag: 'arboria:stone' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:lake/frozen_medium/5",
+        "reason": "IllegalStateException: Missing tag: 'arboria:stone' in 'minecraft:block'; Missing tag: 'arboria:black_glazed_terracotta' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:lake/gravel_pond/5",
+        "reason": "IllegalStateException: Missing tag: 'arboria:stone' in 'minecraft:block'; Missing tag: 'arboria:stone' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:lake/lava_pond/4",
+        "reason": "IllegalStateException: Missing tag: 'arboria:smooth_basalt' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:lake/lava_volcano/5",
+        "reason": "IllegalStateException: Missing tag: 'arboria:smooth_basalt' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:lake/sand_medium/5",
+        "reason": "IllegalStateException: Missing tag: 'arboria:stone' in 'minecraft:block'; Missing tag: 'arboria:black_glazed_terracotta' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:lake/snowy_taiga_pond/1",
+        "reason": "IllegalStateException: Missing tag: 'arboria:lake_remove' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:lake/taiga_large/3",
+        "reason": "IllegalStateException: Missing tag: 'arboria:black_glazed_terracotta' in 'minecraft:block'; Missing tag: 'arboria:black_glazed_terracotta' in 'minecraft:block'; Missing tag: 'arboria:black_glazed_terracotta' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:lake/taiga_large/4",
+        "reason": "IllegalStateException: Missing tag: 'arboria:black_glazed_terracotta' in 'minecraft:block'; Missing tag: 'arboria:black_glazed_terracotta' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:lake/taiga_large/7",
+        "reason": "IllegalStateException: Missing tag: 'arboria:stone' in 'minecraft:block'; Missing tag: 'arboria:stone' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:lake/taiga_medium/5",
+        "reason": "IllegalStateException: Missing tag: 'arboria:stone' in 'minecraft:block'; Missing tag: 'arboria:black_glazed_terracotta' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:oak_pine/5",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:oak_pine/branch/1_west",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:oak_pine/branch/2_north",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:old_birch_forest/trees/layer_1",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:old_birch_forest/trees/layer_3",
+        "reason": "IllegalStateException: Missing tag: 'arboria:birch_log' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing ",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:old_birch_forest/trees/layer_6",
+        "reason": "IllegalStateException: Missing tag: 'arboria:birch_log' in 'minecraft:block'; Missing tag: 'arboria:birch_log' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:pale_oak/tree/2",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:palm/3_jungle",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:palm/branch/1_jungle_west",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:palm/branch/2_oak_west",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:palm/branch/3_jungle_east",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:palm/branch/3_jungle_north",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:palm/branch/3_jungle_top",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:palm/branch/4_jungle_north",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:palm/branch/4_jungle_west",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:palm/branch_set/3_jungle",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:plains/flowers/layer_2",
+        "reason": "IllegalStateException: No key base_octave in MapLike[{\"amplitudes\":[1.0],\"firstOctave\":0}]; No key id in MapLike[{\"default_state\":{\"id\":\"minecraft:azure_bluet\"},\"high_chance\":0.33333334,\"high_states\":[{\"id\":\"minecraft:oxeye_daisy\"},{\"id\":\"minecraft:cornflower\"}],\"low_states\":[{\"id\":\"minecraft:pink_tulip\"},{\"id\":\"minecraft:white_tulip\"}],\"noise\":{\"amplitudes\":[1.0],\"firstOctave\":0},\"scale\":0.005,\"seed\":2345,\"threshold\":-0.8,\"type\":\"minecraft:noise_threshold\"}]",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:savanna/dirt_mound",
+        "reason": "IllegalStateException: Missing tag: 'arboria:feature/dirt_mound' in 'minecraft:block'; Missing tag: 'arboria:feature/dirt_mound' in 'minecraft:block'; Missing tag: 'arboria:feature/dirt_mound' in 'minecraft:block'; Missing tag: 'arboria:feature/dirt_mound' in 'minecraft:block'; Missing tag: 'arboria:feature/dirt_mound' in 'minecraft:block'; List must have contents; Missing tag: 'arboria:feature/dirt_mound' in 'minecraft:block'; Missing tag: 'arboria:feature/dirt_mound' in 'minecraft:block'; Miss",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:savanna/trees/layer_5",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:savanna_plateau/trees/layer_3",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:sequoia/1",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:sequoia/9",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:sequoia/branch/1_north",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:sequoia/branch/6_south",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:sequoia/branch/6_west",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:sequoia/branch_set/2",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:sequoia/branch_set/4",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:snowy_plains/trees/layer_1",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:snowy_spruce/1",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:sparse_jungle/palm/layer_4",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:spikes/ice/big",
+        "reason": "IllegalStateException: Missing tag: 'arboria:dirt_and_snow' in 'minecraft:block'; Missing tag: 'arboria:dirt_and_snow' in 'minecraft:block'; Missing tag: 'arboria:dirt_and_snow' in 'minecraft:block'; Missing tag: 'arboria:dirt_and_snow' in 'minecraft:block'; Missing tag: 'arboria:dirt_and_snow' in 'minecraft:block'; Missing tag: 'arboria:dirt_and_snow' in 'minecraft:block'; Missing tag: 'arboria:dirt_and_snow' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:spikes/ice/bridge/air_geode",
+        "reason": "IllegalStateException: Missing tag: 'arboria:snow/irreplaceable' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:spikes/ice/medium",
+        "reason": "IllegalStateException: Missing tag: 'arboria:dirt_and_snow' in 'minecraft:block'; Missing tag: 'arboria:dirt_and_snow' in 'minecraft:block'; Missing tag: 'arboria:dirt_and_snow' in 'minecraft:block'; Missing tag: 'arboria:dirt_and_snow' in 'minecraft:block'; Missing tag: 'arboria:dirt_and_snow' in 'minecraft:block'; Missing tag: 'arboria:dirt_and_snow' in 'minecraft:block'; Missing tag: 'arboria:dirt_and_snow' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:spikes/ice/mid/2",
+        "reason": "IllegalStateException: Missing tag: 'arboria:dirt_and_snow' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:spring/forest/hot",
+        "reason": "IllegalStateException: Missing tag: 'arboria:stone' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:spring/jungle/base_normal",
+        "reason": "IllegalStateException: Missing tag: 'arboria:stone' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:spring/plains/hot",
+        "reason": "IllegalStateException: Missing tag: 'arboria:stone' in 'minecraft:block'",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:spruce/3",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:spruce/branch/2_west",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:spruce/branch_set/1",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:sunflower_plains/flowers/layer_1",
+        "reason": "IllegalStateException: No key base_octave in MapLike[{\"amplitudes\":[1.0],\"firstOctave\":0}]; No key id in MapLike[{\"default_state\":{\"id\":\"minecraft:dandelion\"},\"high_chance\":0.33333334,\"high_states\":[{\"id\":\"minecraft:dandelion\"},{\"id\":\"minecraft:azure_bluet\"},{\"id\":\"minecraft:oxeye_daisy\"}],\"low_states\":[{\"id\":\"minecraft:orange_tulip\"},{\"id\":\"minecraft:white_tulip\"}],\"noise\":{\"amplitudes\":[1.0],\"firstOctave\":0},\"scale\":0.005,\"seed\":2345,\"threshold\":-0.8,\"type\":\"minecraft:noise_threshold\"}]",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:sunflower_plains/flowers/layer_3",
+        "reason": "IllegalStateException: No key base_octave in MapLike[{\"amplitudes\":[1.0],\"firstOctave\":0}]; No key id in MapLike[{\"default_state\":{\"id\":\"minecraft:cornflower\"},\"high_chance\":0.33333334,\"high_states\":[{\"id\":\"minecraft:azure_bluet\"},{\"id\":\"minecraft:oxeye_daisy\"}],\"low_states\":[{\"id\":\"minecraft:red_tulip\"},{\"id\":\"minecraft:pink_tulip\"}],\"noise\":{\"amplitudes\":[1.0],\"firstOctave\":0},\"scale\":0.005,\"seed\":2345,\"threshold\":-0.8,\"type\":\"minecraft:noise_threshold\"}]",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:sunflower_plains/trees/layer_4",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:village_trees/taiga",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; List must have contents; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_repl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:warm_ocean/islands/layer_1",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:windswept_hills/trees/east_layer_2",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:windswept_hills/trees/north_layer_1",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:windswept_hills/trees/north_layer_2",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "feature",
+        "id": "arboria:windswept_savanna/trees/layer_3",
+        "reason": "IllegalStateException: Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:block'; Missing tag: 'arboria:tree_branch_replaceable' in 'minecraft:bl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_bamboo_jungle",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_birch",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_dark_forest",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_flower_forest",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_forest",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_frozen/common",
+        "reason": "IllegalStateException: Failed to get element arboria:lake/frozen_medium from registry minecraft:worldgen/placed_feature",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_frozen/normal",
+        "reason": "IllegalStateException: Failed to get element arboria:lake/frozen_medium from registry minecraft:worldgen/placed_feature",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_gravel/common",
+        "reason": "IllegalStateException: Failed to get element arboria:lake/gravel_medium from registry minecraft:worldgen/placed_feature",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_gravel/large",
+        "reason": "IllegalStateException: Failed to get element arboria:lake/gravel_medium from registry minecraft:worldgen/placed_feature",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_gravel/normal",
+        "reason": "IllegalStateException: Failed to get element arboria:lake/gravel_medium from registry minecraft:worldgen/placed_feature",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_jungle",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_lava",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_meadow",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_mushroom_fields",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_old_birch",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_old_pine_taiga",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_old_spruce_taiga",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_plains",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_sand/common",
+        "reason": "IllegalStateException: Failed to get element arboria:lake/sand_medium from registry minecraft:worldgen/placed_feature",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_sand/large",
+        "reason": "IllegalStateException: Failed to get element arboria:lake/sand_medium from registry minecraft:worldgen/placed_feature",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_sand/normal",
+        "reason": "IllegalStateException: Failed to get element arboria:lake/sand_medium from registry minecraft:worldgen/placed_feature",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_savanna",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_savanna_plateau",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_snowy_plains",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_snowy_taiga",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_sparse_jungle",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_sunflower_plains",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_taiga",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "arboria",
+        "kind": "structure",
+        "id": "arboria:lake_windswept_savanna",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:arboria:lake/large_plains/lake\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "better-cave-worlds",
+        "kind": "feature",
+        "id": "minecraft:brown_mushroom_normal",
+        "reason": "IllegalStateException: Failed to get element minecraft:patch_brown_mushroom from registry minecraft:worldgen/feature",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "better-cave-worlds",
+        "kind": "feature",
+        "id": "minecraft:brown_mushroom_old_growth",
+        "reason": "IllegalStateException: Failed to get element minecraft:patch_brown_mushroom from registry minecraft:worldgen/feature",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "better-cave-worlds",
+        "kind": "feature",
+        "id": "minecraft:brown_mushroom_swamp",
+        "reason": "IllegalStateException: Failed to get element minecraft:patch_brown_mushroom from registry minecraft:worldgen/feature",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "better-cave-worlds",
+        "kind": "feature",
+        "id": "minecraft:brown_mushroom_taiga",
+        "reason": "IllegalStateException: Failed to get element minecraft:patch_brown_mushroom from registry minecraft:worldgen/feature",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      }
+    ]
+  }
+}

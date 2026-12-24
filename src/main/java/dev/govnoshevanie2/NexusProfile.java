@@ -46,7 +46,7 @@ public record NexusProfile(long id, long seed, long root, int depth, int minY, i
         return new NexusProfile(id,seed,root,depth,minY,height,minY+(int)(height*.78),geometry,
                 Terrain.PROCEDURAL,biomes,spacing,spacing/4,
                 r.nextInt(Integer.MAX_VALUE),r.nextInt(biomes),r.nextInt(56,97),r.nextInt(Integer.MAX_VALUE),
-                r.nextLong(192000), fork?1:(float)Math.exp(r.nextDouble(Math.log(.15),Math.log(5))),!fork&&r.nextDouble()<.12,2);
+                r.nextLong(192000), fork?1:(float)Math.exp(r.nextDouble(Math.log(.15),Math.log(5))),!fork&&r.nextDouble()<.12,3);
     }
     public BlockPos arrival() { return new BlockPos(8,minY+Math.max(20,Math.min(height-20,height/2)),8); }
     public JsonObject json() {
@@ -61,7 +61,7 @@ public record NexusProfile(long id, long seed, long root, int depth, int minY, i
     }
     public static NexusProfile read(JsonObject j) {
         int version=j.get("version").getAsInt();
-        if(version<1||version>2)throw new IllegalArgumentException("Unsupported Nexus profile version");
+        if(version<1||version>3)throw new IllegalArgumentException("Unsupported Nexus profile version");
         return new NexusProfile(j.get("id").getAsLong(),j.get("seed").getAsLong(),j.get("root").getAsLong(),
                 j.get("depth").getAsInt(),j.get("min_y").getAsInt(),j.get("height").getAsInt(),j.get("sea_level").getAsInt(),
                 Geometry.valueOf(j.get("geometry").getAsString()),Terrain.valueOf(j.get("terrain").getAsString()),

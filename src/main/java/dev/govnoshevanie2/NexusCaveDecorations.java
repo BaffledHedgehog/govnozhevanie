@@ -14,7 +14,7 @@ public final class NexusCaveDecorations {
     }
     private NexusCaveDecorations(){}
     public static void decorate(WorldGenLevel world,ChunkAccess chunk,NexusBiomeSource source){
-        if(source.atlas.isEmpty())return;var s=source.atlas.get();var c=chunk.getPos();var p=new BlockPos.MutableBlockPos();
+        if(source.atlas.isEmpty()||!source.legacyGeometry)return;var s=source.atlas.get();var c=chunk.getPos();var p=new BlockPos.MutableBlockPos();
         for(int layer=0;layer<s.caves().size();layer++){
             var cave=s.caves().get(layer);long h=NexusTerrainRules.mix(cave.seed()^c.pack());
             terrainForm(world,chunk,s,cave,h);

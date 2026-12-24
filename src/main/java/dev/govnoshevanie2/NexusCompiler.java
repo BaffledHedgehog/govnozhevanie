@@ -51,6 +51,8 @@ final class NexusCompiler {
         return new Result(access,c.definitions);
     }
     RegistryAccess access(){return batch.provisionalAccess();}
+    MinecraftServer server(){return server;}
+    void sourceDefinition(JsonObject definition){definitions.add(definition.deepCopy());}
     JsonArray definitionView(){return definitions;}
     NexusSpawnPools.Pool spawnPool(){return spawnPool;}
     void spawnEcology(JsonObject attrs,int biome){NexusSpawnPools.ecology(attrs,spawnPool,biome,server.overworld());}
@@ -148,6 +150,7 @@ final class NexusCompiler {
         }
         var domains=new NexusDomains(this,p);
         domains.compile();
+        var imported=NexusImportedSources.compile(this,p);
         var templates=modern?NexusBiomeStyles.templates(vanilla(Registries.BIOME),fork):vanilla(Registries.BIOME);
         if(templates.isEmpty())throw new IllegalStateException("No native Nexus biome prototypes");
         var shuffled=new ArrayList<>(templates);
@@ -202,6 +205,7 @@ final class NexusCompiler {
                 int step=Math.min(10,featureStages.getOrDefault(proto.key().identifier(),0));
                 features.get(step).getAsJsonArray().add(id.toString());
             }
+            imported.biome(features,p.seed(),i);
             j.add("features",features);
             var id=p.key("biome/"+i);if(modern)biome(id,j,prototype.key().identifier());else add(Registries.BIOME,Biome.DIRECT_CODEC,id,j);biomes.add(id);
         }
@@ -272,7 +276,8 @@ final class NexusCompiler {
         settings.add("material_rule",object("type","minecraft:sequence","sequence",rules));
         add(Registries.NOISE_SETTINGS,NoiseGeneratorSettings.DIRECT_CODEC,p.key("terrain"),settings);
         structures();
-        NexusTemplates.generate(this,p);
+        imported.finish(this,p);
+        if(p.generatorVersion()<3||NexusSourceSelection.legacyGeometry(p.seed()))NexusTemplates.generate(this,p);
         var types=vanilla(Registries.DIMENSION_TYPE);
         var prototypeType=fork?types.stream().filter(h->h.key().identifier().getPath().equals("overworld")).findFirst().orElseThrow():types.get(r.nextInt(types.size()));
         var type=encode(DimensionType.DIRECT_CODEC,prototypeType.value(),access()).getAsJsonObject();
@@ -422,6 +427,7 @@ final class NexusCompiler {
                 Map.entry("worldgen/noise_settings",NoiseGeneratorSettings.DIRECT_CODEC),Map.entry("worldgen/structure",Structure.DIRECT_CODEC),Map.entry("worldgen/structure_set",StructureSet.DIRECT_CODEC),Map.entry("dimension_type",DimensionType.DIRECT_CODEC));
         for(var e:saved){var j=e.getAsJsonObject();if(j.get("registry").getAsString().equals(Registries.ENCHANTMENT.identifier().toString()))j=NexusEnchantmentBalance.restore(j);var registry=Identifier.parse(j.get("registry").getAsString());var codec=codecs.get(registry.getPath());
             if(registry.toString().equals(NexusSpawnPools.REGISTRY))continue;
+            if(registry.toString().equals(NexusImportedSources.REGISTRY)){sourceDefinition(j);continue;}
             if(registry.equals(Registries.BIOME.identifier())){
                 j=j.deepCopy();var biomeJson=j.getAsJsonObject("value");
                 var attrs=biomeJson.has("attributes")?biomeJson.getAsJsonObject("attributes"):object();

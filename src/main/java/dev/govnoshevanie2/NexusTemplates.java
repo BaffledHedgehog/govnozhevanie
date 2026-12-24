@@ -72,14 +72,29 @@ final class NexusTemplates {
         put(blocks,states,ids,x,y,z,name,properties,nbt);
     }
     private static void put(ListTag blocks,ListTag states,Map<String,Integer> ids,int x,int y,int z,String name,Map<String,String> properties,CompoundTag nbt){
-        String key=name+String.valueOf(properties);int id=ids.computeIfAbsent(key,k->{var s=new CompoundTag();s.putString("Name",name);
-            if(properties!=null){var ps=new CompoundTag();properties.forEach(ps::putString);s.put("Properties",ps);}states.add(s);return states.size()-1;});
+        String key=name+String.valueOf(properties);int id=ids.computeIfAbsent(key,k->{var s=new CompoundTag();s.putString("id",name);
+            if(properties!=null){var ps=new CompoundTag();properties.forEach(ps::putString);s.put("properties",ps);}states.add(s);return states.size()-1;});
         var block=new CompoundTag();block.put("pos",ints(x,y,z));block.putInt("state",id);if(nbt!=null)block.put("nbt",nbt);blocks.add(block);
     }
     static String encode(CompoundTag tag){try{var bytes=new ByteArrayOutputStream();NbtIo.writeCompressed(tag,bytes);return Base64.getEncoder().encodeToString(bytes.toByteArray());}catch(IOException e){throw new IllegalStateException(e);}}
-    static CompoundTag decode(String text){try{return NbtIo.readCompressed(new ByteArrayInputStream(Base64.getDecoder().decode(text)),NbtAccounter.create(8_000_000L));}catch(IOException e){throw new IllegalStateException(e);}}
+    record Decoded(CompoundTag tag,long accountedBytes) {}
+    static CompoundTag decode(String text){return decodeMeasured(text,8_000_000L).tag();}
+    static Decoded decodeMeasured(String text,long budget){try{
+        var accounter=NbtAccounter.create(budget);
+        var tag=NbtIo.readCompressed(new ByteArrayInputStream(Base64.getDecoder().decode(text)),accounter);
+        return new Decoded(tag,accounter.getUsage());
+    }catch(IOException e){throw new IllegalStateException(e);}}
     static void publish(MinecraftServer server,Identifier id,CompoundTag tag){
+        // Earlier Java-generated rooms used the retired block-state field names.
+        // Adapt the loaded copy; keep persisted compressed bytes unchanged.
+        tag=tag.copy();
+        if(tag.contains("palettes"))for(var palette:tag.getListOrEmpty("palettes"))currentPalette((ListTag)palette);
+        else currentPalette(tag.getListOrEmpty("palette"));
         var template=new StructureTemplate();template.load(server.registryAccess().lookupOrThrow(Registries.BLOCK),tag);
         ((dev.govnoshevanie2.mixin.NexusTemplateAccess)server.getStructureTemplateManager()).nexus$repository().put(id,Optional.of(template));
     }
+    private static void currentPalette(ListTag palette){for(var value:palette){var state=(CompoundTag)value;
+        if(state.contains("Name")&&!state.contains("id"))state.put("id",state.remove("Name"));
+        if(state.contains("Properties")&&!state.contains("properties"))state.put("properties",state.remove("Properties"));
+    }}
 }
