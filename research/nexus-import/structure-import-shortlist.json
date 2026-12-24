@@ -1,0 +1,941 @@
+{
+  "title": "Ten MIT structure template source nominations",
+  "purpose": "Personal local noncommercial experiments; not redistribution approval",
+  "archive_policy": {
+    "max_single_archive_bytes": 10000000,
+    "total_this_shortlist_bytes": 20275282,
+    "downloaded_in_memory_only": true,
+    "executed_code": false,
+    "extracted_to_disk": false
+  },
+  "candidates": [
+    {
+      "canonical_id": "modrinth:kt3BLgXB",
+      "title": "Bygone Nether",
+      "project_url": "https://modrinth.com/mod/bygone-nether",
+      "source_repository": "https://github.com/izofar/bygone-nether",
+      "artifact_version_id": "qFsShuNa",
+      "artifact_version": "1.4.0",
+      "artifact_url": "https://cdn.modrinth.com/data/kt3BLgXB/versions/qFsShuNa/bygonenether-1.4.0-1.21.1-neoforge.jar",
+      "artifact_sha256": "cc6d096cf5113190d6ec8c36231c20f560e827446ffc84af6e1c692ba72c38a1",
+      "artifact_bytes": 9115190,
+      "observed_nbt_count": 67,
+      "nbt_template_paths": [
+        "data/bygonenether/structure/bunker/breach.nbt",
+        "data/bygonenether/structure/bunker/bridge.nbt",
+        "data/bygonenether/structure/bunker/bridge_broken.nbt",
+        "data/bygonenether/structure/bunker/bridge_fallen.nbt",
+        "data/bygonenether/structure/bunker/gate_1.nbt",
+        "data/bygonenether/structure/bunker/gate_2.nbt",
+        "data/bygonenether/structure/bunker/gate_ruined.nbt",
+        "data/bygonenether/structure/bunker/keep_foundry.nbt",
+        "data/bygonenether/structure/bunker/keep_foundry_collapsed.nbt",
+        "data/bygonenether/structure/bunker/keep_spire.nbt"
+      ],
+      "worldgen_file_count": 58,
+      "worldgen_path_samples": [
+        "data/bygonenether/worldgen/structure/",
+        "data/bygonenether/worldgen/structure/bunker.json",
+        "data/bygonenether/worldgen/structure/catacomb.json",
+        "data/bygonenether/worldgen/structure/citadel.json",
+        "data/bygonenether/worldgen/structure/piglin_manor.json",
+        "data/bygonenether/worldgen/structure/portlet.json",
+        "data/bygonenether/worldgen/structure_set/",
+        "data/bygonenether/worldgen/structure_set/bunker.json",
+        "data/bygonenether/worldgen/structure_set/catacomb.json",
+        "data/bygonenether/worldgen/structure_set/citadel.json",
+        "data/bygonenether/worldgen/structure_set/piglin_manor.json",
+        "data/bygonenether/worldgen/structure_set/portlet.json",
+        "data/bygonenether/worldgen/template_pool/",
+        "data/bygonenether/worldgen/template_pool/bunker/",
+        "data/bygonenether/worldgen/template_pool/bunker/annexes.json"
+      ],
+      "worldgen_content_receipts": [
+        {
+          "path": "data/bygonenether/worldgen/structure/bunker.json",
+          "sha256": "64fc91f42a6c12893219dbffba749bd52ccb1cef242a6e65a6ee1ed1f3f636cf",
+          "top_level_keys": [
+            "type",
+            "start_pool",
+            "start_jigsaw_name",
+            "size",
+            "max_distance_from_center",
+            "start_height",
+            "biomes",
+            "step",
+            "terrain_adaptation",
+            "spawn_overrides"
+          ],
+          "content_excerpt": "{\"type\": \"bygonenether:bunker\", \"start_pool\": \"bygonenether:bunker/keeps\", \"size\": 6, \"biomes\": \"#bygonenether:has_structure/bunker\", \"spawn_overrides\": {\"monster\": {\"bounding_box\": \"piece\", \"spawns\": [{\"type\": \"minecraft:piglin\", \"weight\": 3, \"minCount\": 1, \"maxCount\": 1}, {\"type\": \"bygonenether:piglin_hunter\", \"weight\": 1, \"minCount\": 1, \"maxCount\": 1}, {\"type\": \"minecraft:piglin_brute\", \"weight\": 1, \"minCount\": 1, \"maxCount\": 1}, {\"type\": \"bygonenether:piglin_skeleton\", \"weight\": 1, \"minCount\": 1, \"maxCount\": 1}]}}}"
+        },
+        {
+          "path": "data/bygonenether/worldgen/structure/catacomb.json",
+          "sha256": "08a97aaf6c5b9a53445de16984f3a8bad3cafc17b84530eca4c5029a5a2bbcc8",
+          "top_level_keys": [
+            "type",
+            "start_pool",
+            "size",
+            "max_distance_from_center",
+            "biomes",
+            "step",
+            "start_height",
+            "spawn_overrides"
+          ],
+          "content_excerpt": "{\"type\": \"bygonenether:catacomb\", \"start_pool\": \"bygonenether:catacomb/start_pool\", \"size\": 3, \"biomes\": \"#bygonenether:has_structure/catacomb\", \"spawn_overrides\": {\"monster\": {\"bounding_box\": \"piece\", \"spawns\": [{\"type\": \"minecraft:magma_cube\", \"weight\": 1, \"minCount\": 1, \"maxCount\": 1}]}}}"
+        },
+        {
+          "path": "data/bygonenether/worldgen/structure/citadel.json",
+          "sha256": "4f7def05b0eafef26781a7380737aa9e6cb8c09b261551322f858d9010d5e06a",
+          "top_level_keys": [
+            "type",
+            "start_pool",
+            "size",
+            "max_distance_from_center",
+            "start_height",
+            "biomes",
+            "step",
+            "terrain_adaptation",
+            "use_expansion_hack",
+            "spawn_overrides"
+          ],
+          "content_excerpt": "{\"type\": \"bygonenether:citadel\", \"start_pool\": \"bygonenether:citadel/start_pool\", \"size\": 4, \"biomes\": \"#bygonenether:has_structure/citadel\", \"spawn_overrides\": {\"monster\": {\"bounding_box\": \"piece\", \"spawns\": [{\"type\": \"bygonenether:warped_enderman\", \"weight\": 1, \"minCount\": 1, \"maxCount\": 1}, {\"type\": \"minecraft:enderman\", \"weight\": 1, \"minCount\": 1, \"maxCount\": 1}]}}}"
+        }
+      ],
+      "license": "MIT",
+      "license_receipt_url": "https://raw.githubusercontent.com/izofar/bygone-nether/1.18.2/LICENSE.txt",
+      "license_repository_blob_sha": "4a10de174015ea1e258e5227682fc95ac9fd41db",
+      "license_file_sha256": "cb06a109322740581f88f6efba6e846fa0c8b09ad7da5ff0bdb3b785950d3ee5",
+      "license_receipt_excerpt": "MIT License\n\nCopyright (c) 2022 izofar\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this softw",
+      "attribution_required": true,
+      "status": "candidate_for_personal_local_experiment; no files imported",
+      "notes": "Artifact entry paths and selected JSON content inspected; NBT contents not parsed or copied. Verify exact upstream license/version provenance and preserve attribution in any local adaptation."
+    },
+    {
+      "canonical_id": "modrinth:6jk8Pote",
+      "title": "RoadWeaver",
+      "project_url": "https://modrinth.com/mod/roadweaver",
+      "source_repository": "https://github.com/shiroha-233/RoadWeaver",
+      "artifact_version_id": "iiQis51i",
+      "artifact_version": "2.3.4-26.3",
+      "artifact_url": "https://cdn.modrinth.com/data/6jk8Pote/versions/iiQis51i/roadweaver-neoforge-2.3.4-26.3.jar",
+      "artifact_sha256": "35187217f2755b352782e4cd877a7e106e724fa493b0a38c9d12fbfa63debcf4",
+      "artifact_bytes": 4157997,
+      "observed_nbt_count": 22,
+      "nbt_template_paths": [
+        "data/roadweaver/structure/bridge/stone_bridge_shiqiao.nbt",
+        "data/roadweaver/structure/bridge/wood_bridge_0.nbt",
+        "data/roadweaver/structure/bridge/wood_bridge_1.nbt",
+        "data/roadweaver/structure/bridge/wood_bridge_hongshu.nbt",
+        "data/roadweaver/structure/bridge/wood_bridge_huamu.nbt",
+        "data/roadweaver/structure/bridge/wood_bridge_jinhehuan.nbt",
+        "data/roadweaver/structure/bridge/wood_bridge_shensexiangmu.nbt",
+        "data/roadweaver/structure/bridge/wood_bridge_yinghuamu.nbt",
+        "data/roadweaver/structure/bridge/wood_bridge_zhuzi.nbt",
+        "data/roadweaver/structure/roadside/medium/maid_house.nbt"
+      ],
+      "worldgen_file_count": 73,
+      "worldgen_path_samples": [
+        "net/shiroha233/roadweaver/worldgen/structure/neoforge/StructureRegistry.class",
+        "data/roadweaver/worldgen/structure/bridge_bridge_0.json",
+        "data/roadweaver/worldgen/structure/bridge_bridge_1.json",
+        "data/roadweaver/worldgen/structure/roadside_bench.json",
+        "data/roadweaver/worldgen/structure/roadside_campfire.json",
+        "data/roadweaver/worldgen/structure/roadside_campsite_1.json",
+        "data/roadweaver/worldgen/structure/roadside_campsite_2.json",
+        "data/roadweaver/worldgen/structure/roadside_campsite_3.json",
+        "data/roadweaver/worldgen/structure/roadside_grave_easter_egg.json",
+        "data/roadweaver/worldgen/structure/roadside_grave_fogg05.json",
+        "data/roadweaver/worldgen/structure/roadside_grave_magic_muggle.json",
+        "data/roadweaver/worldgen/structure/roadside_grave_notch.json",
+        "data/roadweaver/worldgen/structure/roadside_grave_technoblade.json",
+        "data/roadweaver/worldgen/structure/roadside_maid_house.json",
+        "data/roadweaver/worldgen/structure/roadside_sakura_coffee_house.json"
+      ],
+      "worldgen_content_receipts": [
+        {
+          "path": "data/roadweaver/worldgen/structure/bridge_bridge_0.json",
+          "sha256": "5ef26a3a769233e03c3cd5963349624be60fe8275c276847dd906b91a8786193",
+          "top_level_keys": [
+            "type",
+            "template",
+            "biomes",
+            "step",
+            "spawn_overrides",
+            "height_offset",
+            "bridge_deck_start",
+            "bridge_deck_end"
+          ],
+          "content_excerpt": "{\"type\": \"roadweaver:bridge\", \"biomes\": \"#minecraft:is_overworld\", \"spawn_overrides\": {}}"
+        },
+        {
+          "path": "data/roadweaver/worldgen/structure/bridge_bridge_1.json",
+          "sha256": "3dab175eb75e28c0e72db82927f1d77d9855e07b0e46e7eae401e5cd96c8efc6",
+          "top_level_keys": [
+            "type",
+            "template",
+            "biomes",
+            "step",
+            "spawn_overrides",
+            "height_offset",
+            "bridge_deck_start",
+            "bridge_deck_end"
+          ],
+          "content_excerpt": "{\"type\": \"roadweaver:bridge\", \"biomes\": \"#minecraft:is_overworld\", \"spawn_overrides\": {}}"
+        },
+        {
+          "path": "data/roadweaver/worldgen/structure/roadside_bench.json",
+          "sha256": "fa65437a4aa529e4a391453a612f3e0ba9395e0730b3c42e5fb1e28ebc5ccc6b",
+          "top_level_keys": [
+            "type",
+            "biomes",
+            "step",
+            "spawn_overrides",
+            "terrain_adaptation",
+            "template",
+            "size_hint",
+            "weight",
+            "face_road",
+            "scale",
+            "placement_rule"
+          ],
+          "content_excerpt": "{\"type\": \"roadweaver:roadside\", \"biomes\": \"#minecraft:is_overworld\", \"spawn_overrides\": {}}"
+        }
+      ],
+      "license": "MIT",
+      "license_receipt_url": "https://raw.githubusercontent.com/shiroha-233/RoadWeaver/26.3-Architectury/LICENSE",
+      "license_repository_blob_sha": "e18deb0660475451f2faae207da346aa4a6ca8ba",
+      "license_file_sha256": "78d27e1cf500dc8beda9a65b58776d2a2ef843df69075b1ff18ad3b1bfa09a23",
+      "license_receipt_excerpt": "MIT License\n\nCopyright (c) 2025 shiroha-233\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this ",
+      "attribution_required": true,
+      "status": "candidate_for_personal_local_experiment; no files imported",
+      "notes": "Artifact entry paths and selected JSON content inspected; NBT contents not parsed or copied. Verify exact upstream license/version provenance and preserve attribution in any local adaptation."
+    },
+    {
+      "canonical_id": "modrinth:iqOgCgNa",
+      "title": "Towers of the Wild: Reworked",
+      "project_url": "https://modrinth.com/mod/towers-of-the-wild-reworked",
+      "source_repository": "https://github.com/WaldiNet/Towers_Of_The_Wild_Reworked",
+      "artifact_version_id": "xGAiKHVY",
+      "artifact_version": "v4.4.4",
+      "artifact_url": "https://cdn.modrinth.com/data/iqOgCgNa/versions/xGAiKHVY/Towers_Of_The_Wild_Reworked-v4.4.4%2B1.21-26.2-Wraith_Waystones.zip",
+      "artifact_sha256": "8843c3e004e67374d0f514d75f82cf5c38a5466193b6123499d3ed8ce40b4a8f",
+      "artifact_bytes": 1400634,
+      "observed_nbt_count": 28,
+      "nbt_template_paths": [
+        "data/totw_reworked/structure/ice/ice_tower_bottom.nbt",
+        "data/totw_reworked/structure/ice/waystone_ice_tower_top.nbt",
+        "data/totw_reworked/structure/ice/ice_tower_top.nbt",
+        "data/totw_reworked/structure/ice/fwaystones_ice_tower_top.nbt",
+        "data/totw_reworked/structure/derelict_grass/derelict_grass_tower_top.nbt",
+        "data/totw_reworked/structure/derelict_grass/waystone_derelict_grass_tower_top.nbt",
+        "data/totw_reworked/structure/derelict_grass/derelict_grass_tower_bottom.nbt",
+        "data/totw_reworked/structure/derelict_grass/fwaystones_derelict_grass_tower_top.nbt",
+        "data/totw_reworked/structure/derelict/derelict_tower_top.nbt",
+        "data/totw_reworked/structure/derelict/derelict_tower_bottom.nbt"
+      ],
+      "worldgen_file_count": 38,
+      "worldgen_path_samples": [
+        "data/totw_reworked/worldgen/template_pool/",
+        "data/totw_reworked/worldgen/template_pool/ice/",
+        "data/totw_reworked/worldgen/template_pool/ice/top.json",
+        "data/totw_reworked/worldgen/template_pool/ice/bottom.json",
+        "data/totw_reworked/worldgen/template_pool/derelict_grass/",
+        "data/totw_reworked/worldgen/template_pool/derelict_grass/top.json",
+        "data/totw_reworked/worldgen/template_pool/derelict_grass/bottom.json",
+        "data/totw_reworked/worldgen/template_pool/derelict/",
+        "data/totw_reworked/worldgen/template_pool/derelict/top.json",
+        "data/totw_reworked/worldgen/template_pool/derelict/bottom.json",
+        "data/totw_reworked/worldgen/template_pool/jungle/",
+        "data/totw_reworked/worldgen/template_pool/jungle/top.json",
+        "data/totw_reworked/worldgen/template_pool/jungle/bottom.json",
+        "data/totw_reworked/worldgen/template_pool/ocean/",
+        "data/totw_reworked/worldgen/template_pool/ocean/top.json"
+      ],
+      "worldgen_content_receipts": [
+        {
+          "path": "data/totw_reworked/worldgen/template_pool/ice/top.json",
+          "sha256": "8ad6081b369e160a7ba8a80c4fae0adc3546b0c6894dcf38f45ef1705b63bf9c",
+          "top_level_keys": [
+            "name",
+            "fallback",
+            "elements"
+          ],
+          "content_excerpt": "{\"fallback\": \"minecraft:empty\", \"elements\": [{\"weight\": 1, \"element\": {\"element_type\": \"minecraft:legacy_single_pool_element\", \"location\": \"totw_reworked:ice/fwaystones_ice_tower_top\", \"projection\": \"rigid\", \"processors\": \"minecraft:empty\"}}]}"
+        },
+        {
+          "path": "data/totw_reworked/worldgen/template_pool/ice/bottom.json",
+          "sha256": "03d6e440d6bb62ef132eb814aeef2008199d97eb15f96f9224ae322b9a842baf",
+          "top_level_keys": [
+            "name",
+            "fallback",
+            "elements"
+          ],
+          "content_excerpt": "{\"fallback\": \"minecraft:empty\", \"elements\": [{\"weight\": 1, \"element\": {\"element_type\": \"minecraft:legacy_single_pool_element\", \"location\": \"totw_reworked:ice/ice_tower_bottom\", \"projection\": \"rigid\", \"processors\": \"minecraft:empty\"}}]}"
+        },
+        {
+          "path": "data/totw_reworked/worldgen/template_pool/derelict_grass/top.json",
+          "sha256": "60ff4aa4adb66ec37ed7c89740ff094cf268991e78b07b64bb5903a2c74fef8e",
+          "top_level_keys": [
+            "name",
+            "fallback",
+            "elements"
+          ],
+          "content_excerpt": "{\"fallback\": \"minecraft:empty\", \"elements\": [{\"weight\": 1, \"element\": {\"element_type\": \"minecraft:legacy_single_pool_element\", \"location\": \"totw_reworked:derelict_grass/fwaystones_derelict_grass_tower_top\", \"projection\": \"rigid\", \"processors\": \"minecraft:empty\"}}]}"
+        }
+      ],
+      "license": "MIT",
+      "license_receipt_url": "https://raw.githubusercontent.com/WaldiNet/Towers_Of_The_Wild_Reworked/main/LICENSE",
+      "license_repository_blob_sha": "03ee5251faa169c5f5c24db26b901846879bb6e4",
+      "license_file_sha256": "50b6ba4f704c19d51361a187b2eae5aaf299beddfa0ea8149b057684c1718290",
+      "license_receipt_excerpt": "MIT License\n\nCopyright (c) 2021 xPand4B Rainerle3000\n\nPermission is hereby granted, free of charge, to any person obtaining a copy",
+      "attribution_required": true,
+      "status": "candidate_for_personal_local_experiment; no files imported",
+      "notes": "Artifact entry paths and selected JSON content inspected; NBT contents not parsed or copied. Verify exact upstream license/version provenance and preserve attribution in any local adaptation."
+    },
+    {
+      "canonical_id": "modrinth:ae8EZLiC",
+      "title": "Unwrecked Ships",
+      "project_url": "https://modrinth.com/mod/unwrecked-ships",
+      "source_repository": "https://github.com/Wpgradford/Unwrecked-Ships",
+      "artifact_version_id": "FrJNgD2B",
+      "artifact_version": "2.0.5",
+      "artifact_url": "https://cdn.modrinth.com/data/ae8EZLiC/versions/FrJNgD2B/Unwrecked%20Ships%20Plus%202.0.5.jar",
+      "artifact_sha256": "20022d86449aab552188894429a611f1631440a58af20986827293777ea2802a",
+      "artifact_bytes": 527611,
+      "observed_nbt_count": 150,
+      "nbt_template_paths": [
+        "data/unwrecked_ships/structure/sailors/nether/piglin.nbt",
+        "data/unwrecked_ships/structure/sailors/nether/zombie_pigman.nbt",
+        "data/unwrecked_ships/structure/sailors/pillager.nbt",
+        "data/unwrecked_ships/structure/sailors/pillager_captain.nbt",
+        "data/unwrecked_ships/structure/sailors/villager.nbt",
+        "data/unwrecked_ships/structure/ship/glass/black_glass.nbt",
+        "data/unwrecked_ships/structure/ship/glass/blue_glass.nbt",
+        "data/unwrecked_ships/structure/ship/glass/brown_glass.nbt",
+        "data/unwrecked_ships/structure/ship/glass/cyan_glass.nbt",
+        "data/unwrecked_ships/structure/ship/glass/glass.nbt"
+      ],
+      "worldgen_file_count": 30,
+      "worldgen_path_samples": [
+        "data/unwrecked_ships/worldgen/structure/",
+        "data/unwrecked_ships/worldgen/structure/nether_ship.json",
+        "data/unwrecked_ships/worldgen/structure/ship.json",
+        "data/unwrecked_ships/worldgen/structure_set/",
+        "data/unwrecked_ships/worldgen/structure_set/nether_ship.json",
+        "data/unwrecked_ships/worldgen/structure_set/ship.json",
+        "data/unwrecked_ships/worldgen/template_pool/",
+        "data/unwrecked_ships/worldgen/template_pool/sailors/",
+        "data/unwrecked_ships/worldgen/template_pool/sailors/always_villager.json",
+        "data/unwrecked_ships/worldgen/template_pool/sailors/common_villager.json",
+        "data/unwrecked_ships/worldgen/template_pool/sailors/nether/",
+        "data/unwrecked_ships/worldgen/template_pool/sailors/nether/always_piglin.json",
+        "data/unwrecked_ships/worldgen/template_pool/sailors/nether/always_zombie_pigman.json",
+        "data/unwrecked_ships/worldgen/template_pool/sailors/nether/common_piglin.json",
+        "data/unwrecked_ships/worldgen/template_pool/sailors/nether/common_zombie_pigman.json"
+      ],
+      "worldgen_content_receipts": [
+        {
+          "path": "data/unwrecked_ships/worldgen/structure/nether_ship.json",
+          "sha256": "b49d1e16750d27dfcd630d263c2ee6f70dd601b9f6545d33ca2ba28d4c56c295",
+          "top_level_keys": [
+            "type",
+            "biomes",
+            "spawn_overrides",
+            "terrain_adaptation",
+            "start_pool",
+            "size",
+            "step",
+            "start_height",
+            "max_distance_from_center",
+            "use_expansion_hack"
+          ],
+          "content_excerpt": "{\"type\": \"minecraft:jigsaw\", \"biomes\": \"#unwrecked_ships:has_structure/nether_ship\", \"spawn_overrides\": {}, \"start_pool\": \"unwrecked_ships:ship/nether/nether_shell\", \"size\": 7}"
+        },
+        {
+          "path": "data/unwrecked_ships/worldgen/structure/ship.json",
+          "sha256": "6a89b6b26c255eb5a18b175b5f9f04a43a6873e9c34936f4a921740a553a57e4",
+          "top_level_keys": [
+            "type",
+            "biomes",
+            "adapt_noise",
+            "spawn_overrides",
+            "terrain_adaptation",
+            "start_pool",
+            "size",
+            "step",
+            "start_height",
+            "project_start_to_heightmap",
+            "max_distance_from_center",
+            "use_expansion_hack"
+          ],
+          "content_excerpt": "{\"type\": \"minecraft:jigsaw\", \"biomes\": \"#unwrecked_ships:has_structure/ship\", \"spawn_overrides\": {}, \"start_pool\": \"unwrecked_ships:ship/shell\", \"size\": 7}"
+        },
+        {
+          "path": "data/unwrecked_ships/worldgen/structure_set/nether_ship.json",
+          "sha256": "66b849b4953c0f706f13d56fa4c354e52ff5466b94087c8627499f314487c4e6",
+          "top_level_keys": [
+            "structures",
+            "placement"
+          ],
+          "content_excerpt": "{}"
+        }
+      ],
+      "license": "MIT",
+      "license_receipt_url": "https://raw.githubusercontent.com/Wpgradford/Unwrecked-Ships/plus-1.21.4%2B/License",
+      "license_repository_blob_sha": "04ad274992c882e6ee92f4d4cf65e4a1bab83ca8",
+      "license_file_sha256": "cba767eaeb0e0503222a17879006e0671c853ebe3fd8e6c80c93b1eca308318a",
+      "license_receipt_excerpt": "MIT License\n\nCopyright (c) 2022 Wpgradford\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this s",
+      "attribution_required": true,
+      "status": "candidate_for_personal_local_experiment; no files imported",
+      "notes": "Artifact entry paths and selected JSON content inspected; NBT contents not parsed or copied. Verify exact upstream license/version provenance and preserve attribution in any local adaptation."
+    },
+    {
+      "canonical_id": "modrinth:zQoJfY3W",
+      "title": "Stoneholm",
+      "project_url": "https://modrinth.com/mod/stoneholm",
+      "source_repository": "https://github.com/TheGrimsey/Stoneholm",
+      "artifact_version_id": "gbXkCxQv",
+      "artifact_version": "v2.1.2+1.21.1",
+      "artifact_url": "https://cdn.modrinth.com/data/zQoJfY3W/versions/gbXkCxQv/stoneholm-2.1.2%2B1.21.1.jar",
+      "artifact_sha256": "0bbf3c947aacdf2a745e7d1d7ae9c5353bd51dcfff48e798bc84ea5531634f65",
+      "artifact_bytes": 367514,
+      "observed_nbt_count": 105,
+      "nbt_template_paths": [
+        "data/stoneholm/structure/cistern_cap_1.nbt",
+        "data/stoneholm/structure/cistern_cap_2.nbt",
+        "data/stoneholm/structure/cistern_cap_3.nbt",
+        "data/stoneholm/structure/fusilage.nbt",
+        "data/stoneholm/structure/fusilage_closed.nbt",
+        "data/stoneholm/structure/fusilage_iron.nbt",
+        "data/stoneholm/structure/fusilage_wood.nbt",
+        "data/stoneholm/structure/bedroom/double_corridor.nbt",
+        "data/stoneholm/structure/bedroom/double_rooms.nbt",
+        "data/stoneholm/structure/bedroom/jukebox.nbt"
+      ],
+      "worldgen_file_count": 43,
+      "worldgen_path_samples": [
+        "data/stoneholm/worldgen/structure/",
+        "data/stoneholm/worldgen/structure/underground_village.json",
+        "data/stoneholm/worldgen/structure/underground_village_deepslate.json",
+        "data/stoneholm/worldgen/structure_set/",
+        "data/stoneholm/worldgen/structure_set/underground_village.json",
+        "data/stoneholm/worldgen/structure_set/underground_village_deepslate.json",
+        "data/stoneholm/worldgen/template_pool/",
+        "data/stoneholm/worldgen/template_pool/misc_room.json",
+        "data/stoneholm/worldgen/template_pool/villager.json",
+        "data/stoneholm/worldgen/template_pool/wall_lighting_lantern.json",
+        "data/stoneholm/worldgen/template_pool/wall_lighting_torch.json",
+        "data/stoneholm/worldgen/template_pool/deepslate/",
+        "data/stoneholm/worldgen/template_pool/deepslate/bedroom.json",
+        "data/stoneholm/worldgen/template_pool/deepslate/cistern.json",
+        "data/stoneholm/worldgen/template_pool/deepslate/cistern_end_cap.json"
+      ],
+      "worldgen_content_receipts": [
+        {
+          "path": "data/stoneholm/worldgen/structure/underground_village.json",
+          "sha256": "feeb5dc078c57279bd716c2ecb43c141ac39be3323975e5736fa30c03fa94da0",
+          "top_level_keys": [
+            "type",
+            "start_pool",
+            "size",
+            "biomes",
+            "step",
+            "adapt_noise",
+            "spawn_overrides"
+          ],
+          "content_excerpt": "{\"type\": \"stoneholm:underground_village\", \"start_pool\": \"stoneholm:start_pool\", \"size\": 2, \"biomes\": \"#stoneholm:has_structure/underground_village\", \"spawn_overrides\": {}}"
+        },
+        {
+          "path": "data/stoneholm/worldgen/structure/underground_village_deepslate.json",
+          "sha256": "129bf1fbe2f6e45f7b582b7eafc9f0c599db315795988b9bc6e8d7d3426914a1",
+          "top_level_keys": [
+            "type",
+            "start_pool",
+            "size",
+            "biomes",
+            "step",
+            "adapt_noise",
+            "spawn_overrides"
+          ],
+          "content_excerpt": "{\"type\": \"stoneholm:deepslate_underground_village\", \"start_pool\": \"stoneholm:deepslate/start_pool\", \"size\": 2, \"biomes\": \"#stoneholm:has_structure/underground_village_deepslate\", \"spawn_overrides\": {}}"
+        },
+        {
+          "path": "data/stoneholm/worldgen/structure_set/underground_village.json",
+          "sha256": "b84565badbe3d2fbabea48e6e70782ef746b4419112237f999a108afd3891fd0",
+          "top_level_keys": [
+            "structures",
+            "placement"
+          ],
+          "content_excerpt": "{}"
+        }
+      ],
+      "license": "MIT",
+      "license_receipt_url": "https://raw.githubusercontent.com/TheGrimsey/Stoneholm/Rebuild3/LICENSE",
+      "license_repository_blob_sha": "45e3b00891a837c1e856d83f49b3b7a52a005f81",
+      "license_file_sha256": "c0a73cba6ea3a9b74eb2ee08f71d650dc263f348eb90bfece8df0863556696ab",
+      "license_receipt_excerpt": "MIT License\n\nCopyright (c) 2021 TheGrimsey\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this s",
+      "attribution_required": true,
+      "status": "candidate_for_personal_local_experiment; no files imported",
+      "notes": "Artifact entry paths and selected JSON content inspected; NBT contents not parsed or copied. Verify exact upstream license/version provenance and preserve attribution in any local adaptation."
+    },
+    {
+      "canonical_id": "modrinth:EwggGT9A",
+      "title": "Snowy Ruins",
+      "project_url": "https://modrinth.com/mod/snowy-ruins",
+      "source_repository": "https://github.com/codingpineappleMC/Snowy-Ruins",
+      "artifact_version_id": "vgF0ToES",
+      "artifact_version": "1.0",
+      "artifact_url": "https://cdn.modrinth.com/data/EwggGT9A/versions/vgF0ToES/snowy-ruins_1.21-1.21.1.jar",
+      "artifact_sha256": "a7da9f8ed275f0ddc3775b8e904006c2eff5a36ecf28f40f6a94264bbfdd264a",
+      "artifact_bytes": 194390,
+      "observed_nbt_count": 39,
+      "nbt_template_paths": [
+        "data/sr/structure/homes/1.nbt",
+        "data/sr/structure/homes/10.nbt",
+        "data/sr/structure/homes/11.nbt",
+        "data/sr/structure/homes/12.nbt",
+        "data/sr/structure/homes/13.nbt",
+        "data/sr/structure/homes/14.nbt",
+        "data/sr/structure/homes/15.nbt",
+        "data/sr/structure/homes/16.nbt",
+        "data/sr/structure/homes/17.nbt",
+        "data/sr/structure/homes/18.nbt"
+      ],
+      "worldgen_file_count": 11,
+      "worldgen_path_samples": [
+        "data/sr/worldgen/structure/",
+        "data/sr/worldgen/structure/snowy_ruins.json",
+        "data/sr/worldgen/structure_set/",
+        "data/sr/worldgen/structure_set/snowy_ruins.json",
+        "data/sr/worldgen/template_pool/",
+        "data/sr/worldgen/template_pool/snowy_ruins/",
+        "data/sr/worldgen/template_pool/snowy_ruins/base.json",
+        "data/sr/worldgen/template_pool/snowy_ruins/big.json",
+        "data/sr/worldgen/template_pool/snowy_ruins/home.json",
+        "data/sr/worldgen/template_pool/snowy_ruins/path.json",
+        "data/sr/worldgen/template_pool/snowy_ruins/trees.json"
+      ],
+      "worldgen_content_receipts": [
+        {
+          "path": "data/sr/worldgen/structure/snowy_ruins.json",
+          "sha256": "073a97e13dd1a911b2209b4ad548f85e784d6438cce2b883f88993348e7c173c",
+          "top_level_keys": [
+            "biomes",
+            "liquid_settings",
+            "spawn_overrides",
+            "type",
+            "start_pool",
+            "size",
+            "step",
+            "start_height",
+            "project_start_to_heightmap",
+            "max_distance_from_center",
+            "terrain_adaptation",
+            "use_expansion_hack"
+          ],
+          "content_excerpt": "{\"biomes\": \"snowy_taiga\", \"spawn_overrides\": {}, \"type\": \"minecraft:jigsaw\", \"start_pool\": \"sr:snowy_ruins/base\", \"size\": 7}"
+        },
+        {
+          "path": "data/sr/worldgen/structure_set/snowy_ruins.json",
+          "sha256": "bc4ad865447c0098cf9ab71a6c7353a4db77e61bd97feaddf61f4f33eb571901",
+          "top_level_keys": [
+            "placement",
+            "structures"
+          ],
+          "content_excerpt": "{}"
+        },
+        {
+          "path": "data/sr/worldgen/template_pool/snowy_ruins/base.json",
+          "sha256": "7bc52960cb5b2020d5dbc4cf98eb98036c8a4c2e83abbcc45eecea2534ed4514",
+          "top_level_keys": [
+            "name",
+            "fallback",
+            "elements"
+          ],
+          "content_excerpt": "{\"fallback\": \"minecraft:empty\", \"elements\": [{\"weight\": 1, \"element\": {\"location\": \"sr:main/1\", \"processors\": \"sr:vary\", \"projection\": \"rigid\", \"element_type\": \"minecraft:single_pool_element\"}}, {\"weight\": 1, \"element\": {\"location\": \"sr:main/2\", \"processors\": \"sr:vary\", \"projection\": \"rigid\", \"element_type\": \"minecraft:single_pool_element\"}}, {\"weight\": 1, \"element\": {\"location\": \"sr:main/3\", \"processors\": \"sr:vary\", \"projection\": \"rigid\", \"element_type\": \"minecraft:single_pool_element\"}}, {\"weight\": 1, \"element\": {\"location\": \"sr:main/4\", \"processors\": \"sr:vary\", \"projection\": \"rigid\", \"element_type\": \"minecraft:single_pool_element\"}}, {\"weight\": 1, \"element\": {\"location\": \"sr:main/5\", \"processors\": \"sr:vary\", \"projection\": \"rigid\", \"element_type\": \"minecraft:single_pool_element\"}}]}"
+        }
+      ],
+      "license": "MIT",
+      "license_receipt_url": "https://raw.githubusercontent.com/codingpineappleMC/Snowy-Ruins/main/LICENSE",
+      "license_repository_blob_sha": "74aac0be3daf34e5cf71e01792cb790d51c51658",
+      "license_file_sha256": "9da8508e5aed706868a3ec1bd2c9bdc93abd6805dcfd35bfaf86b58d2118858e",
+      "license_receipt_excerpt": "MIT License\n\nCopyright (c) 2025 codingpineappleMC\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof",
+      "attribution_required": true,
+      "status": "candidate_for_personal_local_experiment; no files imported",
+      "notes": "Artifact entry paths and selected JSON content inspected; NBT contents not parsed or copied. Verify exact upstream license/version provenance and preserve attribution in any local adaptation."
+    },
+    {
+      "canonical_id": "modrinth:VOKKVKJQ",
+      "title": "Create: structures overhaul",
+      "project_url": "https://modrinth.com/mod/create-structures-overhaul",
+      "source_repository": "https://github.com/denmoth/create_structures_overhaul",
+      "artifact_version_id": "vpYjUv75",
+      "artifact_version": "1.3.1",
+      "artifact_url": "https://cdn.modrinth.com/data/VOKKVKJQ/versions/vpYjUv75/create_structures_overhaul-1.3.1-neoforge-1.21.1.jar",
+      "artifact_sha256": "7af090fb2610d120059c446e2d504e54ae2f8219dbbb438b349c0a23824ee59c",
+      "artifact_bytes": 520441,
+      "observed_nbt_count": 20,
+      "nbt_template_paths": [
+        "data/create_structures_overhaul/structure/acacia_windmill.nbt",
+        "data/create_structures_overhaul/structure/birch_windmill.nbt",
+        "data/create_structures_overhaul/structure/camp.nbt",
+        "data/create_structures_overhaul/structure/cherry_windmill.nbt",
+        "data/create_structures_overhaul/structure/crimson_portal.nbt",
+        "data/create_structures_overhaul/structure/dark_spooky_house.nbt",
+        "data/create_structures_overhaul/structure/filler.nbt",
+        "data/create_structures_overhaul/structure/graveyard.nbt",
+        "data/create_structures_overhaul/structure/graveyard_down.nbt",
+        "data/create_structures_overhaul/structure/greenhouse.nbt"
+      ],
+      "worldgen_file_count": 43,
+      "worldgen_path_samples": [
+        "data/create_structures_overhaul/worldgen/structure/",
+        "data/create_structures_overhaul/worldgen/structure/acaciawindmill.json",
+        "data/create_structures_overhaul/worldgen/structure/birchwindmill.json",
+        "data/create_structures_overhaul/worldgen/structure/camp.json",
+        "data/create_structures_overhaul/worldgen/structure/cherrywindmill.json",
+        "data/create_structures_overhaul/worldgen/structure/crimson_portal.json",
+        "data/create_structures_overhaul/worldgen/structure/dark_spooky_house.json",
+        "data/create_structures_overhaul/worldgen/structure/filler.json",
+        "data/create_structures_overhaul/worldgen/structure/graveyard.json",
+        "data/create_structures_overhaul/worldgen/structure/greenhouse.json",
+        "data/create_structures_overhaul/worldgen/structure/lightningrodtower.json",
+        "data/create_structures_overhaul/worldgen/structure/miner_hut.json",
+        "data/create_structures_overhaul/worldgen/structure/oakwindmill.json",
+        "data/create_structures_overhaul/worldgen/structure/post.json",
+        "data/create_structures_overhaul/worldgen/structure/spooky_farm.json"
+      ],
+      "worldgen_content_receipts": [
+        {
+          "path": "data/create_structures_overhaul/worldgen/structure/acaciawindmill.json",
+          "sha256": "c7aa9ce1bf3e8cbf79f7c7f104f940ffaff72ad709a90fb571bd63a480fdd44f",
+          "top_level_keys": [
+            "type",
+            "start_pool",
+            "size",
+            "max_distance_from_center",
+            "spawn_overrides",
+            "step",
+            "terrain_adaptation",
+            "start_height",
+            "project_start_to_heightmap",
+            "biomes",
+            "use_expansion_hack"
+          ],
+          "content_excerpt": "{\"type\": \"minecraft:jigsaw\", \"start_pool\": \"create_structures_overhaul:acaciawindmill\", \"size\": 1, \"spawn_overrides\": {}, \"biomes\": [\"savanna\", \"savanna_plateau\"]}"
+        },
+        {
+          "path": "data/create_structures_overhaul/worldgen/structure/birchwindmill.json",
+          "sha256": "84dbfbb8fd26b8e72d90477187a2905d774f0f2868c4c6e88efdc641391b9855",
+          "top_level_keys": [
+            "type",
+            "start_pool",
+            "size",
+            "max_distance_from_center",
+            "spawn_overrides",
+            "step",
+            "terrain_adaptation",
+            "start_height",
+            "project_start_to_heightmap",
+            "biomes",
+            "use_expansion_hack"
+          ],
+          "content_excerpt": "{\"type\": \"minecraft:jigsaw\", \"start_pool\": \"create_structures_overhaul:birchwindmill\", \"size\": 1, \"spawn_overrides\": {}, \"biomes\": \"birch_forest\"}"
+        },
+        {
+          "path": "data/create_structures_overhaul/worldgen/structure/camp.json",
+          "sha256": "5fdd10f25ba68d2d8e4b330f9473109173552ecd8d39cf6e1ae43d14b5b34cc2",
+          "top_level_keys": [
+            "type",
+            "start_pool",
+            "size",
+            "max_distance_from_center",
+            "spawn_overrides",
+            "step",
+            "terrain_adaptation",
+            "start_height",
+            "project_start_to_heightmap",
+            "biomes",
+            "use_expansion_hack"
+          ],
+          "content_excerpt": "{\"type\": \"minecraft:jigsaw\", \"start_pool\": \"create_structures_overhaul:camp\", \"size\": 1, \"spawn_overrides\": {}, \"biomes\": [\"minecraft:plains\"]}"
+        }
+      ],
+      "license": "MIT",
+      "license_receipt_url": "https://raw.githubusercontent.com/denmoth/create_structures_overhaul/main/LICENSE",
+      "license_repository_blob_sha": "65959917a6e1cd2c95e327087ecf5c05f5f65cae",
+      "license_file_sha256": "45bd1da07ab9cbeb9e92461f4a7e0ff832315977e8185c004e16d35a81f52d01",
+      "license_receipt_excerpt": "MIT License\r\n\r\nCopyright (c) 2025 Denmoth\r\n\r\nPermission is hereby granted, free of charge, to any person obtaining a copy\r\nof this",
+      "attribution_required": true,
+      "status": "candidate_for_personal_local_experiment; no files imported",
+      "notes": "Artifact entry paths and selected JSON content inspected; NBT contents not parsed or copied. Verify exact upstream license/version provenance and preserve attribution in any local adaptation."
+    },
+    {
+      "canonical_id": "modrinth:9enMEvoc",
+      "title": "Create: Structures Arise",
+      "project_url": "https://modrinth.com/mod/create-structures-arise",
+      "source_repository": "https://github.com/SmartStreamLabs/Create--Structures-Arise",
+      "artifact_version_id": "bSLlGvYn",
+      "artifact_version": "176.49.49",
+      "artifact_url": "https://cdn.modrinth.com/data/9enMEvoc/versions/bSLlGvYn/Create-Structures-Arise-1.21.1-NeoForge-176.49.49.jar",
+      "artifact_sha256": "a98c1853a4a3ab2b845f19617b8ed6aed682aa77e818c13bae4ab95ebff8bd6e",
+      "artifact_bytes": 1843340,
+      "observed_nbt_count": 90,
+      "nbt_template_paths": [
+        "data/create_structures_arise/structure/airdrop444.nbt",
+        "data/create_structures_arise/structure/chocolate_pit.nbt",
+        "data/create_structures_arise/structure/containergp.nbt",
+        "data/create_structures_arise/structure/copper_golem_2025updated.nbt",
+        "data/create_structures_arise/structure/createhousegp.nbt",
+        "data/create_structures_arise/structure/create_arise_copper_golem.nbt",
+        "data/create_structures_arise/structure/create_arise_crane.nbt",
+        "data/create_structures_arise/structure/create_arise_fluittank.nbt",
+        "data/create_structures_arise/structure/create_arise_house.nbt",
+        "data/create_structures_arise/structure/create_arise_littleman.nbt"
+      ],
+      "worldgen_file_count": 89,
+      "worldgen_path_samples": [
+        "data/create_structures_arise/worldgen/structure/",
+        "data/create_structures_arise/worldgen/structure/chocolate_pit.json",
+        "data/create_structures_arise/worldgen/structure/createairdrop.json",
+        "data/create_structures_arise/worldgen/structure/createcontainer.json",
+        "data/create_structures_arise/worldgen/structure/createcushercrane.json",
+        "data/create_structures_arise/worldgen/structure/createdesertwell.json",
+        "data/create_structures_arise/worldgen/structure/createfluidtank.json",
+        "data/create_structures_arise/worldgen/structure/createhouse.json",
+        "data/create_structures_arise/worldgen/structure/createlittleman.json",
+        "data/create_structures_arise/worldgen/structure/createlosttrainstation.json",
+        "data/create_structures_arise/worldgen/structure/createminiskyvillage.json",
+        "data/create_structures_arise/worldgen/structure/createmonsterroom.json",
+        "data/create_structures_arise/worldgen/structure/createoldruine.json",
+        "data/create_structures_arise/worldgen/structure/createpickaxestatue.json",
+        "data/create_structures_arise/worldgen/structure/createwitchhut.json"
+      ],
+      "worldgen_content_receipts": [
+        {
+          "path": "data/create_structures_arise/worldgen/structure/chocolate_pit.json",
+          "sha256": "cf6695e15b0b06e15e67311e4f260801bba33d36afe1522a9dd72d8aa9f1a297",
+          "top_level_keys": [
+            "type",
+            "start_pool",
+            "size",
+            "max_distance_from_center",
+            "spawn_overrides",
+            "step",
+            "terrain_adaptation",
+            "start_height",
+            "project_start_to_heightmap",
+            "biomes",
+            "use_expansion_hack"
+          ],
+          "content_excerpt": "{\"type\": \"minecraft:jigsaw\", \"start_pool\": \"create_structures_arise:chocolate_pit\", \"size\": 1, \"spawn_overrides\": {}, \"biomes\": \"#structures_arise:landbiomes\"}"
+        },
+        {
+          "path": "data/create_structures_arise/worldgen/structure/createairdrop.json",
+          "sha256": "ff54f86fc2df89a9a998bb346917ab00a989a8e46df5e934bd9c1409b2883659",
+          "top_level_keys": [
+            "type",
+            "start_pool",
+            "size",
+            "max_distance_from_center",
+            "spawn_overrides",
+            "step",
+            "terrain_adaptation",
+            "start_height",
+            "biomes",
+            "use_expansion_hack"
+          ],
+          "content_excerpt": "{\"type\": \"minecraft:jigsaw\", \"start_pool\": \"create_structures_arise:createairdrop\", \"size\": 1, \"spawn_overrides\": {}, \"biomes\": \"#minecraft:is_overworld\"}"
+        },
+        {
+          "path": "data/create_structures_arise/worldgen/structure/createcontainer.json",
+          "sha256": "6a56628eb8f5dcbf697a556882710c300e62e6a76730b2e0a231509464304f84",
+          "top_level_keys": [
+            "type",
+            "start_pool",
+            "size",
+            "max_distance_from_center",
+            "spawn_overrides",
+            "step",
+            "terrain_adaptation",
+            "start_height",
+            "project_start_to_heightmap",
+            "biomes",
+            "use_expansion_hack"
+          ],
+          "content_excerpt": "{\"type\": \"minecraft:jigsaw\", \"start_pool\": \"create_structures_arise:createcontainer\", \"size\": 1, \"spawn_overrides\": {}, \"biomes\": \"#structures_arise:landbiomes\"}"
+        }
+      ],
+      "license": "MIT",
+      "license_receipt_url": "https://raw.githubusercontent.com/SmartStreamLabs/Create--Structures-Arise/main/LICENSE",
+      "license_repository_blob_sha": "92c759f50470114e4497a0d1c5b190c9435f50ec",
+      "license_file_sha256": "079c0816530f5cf721be484af58679d18103814d46678870df3511ea0c9a7a83",
+      "license_receipt_excerpt": "MIT License\n\nCopyright (c) 2026 ActiveReward\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this",
+      "attribution_required": true,
+      "status": "candidate_for_personal_local_experiment; no files imported",
+      "notes": "Artifact entry paths and selected JSON content inspected; NBT contents not parsed or copied. Verify exact upstream license/version provenance and preserve attribution in any local adaptation."
+    },
+    {
+      "canonical_id": "modrinth:fNtzTea8",
+      "title": "End Caves",
+      "project_url": "https://modrinth.com/mod/end-caves",
+      "source_repository": "https://github.com/klinbee/End-Caves",
+      "artifact_version_id": "rKJpZQJp",
+      "artifact_version": "1.0.1+mod",
+      "artifact_url": "https://cdn.modrinth.com/data/fNtzTea8/versions/rKJpZQJp/end-caves-1.0.1.jar",
+      "artifact_sha256": "1c5952cd8ac79f16bdb76057a49f13fe19fa83ff8d0bc8bb16c6b430639d8492",
+      "artifact_bytes": 708485,
+      "observed_nbt_count": 2,
+      "nbt_template_paths": [
+        "data/end_caves/structures/end_fountain_hole.nbt",
+        "overlay_1_21/data/end_caves/structure/end_fountain_hole.nbt"
+      ],
+      "worldgen_file_count": 6,
+      "worldgen_path_samples": [
+        "data/end_caves/worldgen/structure/",
+        "data/end_caves/worldgen/structure/end_fountain_hole.json",
+        "data/end_caves/worldgen/structure_set/",
+        "data/end_caves/worldgen/structure_set/end_fountain_hole_set.json",
+        "data/end_caves/worldgen/template_pool/",
+        "data/end_caves/worldgen/template_pool/end_fountain_pool.json"
+      ],
+      "worldgen_content_receipts": [
+        {
+          "path": "data/end_caves/worldgen/structure/end_fountain_hole.json",
+          "sha256": "62043e20d70c5201d8b177f85189acf53f92659308e13bca75e76dd0c4cdb016",
+          "top_level_keys": [
+            "type",
+            "biomes",
+            "step",
+            "spawn_overrides",
+            "start_pool",
+            "size",
+            "start_height",
+            "max_distance_from_center",
+            "use_expansion_hack"
+          ],
+          "content_excerpt": "{\"type\": \"minecraft:jigsaw\", \"biomes\": \"minecraft:the_end\", \"spawn_overrides\": {}, \"start_pool\": \"end_caves:end_fountain_pool\", \"size\": 7}"
+        },
+        {
+          "path": "data/end_caves/worldgen/structure_set/end_fountain_hole_set.json",
+          "sha256": "7a78e38890900f5a43e82086393b8f9ae676f840e12863649ffbc0b0cfd8ca8b",
+          "top_level_keys": [
+            "structures",
+            "placement"
+          ],
+          "content_excerpt": "{}"
+        },
+        {
+          "path": "data/end_caves/worldgen/template_pool/end_fountain_pool.json",
+          "sha256": "0b3947ecf9c6bf03d8eea229ab05b9dc731a255e4bac0fae150f838c767e77f5",
+          "top_level_keys": [
+            "name",
+            "fallback",
+            "elements"
+          ],
+          "content_excerpt": "{\"fallback\": \"minecraft:empty\", \"elements\": [{\"weight\": 1, \"element\": {\"element_type\": \"minecraft:single_pool_element\", \"location\": \"end_caves:end_fountain_hole\", \"projection\": \"rigid\", \"processors\": \"minecraft:empty\"}}]}"
+        }
+      ],
+      "license": "MIT",
+      "license_receipt_url": "https://raw.githubusercontent.com/klinbee/End-Caves/main/LICENSE",
+      "license_repository_blob_sha": "373dc1004c9911221d472dd7531d921a04eada95",
+      "license_file_sha256": "6b8c76117e08453f194b2b57b9f1db8a2b2db83a46a0342306d7ca23ccdfeb2e",
+      "license_receipt_excerpt": "MIT License\n\nCopyright (c) 2025 Klinbee\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this soft",
+      "attribution_required": true,
+      "status": "candidate_for_personal_local_experiment; no files imported",
+      "notes": "Artifact entry paths and selected JSON content inspected; NBT contents not parsed or copied. Verify exact upstream license/version provenance and preserve attribution in any local adaptation."
+    },
+    {
+      "canonical_id": "modrinth:M2accnCw",
+      "title": "Superflat Dimensions",
+      "project_url": "https://modrinth.com/mod/superflat-dimensions",
+      "source_repository": "https://github.com/klinbee/Superflat-Dimensions",
+      "artifact_version_id": "K0jufe9p",
+      "artifact_version": "1.4.2+mod",
+      "artifact_url": "https://cdn.modrinth.com/data/M2accnCw/versions/K0jufe9p/superflat-dimensions-1.4.2.jar",
+      "artifact_sha256": "3e071045c31d7a93d6795a791298e965836e51fd31646e0405ea1ffe1b8b949f",
+      "artifact_bytes": 1439680,
+      "observed_nbt_count": 2,
+      "nbt_template_paths": [
+        "data/superflat_dimensions/structures/buried_treasure.nbt",
+        "overlay_1_21/data/superflat_dimensions/structure/buried_treasure.nbt"
+      ],
+      "worldgen_file_count": 16,
+      "worldgen_path_samples": [
+        "data/minecraft/worldgen/structure/",
+        "data/minecraft/worldgen/structure/bastion_remnant.json",
+        "data/minecraft/worldgen/structure/buried_treasure.json",
+        "data/minecraft/worldgen/structure/ruined_portal_nether.json",
+        "data/minecraft/worldgen/structure_set/",
+        "data/minecraft/worldgen/structure_set/ruined_portals.json",
+        "data/superflat_dimensions/worldgen/structure/",
+        "data/superflat_dimensions/worldgen/structure/mineshaft.json",
+        "data/superflat_dimensions/worldgen/structure/mineshaft_mesa.json",
+        "data/superflat_dimensions/worldgen/structure/ruined_portal_dark_forest.json",
+        "data/superflat_dimensions/worldgen/structure_set/",
+        "data/superflat_dimensions/worldgen/structure_set/mineshafts.json",
+        "data/superflat_dimensions/worldgen/template_pool/",
+        "data/superflat_dimensions/worldgen/template_pool/buried_treasure.json",
+        "overlay_1_21/data/minecraft/worldgen/structure/"
+      ],
+      "worldgen_content_receipts": [
+        {
+          "path": "data/minecraft/worldgen/structure/bastion_remnant.json",
+          "sha256": "834fa725b0c639f9cf4b68fee62ae384f5a4625efaf3abab65fb89ebca8b606e",
+          "top_level_keys": [
+            "",
+            "type",
+            "biomes",
+            "step",
+            "spawn_overrides",
+            "start_pool",
+            "size",
+            "start_height",
+            "max_distance_from_center",
+            "use_expansion_hack"
+          ],
+          "content_excerpt": "{\"type\": \"minecraft:jigsaw\", \"biomes\": \"#minecraft:has_structure/bastion_remnant\", \"spawn_overrides\": {}, \"start_pool\": \"minecraft:bastion/starts\", \"size\": 6}"
+        },
+        {
+          "path": "data/minecraft/worldgen/structure/buried_treasure.json",
+          "sha256": "b9777c64abd854bc9dc1c0186db852722af661ac3628411fb35511f5f1ea7289",
+          "top_level_keys": [
+            "",
+            "type",
+            "biomes",
+            "step",
+            "spawn_overrides",
+            "terrain_adaptation",
+            "start_pool",
+            "size",
+            "start_height",
+            "max_distance_from_center",
+            "use_expansion_hack"
+          ],
+          "content_excerpt": "{\"type\": \"minecraft:jigsaw\", \"biomes\": \"#minecraft:has_structure/buried_treasure\", \"spawn_overrides\": {}, \"start_pool\": \"superflat_dimensions:buried_treasure\", \"size\": 1}"
+        },
+        {
+          "path": "data/minecraft/worldgen/structure/ruined_portal_nether.json",
+          "sha256": "bed6aa1a6dc1bd664b7d7c72d0325cb523fcaf177f0b438a0ea7f000e30d0509",
+          "top_level_keys": [
+            "",
+            "type",
+            "biomes",
+            "step",
+            "spawn_overrides",
+            "setups"
+          ],
+          "content_excerpt": "{\"type\": \"minecraft:ruined_portal\", \"biomes\": \"#minecraft:has_structure/ruined_portal_nether\", \"spawn_overrides\": {}}"
+        }
+      ],
+      "license": "MIT",
+      "license_receipt_url": "https://raw.githubusercontent.com/klinbee/Superflat-Dimensions/main/LICENSE",
+      "license_repository_blob_sha": "3490b6eff163078b9356a15a6d76ad2dbef4c863",
+      "license_file_sha256": "8325209f1e34a5e1e712c88e67f35fb0454e8bb2ad5727f4e98ad417ba1fbb22",
+      "license_receipt_excerpt": "MIT License\n\nCopyright (c) 2024 Klinbee\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this soft",
+      "attribution_required": true,
+      "status": "candidate_for_personal_local_experiment; no files imported",
+      "notes": "Artifact entry paths and selected JSON content inspected; NBT contents not parsed or copied. Verify exact upstream license/version provenance and preserve attribution in any local adaptation."
+    }
+  ]
+}

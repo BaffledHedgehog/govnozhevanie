@@ -1,0 +1,28 @@
+{
+  "standalone_templates": [
+    {
+      "id": "minecraft:shipwreck/with_mast",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned OP Structures & Dungeons v1.1.0 source template at data/minecraft/structure/shipwreck/with_mast.nbt (archive SHA-256 f8c2ec78f5846010c2788df33a2453ad3ade12c3a3cb1c3065d343dadec56266). Measured NBT size 9x21x28, 5292 block entries, 195311 decoded bytes, 3 block entities, 0 jigsaws; air blocks 4566, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest. Custom block states for native material review: none. Loot refs: minecraft:chests/opancientcity/rarepillager.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "minecraft:shipwreck/with_mast_degraded",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned OP Structures & Dungeons v1.1.0 source template at data/minecraft/structure/shipwreck/with_mast_degraded.nbt (archive SHA-256 f8c2ec78f5846010c2788df33a2453ad3ade12c3a3cb1c3065d343dadec56266). Measured NBT size 9x21x28, 5292 block entries, 194790 decoded bytes, 3 block entities, 0 jigsaws; air blocks 4644, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest. Custom block states for native material review: none. Loot refs: minecraft:chests/opancientcity/rarepillager.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "minecraft:ruined_portal/giant_portal_3",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned OP Structures & Dungeons v1.1.0 source template at data/minecraft/structure/ruined_portal/giant_portal_3.nbt (archive SHA-256 f8c2ec78f5846010c2788df33a2453ad3ade12c3a3cb1c3065d343dadec56266). Measured NBT size 16x16x16, 4096 block entries, 148941 decoded bytes, 1 block entities, 0 jigsaws; air blocks 3582, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest. Custom block states for native material review: none. Loot refs: minecraft:chests/ruined_portal.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "minecraft:ruined_portal/giant_portal_1",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned OP Structures & Dungeons v1.1.0 source template at data/minecraft/structure/ruined_portal/giant_portal_1.nbt (archive SHA-256 f8c2ec78f5846010c2788df33a2453ad3ade12c3a3cb1c3065d343dadec56266). Measured NBT size 11x17x16, 2992 block entries, 109028 decoded bytes, 1 block entities, 0 jigsaws; air blocks 2541, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest. Custom block states for native material review: none. Loot refs: minecraft:chests/opancientcity/portalnether.",
+      "bake_jigsaws": false
+    }
+  ]
+}

@@ -1,0 +1,764 @@
+{
+  "summary": {
+    "status": "PASS",
+    "source_count": 10,
+    "codec_accepted_source_count": 6,
+    "codec_accepted_feature_count": 29,
+    "codec_accepted_structure_count": 23,
+    "assigned_role_accepted_source_count": 6,
+    "material_analogs_enabled": true,
+    "published_server_registries": false,
+    "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf",
+    "audit_validator_sha256": "624ba627f9a2521d0c726be8f7829ef7f398bd7976d835fb4b3f1673ba45520e",
+    "checkpoint_directory": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\native-final-10-accepted\\checkpoints",
+    "accepted_catalog": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\native-final-10-accepted\\catalog.json",
+    "report": "D:\\servers_mew\\govnozhevanie\\.tools\\ronin-check\\content-edge-nexus-catalog-audit.json",
+    "snapshot_catalog_sha256": "feab6ea9f247149cd0b4c7ccfb986f189d81bd346d4e21eca1c50e2cd6630855",
+    "accepted_source_ids": [
+      "modrinth-8aqevusk-65409436",
+      "modrinth-aidzyo1b-7927c28a",
+      "modrinth-gs2iymvz-bab2beb3",
+      "modrinth-fuwooos7-2e9b65c7",
+      "modrinth-zrcdl2jk-c50f3806",
+      "modrinth-zur4a0qz-88cba134"
+    ]
+  },
+  "details": {
+    "status": "PASS",
+    "catalog": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\native-final-10-input\\catalog.json",
+    "source_count": 10,
+    "codec_accepted_source_count": 6,
+    "codec_accepted_feature_count": 29,
+    "codec_accepted_structure_count": 23,
+    "assigned_role_accepted_source_count": 6,
+    "rejection_count": 43,
+    "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf",
+    "audit_validator_sha256": "624ba627f9a2521d0c726be8f7829ef7f398bd7976d835fb4b3f1673ba45520e",
+    "material_analogs_enabled": true,
+    "physical_placement": "not_checked",
+    "published_server_registries": false,
+    "server_registry_access_identity_unchanged": true,
+    "server_registry_ids_and_counts_unchanged": true,
+    "server_registry_version_unchanged": true,
+    "server_registry_snapshot_before": {
+      "registry_count": 147,
+      "entry_count": 9486,
+      "sha256": "98fac4f9a69e7bb7e768796c7d3822dc4583daf1ff4acb33e656456a99e551a0"
+    },
+    "server_registry_snapshot_after": {
+      "registry_count": 147,
+      "entry_count": 9486,
+      "sha256": "98fac4f9a69e7bb7e768796c7d3822dc4583daf1ff4acb33e656456a99e551a0"
+    },
+    "inline_only_custom_block_tag_fixture": {
+      "passed": true,
+      "flattened": true,
+      "native_codec_accepted": true,
+      "codec_error": "",
+      "source_tag": "gv2_import_probe:source_only",
+      "expanded_value": {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "minecraft:stone",
+          "minecraft:andesite",
+          "minecraft:dirt"
+        ]
+      }
+    },
+    "typed_provider_remapping_fixture": {
+      "passed": true,
+      "typed_tree_states_remapped": true,
+      "implicit_rule_based_type_added": true,
+      "native_rule_provider_codec_accepted": true,
+      "native_rule_provider_codec_error": "",
+      "tree_fixture": {
+        "type": "minecraft:tree",
+        "trunk_provider": {
+          "id": "minecraft:acacia_log",
+          "properties": {
+            "axis": "y"
+          }
+        },
+        "foliage_provider": {
+          "id": "minecraft:acacia_leaves",
+          "properties": {
+            "distance": "7",
+            "persistent": "false",
+            "waterlogged": "false"
+          }
+        },
+        "entity": {
+          "id": "densetrees:dense_acacia_log"
+        },
+        "data": {
+          "id": "densetrees:dense_acacia_log"
+        },
+        "entries": [
+          {
+            "data": {
+              "id": "densetrees:dense_acacia_log"
+            }
+          }
+        ],
+        "fallback": {
+          "id": "densetrees:dense_acacia_log"
+        }
+      },
+      "rule_provider_fixture": {
+        "type": "minecraft:rule_based",
+        "fallback": {
+          "id": "minecraft:clay"
+        },
+        "rules": []
+      },
+      "block_remap": {
+        "densetrees:dense_acacia_log": "minecraft:acacia_log",
+        "densetrees:dense_acacia_leaves": "minecraft:acacia_leaves"
+      }
+    },
+    "primitive_block_state_remapping_fixture": {
+      "passed": true,
+      "primitive_ore_state_remapped": true,
+      "block_match_rule_test_remapped": true,
+      "ore_native_codec_accepted": true,
+      "ore_codec_error": "",
+      "block_predicate_holder_remapped": true,
+      "block_predicate_native_codec_accepted": true,
+      "block_predicate_codec_error": "",
+      "property_state_preserved": true,
+      "property_provider_native_codec_accepted": true,
+      "property_provider_codec_error": "",
+      "native_soil_provider_reference_preserved": true,
+      "untyped_strings_preserved": true,
+      "block_remap": {
+        "new_ores_26_3_neo:angelite_ore": "minecraft:iron_ore",
+        "tbbc:rockslate_block": "minecraft:stone"
+      },
+      "provenance": [
+        {
+          "source_block": "new_ores_26_3_neo:angelite_ore",
+          "target_block": "minecraft:iron_ore",
+          "reason": "Mapped an ore-shaped source block to native iron ore; retained deepslate context when present.",
+          "preserve_block_entity_data": false,
+          "origin": "feature_state"
+        },
+        {
+          "source_block": "tbbc:rockslate_block",
+          "target_block": "minecraft:stone",
+          "reason": "Mapped a recognizable solid material or shape to a registered vanilla block.",
+          "preserve_block_entity_data": false,
+          "origin": "feature_block_holder"
+        }
+      ]
+    },
+    "no_effect_asset_gate_fixture": {
+      "passed": true,
+      "numeric_zero_count_rejected": true,
+      "constant_zero_int_provider_rejected": true,
+      "zero_ore_rejected": true,
+      "empty_targets_rejected": true,
+      "empty_scattered_ore_targets_rejected": true,
+      "air_carving_ore_accepted": true,
+      "empty_start_pool_rejected_after_remap": true,
+      "only_empty_pool_elements_rejected": true
+    },
+    "sources": [
+      {
+        "id": "modrinth-8aqevusk-65409436",
+        "revision": "KbuCnUVg",
+        "assigned_role": "structure",
+        "candidate_features": 35,
+        "candidate_structures": 22,
+        "accepted_features": 29,
+        "accepted_structures": 16,
+        "rejection_count": 12,
+        "errors": [
+          {
+            "source": "modrinth-8aqevusk-65409436",
+            "kind": "feature",
+            "id": "igapqs:antiworld/decorate/crude",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/placement_modifier_type]: minecraft:random_offset; Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/block_state_provider_type]: minecraft:weighted_state_provider; No key id in MapLike[{\"entries\":[{\"data\":{\"id\":\"coal_block\"},\"weight\":1},{\"data\":{\"id\":\"coal_ore\"},\"weight\":5},{\"data\":{\"id\":\"deepslate_coal_ore\"},\"weight\":5},{\"data\":{\"id\":\"deepslate\"},\"weight\":2}],\"type\":\"weighted_sta",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-8aqevusk-65409436",
+            "kind": "feature",
+            "id": "igapqs:antiworld/tree/antitree2",
+            "reason": "IllegalStateException: No key below_trunk_provider in MapLike[{\"type\":\"tree\",\"decorators\":[],\"dirt_provider\":{\"entries\":[{\"data\":{\"id\":\"coal_block\"},\"weight\":10},{\"data\":{\"id\":\"raw_copper_block\"},\"weight\":20},{\"data\":{\"id\":\"raw_gold_block\"},\"weight\":20},{\"data\":{\"id\":\"raw_iron_block\"},\"weight\":20},{\"data\":{\"id\":\"emerald_block\"},\"weight\":1}],\"type\":\"weighted_state_provider\"},\"foliage_placer\":{\"foliage_height\":6,\"leaf_placement_attempts\":25,\"offset\":2,\"radius\":3,\"type\":\"random_spread_foliage_place",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-8aqevusk-65409436",
+            "kind": "feature",
+            "id": "igapqs:antiworld/tree/antitree2_1",
+            "reason": "IllegalStateException: No key below_trunk_provider in MapLike[{\"type\":\"tree\",\"decorators\":[],\"dirt_provider\":{\"entries\":[{\"data\":{\"id\":\"coal_block\"},\"weight\":10},{\"data\":{\"id\":\"raw_copper_block\"},\"weight\":2},{\"data\":{\"id\":\"raw_gold_block\"},\"weight\":2},{\"data\":{\"id\":\"raw_iron_block\"},\"weight\":2},{\"data\":{\"id\":\"obsidian\"},\"weight\":1}],\"type\":\"weighted_state_provider\"},\"foliage_placer\":{\"offset\":2,\"radius\":3,\"type\":\"acacia_foliage_placer\"},\"foliage_provider\":{\"state\":{\"id\":\"obsidian\"},\"type\":\"simpl",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-8aqevusk-65409436",
+            "kind": "feature",
+            "id": "igapqs:antiworld/tree/antitree3",
+            "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/block_state_provider_type]: minecraft:weighted_state_provider; No key id in MapLike[{\"entries\":[{\"data\":{\"id\":\"oak_log\"},\"weight\":10},{\"data\":{\"id\":\"oak_leaves\"},\"weight\":15},{\"data\":{\"id\":\"iron_ore\"},\"weight\":1}],\"type\":\"weighted_state_provider\"}]",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-aidzyo1b-7927c28a",
+        "revision": "DS7e1qQW",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 6,
+        "accepted_features": 0,
+        "accepted_structures": 3,
+        "rejection_count": 3,
+        "errors": [
+          {
+            "source": "modrinth-aidzyo1b-7927c28a",
+            "kind": "structure",
+            "id": "unbreakable:buried_library",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999996 + 10 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          },
+          {
+            "source": "modrinth-aidzyo1b-7927c28a",
+            "kind": "structure",
+            "id": "unbreakable:norman_castle",
+            "reason": "IllegalArgumentException: Template entity/passenger tree exceeds budget",
+            "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntityBudget(NexusImportedSources.java:270)"
+          },
+          {
+            "source": "modrinth-aidzyo1b-7927c28a",
+            "kind": "structure",
+            "id": "unbreakable:sand_castle",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999996 + 36 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-gs2iymvz-bab2beb3",
+        "revision": "3MesZj50",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 1,
+        "accepted_features": 0,
+        "accepted_structures": 1,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-nobsybxs-856729f8",
+        "revision": "IV9tNSQa",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 8,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 8,
+        "errors": [
+          {
+            "source": "modrinth-nobsybxs-856729f8",
+            "kind": "structure",
+            "id": "heritage:ancestral_encampment",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999990 + 12 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          },
+          {
+            "source": "modrinth-nobsybxs-856729f8",
+            "kind": "structure",
+            "id": "heritage:desert_caravanserai",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 8000000 + 28 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          },
+          {
+            "source": "modrinth-nobsybxs-856729f8",
+            "kind": "structure",
+            "id": "heritage:forum_ruins",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999978 + 48 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          },
+          {
+            "source": "modrinth-nobsybxs-856729f8",
+            "kind": "structure",
+            "id": "heritage:jungle_step_temple",
+            "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999992 + 36 bytes where max allowed: 8000000",
+            "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-fuwooos7-2e9b65c7",
+        "revision": "Z3Et2J1t",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 2,
+        "accepted_features": 0,
+        "accepted_structures": 1,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-fuwooos7-2e9b65c7",
+            "kind": "structure",
+            "id": "oldstructure:brick_pyramid",
+            "reason": "IllegalArgumentException: Unresolved source graph: [\"template:oldstructure:brick_pyramid\"]",
+            "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+          }
+        ],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-hf8tprr2-b273cd91",
+        "revision": "d1So6ykK",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 1,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 1,
+        "errors": [
+          {
+            "source": "modrinth-hf8tprr2-b273cd91",
+            "kind": "structure",
+            "id": "minecraft:end_city",
+            "reason": "IllegalArgumentException: Cyclic source pool fallbacks: [yanza_structures:end_city/decor]",
+            "location": "knot//dev.govnoshevanie2.NexusImportedStructures.poolOrder(NexusImportedStructures.java:160)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-lfyfc6zy-279cf8b8",
+        "revision": "EGjuIo8l",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 13,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 13,
+        "errors": [
+          {
+            "source": "modrinth-lfyfc6zy-279cf8b8",
+            "kind": "structure",
+            "id": "bloodsouls:crimson_tomb1",
+            "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}]}}",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-lfyfc6zy-279cf8b8",
+            "kind": "structure",
+            "id": "bloodsouls:crimson_tomb2",
+            "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}]}}",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-lfyfc6zy-279cf8b8",
+            "kind": "structure",
+            "id": "bloodsouls:crimson_tomb3",
+            "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}]}}",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          },
+          {
+            "source": "modrinth-lfyfc6zy-279cf8b8",
+            "kind": "structure",
+            "id": "bloodsouls:crimson_tomb4",
+            "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}]}}",
+            "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-xmwveosg-08b0beb9",
+        "revision": "aJ2heLds",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 5,
+        "accepted_features": 0,
+        "accepted_structures": 0,
+        "rejection_count": 5,
+        "errors": [
+          {
+            "source": "modrinth-xmwveosg-08b0beb9",
+            "kind": "structure",
+            "id": "integrated_villages:cabin_village",
+            "reason": "IllegalArgumentException: Unresolved structure start pool ",
+            "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:71)"
+          },
+          {
+            "source": "modrinth-xmwveosg-08b0beb9",
+            "kind": "structure",
+            "id": "integrated_villages:cabin_village/mobs/guard",
+            "reason": "NullPointerException: Cannot invoke \"com.google.gson.JsonElement.getAsString()\" because the return value of \"com.google.gson.JsonObject.get(String)\" is null",
+            "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:57)"
+          },
+          {
+            "source": "modrinth-xmwveosg-08b0beb9",
+            "kind": "structure",
+            "id": "integrated_villages:mediterranean_village",
+            "reason": "IllegalArgumentException: Unresolved structure start pool ",
+            "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:71)"
+          },
+          {
+            "source": "modrinth-xmwveosg-08b0beb9",
+            "kind": "structure",
+            "id": "integrated_villages:mediterranean_village/mobs/villager_priest",
+            "reason": "NullPointerException: Cannot invoke \"com.google.gson.JsonElement.getAsString()\" because the return value of \"com.google.gson.JsonObject.get(String)\" is null",
+            "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:57)"
+          }
+        ],
+        "assigned_role_ready": false
+      },
+      {
+        "id": "modrinth-zrcdl2jk-c50f3806",
+        "revision": "kPMB4mhD",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 1,
+        "accepted_features": 0,
+        "accepted_structures": 1,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      },
+      {
+        "id": "modrinth-zur4a0qz-88cba134",
+        "revision": "nj5xsyFU",
+        "assigned_role": "structure",
+        "candidate_features": 0,
+        "candidate_structures": 1,
+        "accepted_features": 0,
+        "accepted_structures": 1,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": true
+      }
+    ],
+    "error_samples": [
+      {
+        "source": "modrinth-8aqevusk-65409436",
+        "kind": "feature",
+        "id": "igapqs:antiworld/decorate/crude",
+        "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/placement_modifier_type]: minecraft:random_offset; Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/block_state_provider_type]: minecraft:weighted_state_provider; No key id in MapLike[{\"entries\":[{\"data\":{\"id\":\"coal_block\"},\"weight\":1},{\"data\":{\"id\":\"coal_ore\"},\"weight\":5},{\"data\":{\"id\":\"deepslate_coal_ore\"},\"weight\":5},{\"data\":{\"id\":\"deepslate\"},\"weight\":2}],\"type\":\"weighted_sta",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-8aqevusk-65409436",
+        "kind": "feature",
+        "id": "igapqs:antiworld/tree/antitree2",
+        "reason": "IllegalStateException: No key below_trunk_provider in MapLike[{\"type\":\"tree\",\"decorators\":[],\"dirt_provider\":{\"entries\":[{\"data\":{\"id\":\"coal_block\"},\"weight\":10},{\"data\":{\"id\":\"raw_copper_block\"},\"weight\":20},{\"data\":{\"id\":\"raw_gold_block\"},\"weight\":20},{\"data\":{\"id\":\"raw_iron_block\"},\"weight\":20},{\"data\":{\"id\":\"emerald_block\"},\"weight\":1}],\"type\":\"weighted_state_provider\"},\"foliage_placer\":{\"foliage_height\":6,\"leaf_placement_attempts\":25,\"offset\":2,\"radius\":3,\"type\":\"random_spread_foliage_place",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-8aqevusk-65409436",
+        "kind": "feature",
+        "id": "igapqs:antiworld/tree/antitree2_1",
+        "reason": "IllegalStateException: No key below_trunk_provider in MapLike[{\"type\":\"tree\",\"decorators\":[],\"dirt_provider\":{\"entries\":[{\"data\":{\"id\":\"coal_block\"},\"weight\":10},{\"data\":{\"id\":\"raw_copper_block\"},\"weight\":2},{\"data\":{\"id\":\"raw_gold_block\"},\"weight\":2},{\"data\":{\"id\":\"raw_iron_block\"},\"weight\":2},{\"data\":{\"id\":\"obsidian\"},\"weight\":1}],\"type\":\"weighted_state_provider\"},\"foliage_placer\":{\"offset\":2,\"radius\":3,\"type\":\"acacia_foliage_placer\"},\"foliage_provider\":{\"state\":{\"id\":\"obsidian\"},\"type\":\"simpl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-8aqevusk-65409436",
+        "kind": "feature",
+        "id": "igapqs:antiworld/tree/antitree3",
+        "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/block_state_provider_type]: minecraft:weighted_state_provider; No key id in MapLike[{\"entries\":[{\"data\":{\"id\":\"oak_log\"},\"weight\":10},{\"data\":{\"id\":\"oak_leaves\"},\"weight\":15},{\"data\":{\"id\":\"iron_ore\"},\"weight\":1}],\"type\":\"weighted_state_provider\"}]",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-8aqevusk-65409436",
+        "kind": "feature",
+        "id": "igapqs:antiworld/tree/antitree4",
+        "reason": "IllegalStateException: No key below_trunk_provider in MapLike[{\"type\":\"tree\",\"decorators\":[],\"dirt_provider\":{\"entries\":[{\"data\":{\"id\":\"coal_block\"},\"weight\":10},{\"data\":{\"id\":\"raw_copper_block\"},\"weight\":2},{\"data\":{\"id\":\"raw_gold_block\"},\"weight\":2},{\"data\":{\"id\":\"raw_iron_block\"},\"weight\":2},{\"data\":{\"id\":\"obsidian\"},\"weight\":1}],\"type\":\"weighted_state_provider\"},\"foliage_placer\":{\"offset\":2,\"radius\":3,\"type\":\"acacia_foliage_placer\"},\"foliage_provider\":{\"state\":{\"id\":\"obsidian\"},\"type\":\"simpl",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-8aqevusk-65409436",
+        "kind": "feature",
+        "id": "igapqs:skydi/tree/skytree2",
+        "reason": "IllegalStateException: No key below_trunk_provider in MapLike[{\"type\":\"tree\",\"decorators\":[],\"dirt_provider\":{\"entries\":[{\"data\":{\"id\":\"coal_block\"},\"weight\":10},{\"data\":{\"id\":\"raw_copper_block\"},\"weight\":20},{\"data\":{\"id\":\"raw_gold_block\"},\"weight\":20},{\"data\":{\"id\":\"raw_iron_block\"},\"weight\":20},{\"data\":{\"id\":\"emerald_block\"},\"weight\":1}],\"type\":\"weighted_state_provider\"},\"foliage_placer\":{\"foliage_height\":6,\"leaf_placement_attempts\":25,\"offset\":2,\"radius\":3,\"type\":\"random_spread_foliage_place",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-8aqevusk-65409436",
+        "kind": "structure",
+        "id": "igapqs:airship",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999994 + 28 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-8aqevusk-65409436",
+        "kind": "structure",
+        "id": "igapqs:city",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999995 + 6 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-8aqevusk-65409436",
+        "kind": "structure",
+        "id": "igapqs:cloudisland",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999966 + 36 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-8aqevusk-65409436",
+        "kind": "structure",
+        "id": "igapqs:colosseum",
+        "reason": "IllegalArgumentException: Unresolved jigsaw pool minecraft:",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptTemplate(NexusImportedSources.java:214)"
+      },
+      {
+        "source": "modrinth-8aqevusk-65409436",
+        "kind": "structure",
+        "id": "igapqs:medusatemple",
+        "reason": "IllegalArgumentException: Unresolved jigsaw pool minecraft:",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptTemplate(NexusImportedSources.java:214)"
+      },
+      {
+        "source": "modrinth-8aqevusk-65409436",
+        "kind": "structure",
+        "id": "igapqs:zhouse",
+        "reason": "IllegalArgumentException: Unresolved jigsaw pool minecraft:",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.adaptTemplate(NexusImportedSources.java:214)"
+      },
+      {
+        "source": "modrinth-aidzyo1b-7927c28a",
+        "kind": "structure",
+        "id": "unbreakable:buried_library",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999996 + 10 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-aidzyo1b-7927c28a",
+        "kind": "structure",
+        "id": "unbreakable:norman_castle",
+        "reason": "IllegalArgumentException: Template entity/passenger tree exceeds budget",
+        "location": "knot//dev.govnoshevanie2.NexusImportedSources.validateEntityBudget(NexusImportedSources.java:270)"
+      },
+      {
+        "source": "modrinth-aidzyo1b-7927c28a",
+        "kind": "structure",
+        "id": "unbreakable:sand_castle",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999996 + 36 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-nobsybxs-856729f8",
+        "kind": "structure",
+        "id": "heritage:ancestral_encampment",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999990 + 12 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-nobsybxs-856729f8",
+        "kind": "structure",
+        "id": "heritage:desert_caravanserai",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 8000000 + 28 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-nobsybxs-856729f8",
+        "kind": "structure",
+        "id": "heritage:forum_ruins",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999978 + 48 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-nobsybxs-856729f8",
+        "kind": "structure",
+        "id": "heritage:jungle_step_temple",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999992 + 36 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-nobsybxs-856729f8",
+        "kind": "structure",
+        "id": "heritage:lantern_tea_garden",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999990 + 36 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-nobsybxs-856729f8",
+        "kind": "structure",
+        "id": "heritage:megalith_sanctuary",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999984 + 28 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-nobsybxs-856729f8",
+        "kind": "structure",
+        "id": "heritage:norse_steading",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999954 + 48 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-nobsybxs-856729f8",
+        "kind": "structure",
+        "id": "heritage:roadside_museum",
+        "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999972 + 36 bytes where max allowed: 8000000",
+        "location": "knot//net.minecraft.nbt.NbtAccounter.accountBytes(NbtAccounter.java:47)"
+      },
+      {
+        "source": "modrinth-fuwooos7-2e9b65c7",
+        "kind": "structure",
+        "id": "oldstructure:brick_pyramid",
+        "reason": "IllegalArgumentException: Unresolved source graph: [\"template:oldstructure:brick_pyramid\"]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:21)"
+      },
+      {
+        "source": "modrinth-hf8tprr2-b273cd91",
+        "kind": "structure",
+        "id": "minecraft:end_city",
+        "reason": "IllegalArgumentException: Cyclic source pool fallbacks: [yanza_structures:end_city/decor]",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.poolOrder(NexusImportedStructures.java:160)"
+      },
+      {
+        "source": "modrinth-lfyfc6zy-279cf8b8",
+        "kind": "structure",
+        "id": "bloodsouls:crimson_tomb1",
+        "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}]}}",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-lfyfc6zy-279cf8b8",
+        "kind": "structure",
+        "id": "bloodsouls:crimson_tomb2",
+        "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}]}}",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-lfyfc6zy-279cf8b8",
+        "kind": "structure",
+        "id": "bloodsouls:crimson_tomb3",
+        "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}]}}",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-lfyfc6zy-279cf8b8",
+        "kind": "structure",
+        "id": "bloodsouls:crimson_tomb4",
+        "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}]}}",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-lfyfc6zy-279cf8b8",
+        "kind": "structure",
+        "id": "bloodsouls:dongeon",
+        "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":2,\"minCount\":1,\"type\":\"minecraft:illusioner\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":2,\"minCount\":1,\"type\":\"minecraft:illusioner\",\"weight\":10}]}}",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-lfyfc6zy-279cf8b8",
+        "kind": "structure",
+        "id": "bloodsouls:sacrificial_altar_classic",
+        "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}]}}",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-lfyfc6zy-279cf8b8",
+        "kind": "structure",
+        "id": "bloodsouls:sacrificial_altar_soul",
+        "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}]}}",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-lfyfc6zy-279cf8b8",
+        "kind": "structure",
+        "id": "bloodsouls:sacrificial_altar_soul copy",
+        "reason": "NullPointerException: Cannot invoke \"com.google.gson.JsonElement.getAsString()\" because the return value of \"com.google.gson.JsonObject.get(String)\" is null",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:57)"
+      },
+      {
+        "source": "modrinth-lfyfc6zy-279cf8b8",
+        "kind": "structure",
+        "id": "bloodsouls:soul_tomb1",
+        "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}]}}",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-lfyfc6zy-279cf8b8",
+        "kind": "structure",
+        "id": "bloodsouls:soul_tomb2",
+        "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}]}}",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-lfyfc6zy-279cf8b8",
+        "kind": "structure",
+        "id": "bloodsouls:soul_tomb3",
+        "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}]}}",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-lfyfc6zy-279cf8b8",
+        "kind": "structure",
+        "id": "bloodsouls:soul_tomb4",
+        "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}]}}",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-lfyfc6zy-279cf8b8",
+        "kind": "structure",
+        "id": "bloodsouls:totem",
+        "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}] missed input: {\"monster\":{\"bounding_box\":\"piece\",\"spawns\":[{\"maxCount\":3,\"minCount\":1,\"type\":\"minecraft:zombified_piglin\",\"weight\":10}]}}",
+        "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+      },
+      {
+        "source": "modrinth-xmwveosg-08b0beb9",
+        "kind": "structure",
+        "id": "integrated_villages:cabin_village",
+        "reason": "IllegalArgumentException: Unresolved structure start pool ",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:71)"
+      },
+      {
+        "source": "modrinth-xmwveosg-08b0beb9",
+        "kind": "structure",
+        "id": "integrated_villages:cabin_village/mobs/guard",
+        "reason": "NullPointerException: Cannot invoke \"com.google.gson.JsonElement.getAsString()\" because the return value of \"com.google.gson.JsonObject.get(String)\" is null",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:57)"
+      },
+      {
+        "source": "modrinth-xmwveosg-08b0beb9",
+        "kind": "structure",
+        "id": "integrated_villages:mediterranean_village",
+        "reason": "IllegalArgumentException: Unresolved structure start pool ",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:71)"
+      },
+      {
+        "source": "modrinth-xmwveosg-08b0beb9",
+        "kind": "structure",
+        "id": "integrated_villages:mediterranean_village/mobs/villager_priest",
+        "reason": "NullPointerException: Cannot invoke \"com.google.gson.JsonElement.getAsString()\" because the return value of \"com.google.gson.JsonObject.get(String)\" is null",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:57)"
+      },
+      {
+        "source": "modrinth-xmwveosg-08b0beb9",
+        "kind": "structure",
+        "id": "integrated_villages:mediterranean_village/mobs/villager_random",
+        "reason": "NullPointerException: Cannot invoke \"com.google.gson.JsonElement.getAsString()\" because the return value of \"com.google.gson.JsonObject.get(String)\" is null",
+        "location": "knot//dev.govnoshevanie2.NexusImportedStructures.register(NexusImportedStructures.java:57)"
+      }
+    ]
+  },
+  "snapshot": {
+    "input_catalog": ".tools\\nexus-source-research\\native-final-10-input\\catalog.json",
+    "input_catalog_sha256": "feab6ea9f247149cd0b4c7ccfb986f189d81bd346d4e21eca1c50e2cd6630855",
+    "snapshot_manifest": ".tools\\nexus-source-research\\native-final-10-input\\snapshot-manifest.json",
+    "snapshot_manifest_sha256": "685de6fdad6f7004e2d453e34aab9406cd826d9e79381dbb728572e72aa46293",
+    "source_count": 10,
+    "payload_bytes": 8115801,
+    "all_payload_hashes_verified": true,
+    "accepted_catalog": ".tools/nexus-source-research/native-final-10-accepted/catalog.json",
+    "accepted_catalog_sources": 6,
+    "raw_catalog_path": ".tools\\nexus-source-research\\batch-extra-structures\\catalog.json",
+    "raw_catalog_sha256": "b1dcc42d4664b2272d181a4b6c786eb7607b2224851cfef0130a0232f559fc72",
+    "raw_catalog_count": 215,
+    "post_snapshot_manifest_path": ".tools\\nexus-source-research\\native-extra-tail-input\\post-snapshot-raw-structure-tail.json",
+    "post_snapshot_manifest_sha256": "ff62611c1848c54552d44bafe354282b63567312945fc68694a7ae548e8f47c9",
+    "installed_catalog_path": "server\\config\\govnoshevanie2\\nexus-import\\catalog.json",
+    "installed_source_count_at_snapshot": 994,
+    "installed_overlap_count": 0
+  }
+}

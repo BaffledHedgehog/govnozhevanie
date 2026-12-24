@@ -1,0 +1,28 @@
+{
+  "standalone_templates": [
+    {
+      "id": "awesomedungeon:swamp_big_temple",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Awesome Dungeon 4.0.1 source template at data/awesomedungeon/structure/swamp_big_temple.nbt (archive SHA-256 84e81b09d658e6d00616f1d24e6bcc02e120f796ed40176c9da44ba90c519994). Measured NBT size 48x30x28, 40320 block entries, 1466762 decoded bytes, 20 block entities, 0 jigsaws; air blocks 29584, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:mob_spawner, minecraft:barrel, minecraft:dispenser, minecraft:chest. Custom block states for native material review: none. Loot refs: awesomedungeon:chests/awesome_dungeon.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "awesomedungeon:abandoned_oak_palace",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Awesome Dungeon 4.0.1 source template at data/awesomedungeon/structure/abandoned_oak_palace.nbt (archive SHA-256 84e81b09d658e6d00616f1d24e6bcc02e120f796ed40176c9da44ba90c519994). Measured NBT size 27x37x27, 26973 block entries, 980442 decoded bytes, 7 block entities, 0 jigsaws; air blocks 19415, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:barrel, minecraft:mob_spawner. Custom block states for native material review: none. Loot refs: awesomedungeon:chests/awesome_dungeon.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "awesomedungeon:mushroom_abandonned",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Awesome Dungeon 4.0.1 source template at data/awesomedungeon/structure/mushroom_abandonned.nbt (archive SHA-256 84e81b09d658e6d00616f1d24e6bcc02e120f796ed40176c9da44ba90c519994). Measured NBT size 23x30x24, 16560 block entries, 626804 decoded bytes, 37 block entities, 0 jigsaws; air blocks 12775, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:skull, minecraft:barrel, minecraft:bed, minecraft:mob_spawner. Custom block states for native material review: none. Loot refs: awesomedungeon:chests/awesome_dungeon.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "awesomedungeon:better_default_jungle_temple",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Awesome Dungeon 4.0.1 source template at data/awesomedungeon/structure/better_default_jungle_temple.nbt (archive SHA-256 84e81b09d658e6d00616f1d24e6bcc02e120f796ed40176c9da44ba90c519994). Measured NBT size 14x22x38, 11704 block entries, 434869 decoded bytes, 8 block entities, 0 jigsaws; air blocks 7967, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:barrel, minecraft:dispenser, minecraft:mob_spawner. Custom block states for native material review: none. Loot refs: awesomedungeon:chests/awesome_dungeon.",
+      "bake_jigsaws": false
+    }
+  ]
+}

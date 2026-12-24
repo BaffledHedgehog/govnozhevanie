@@ -1,0 +1,28 @@
+{
+  "standalone_templates": [
+    {
+      "id": "hut:desert_hut",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Overpowered Witch Huts v1.0.0 source template at data/hut/structure/desert_hut.nbt (archive SHA-256 badd458e881c86e61c683ffa30c36e47a03a39cef27951c6ac1f5e1e6f042df2). Measured NBT size 11x6x7, 462 block entries, 19059 decoded bytes, 1 block entities, 0 jigsaws; air blocks 259, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:trapped_chest. Custom block states for native material review: none. Loot refs: none.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "hut:piglin_hut",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Overpowered Witch Huts v1.0.0 source template at data/hut/structure/piglin_hut.nbt (archive SHA-256 badd458e881c86e61c683ffa30c36e47a03a39cef27951c6ac1f5e1e6f042df2). Measured NBT size 7x5x11, 385 block entries, 16716 decoded bytes, 1 block entities, 0 jigsaws; air blocks 235, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest. Custom block states for native material review: none. Loot refs: none.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "hut:nether_hut",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Overpowered Witch Huts v1.0.0 source template at data/hut/structure/nether_hut.nbt (archive SHA-256 badd458e881c86e61c683ffa30c36e47a03a39cef27951c6ac1f5e1e6f042df2). Measured NBT size 8x6x7, 336 block entries, 15330 decoded bytes, 1 block entities, 0 jigsaws; air blocks 191, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest. Custom block states for native material review: none. Loot refs: none.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "hut:trial_hut",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Overpowered Witch Huts v1.0.0 source template at data/hut/structure/trial_hut.nbt (archive SHA-256 badd458e881c86e61c683ffa30c36e47a03a39cef27951c6ac1f5e1e6f042df2). Measured NBT size 7x5x9, 315 block entries, 15596 decoded bytes, 2 block entities, 0 jigsaws; air blocks 181, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:dispenser, minecraft:decorated_pot. Custom block states for native material review: none. Loot refs: none.",
+      "bake_jigsaws": false
+    }
+  ]
+}

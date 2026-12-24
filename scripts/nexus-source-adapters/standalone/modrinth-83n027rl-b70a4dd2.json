@@ -1,0 +1,28 @@
+{
+  "standalone_templates": [
+    {
+      "id": "oceanborne:mansion_2",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned [World Generator] Ocean Only Water World! 26.3 source template at data/oceanborne/structure/mansion_2.nbt (archive SHA-256 d1a2c1746db6f470763138c7f27e996a19a143e2e293e0cd3b4588eaf7d77bc0). Measured NBT size 63x43x81, 178319 block entries, 6465925 decoded bytes, 9 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest. Custom block states requiring native material review: none. Loot table refs: minecraft:chests/woodland_mansion, oceanborne:chests/fixed_5fd8a469ecdb4f87, oceanborne:chests/fixed_eee97656987241b0.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "oceanborne:mansion_3",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned [World Generator] Ocean Only Water World! 26.3 source template at data/oceanborne/structure/mansion_3.nbt (archive SHA-256 d1a2c1746db6f470763138c7f27e996a19a143e2e293e0cd3b4588eaf7d77bc0). Measured NBT size 81x43x63, 178319 block entries, 6471773 decoded bytes, 12 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest, minecraft:banner. Custom block states requiring native material review: none. Loot table refs: minecraft:chests/woodland_mansion, oceanborne:chests/propagation_only.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "oceanborne:mansion_1",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned [World Generator] Ocean Only Water World! 26.3 source template at data/oceanborne/structure/mansion_1.nbt (archive SHA-256 d1a2c1746db6f470763138c7f27e996a19a143e2e293e0cd3b4588eaf7d77bc0). Measured NBT size 73x43x63, 160263 block entries, 5812934 decoded bytes, 36 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest, minecraft:banner. Custom block states requiring native material review: none. Loot table refs: minecraft:chests/woodland_mansion, oceanborne:chests/fixed_adcc203109af77a4, oceanborne:chests/propagation_only.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "oceanborne:jungle_pyramid",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned [World Generator] Ocean Only Water World! 26.3 source template at data/oceanborne/structure/jungle_pyramid.nbt (archive SHA-256 d1a2c1746db6f470763138c7f27e996a19a143e2e293e0cd3b4588eaf7d77bc0). Measured NBT size 17x26x14, 2946 block entries, 109163 decoded bytes, 4 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest, minecraft:dispenser. Custom block states requiring native material review: none. Loot table refs: minecraft:chests/jungle_temple, minecraft:chests/jungle_temple_dispenser.",
+      "bake_jigsaws": false
+    }
+  ]
+}

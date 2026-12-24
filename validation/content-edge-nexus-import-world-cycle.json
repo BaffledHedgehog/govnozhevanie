@@ -1,31 +1,31 @@
 {
   "seedA": 1906593179,
-  "importedFeatureSources": 11,
-  "importedStructureSources": 7,
-  "nativePlacedFeatures": 62,
-  "nativeStructures": 24,
-  "templateCount": 293,
+  "importedFeatureSources": 15,
+  "importedStructureSources": 8,
+  "nativePlacedFeatures": 72,
+  "nativeStructures": 29,
+  "templateCount": 29,
   "chunks": [
     {
       "world": "govnoshevanie2:nexus/bwo3k0/world",
       "x": 0,
       "z": 0,
-      "fullGenerationMs": 1475,
-      "nonAirBlocks": 26912
+      "fullGenerationMs": 1496,
+      "nonAirBlocks": 27445
     },
     {
       "world": "govnoshevanie2:nexus/bwo3k0/world",
       "x": 1,
       "z": 1,
-      "fullGenerationMs": 800,
-      "nonAirBlocks": 36286
+      "fullGenerationMs": 811,
+      "nonAirBlocks": 36408
     }
   ],
   "seedB": 597554235,
-  "templateCacheAfterBOpen": 321,
+  "templateCacheAfterBOpen": 154,
   "templateCacheAfterAClose": 0,
   "structureBiomeHolderIdentityMatches": 3,
-  "templateCacheAfterAReopen": 293,
+  "templateCacheAfterAReopen": 29,
   "cleanupComplete": true,
   "status": "PASS",
   "error": "",

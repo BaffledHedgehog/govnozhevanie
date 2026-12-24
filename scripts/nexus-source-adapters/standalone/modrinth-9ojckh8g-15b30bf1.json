@@ -1,0 +1,28 @@
+{
+  "standalone_templates": [
+    {
+      "id": "lots_o_ruins:bigbig_fosil",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Freetimemod: Fossils and Ruins 0.1+1.18.2 source template at data/lots_o_ruins/structures/bigbig_fosil.nbt (archive SHA-256 1eaad45dd3a27a6d42bcc71d2ba6a19b31b51364aeb94c0b4287a9ff251120b5). Measured NBT size 40x20x45, 36000 block entries, 1296300 decoded bytes, 0 block entities, 0 jigsaws; air blocks 35254, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states for native material review: none. Loot refs: none.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "lots_o_ruins:giant_fish1",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Freetimemod: Fossils and Ruins 0.1+1.18.2 source template at data/lots_o_ruins/structures/giant_fish1.nbt (archive SHA-256 1eaad45dd3a27a6d42bcc71d2ba6a19b31b51364aeb94c0b4287a9ff251120b5). Measured NBT size 18x10x48, 8640 block entries, 311316 decoded bytes, 0 block entities, 0 jigsaws; air blocks 7972, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states for native material review: none. Loot refs: none.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "lots_o_ruins:liberty_villager_stoone",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Freetimemod: Fossils and Ruins 0.1+1.18.2 source template at data/lots_o_ruins/structures/liberty_villager_stoone.nbt (archive SHA-256 1eaad45dd3a27a6d42bcc71d2ba6a19b31b51364aeb94c0b4287a9ff251120b5). Measured NBT size 15x30x15, 6750 block entries, 243514 decoded bytes, 0 block entities, 0 jigsaws; air blocks 5683, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states for native material review: none. Loot refs: none.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "lots_o_ruins:copper_dino",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Freetimemod: Fossils and Ruins 0.1+1.18.2 source template at data/lots_o_ruins/structures/copper_dino.nbt (archive SHA-256 1eaad45dd3a27a6d42bcc71d2ba6a19b31b51364aeb94c0b4287a9ff251120b5). Measured NBT size 20x15x18, 5400 block entries, 194549 decoded bytes, 0 block entities, 0 jigsaws; air blocks 5302, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states for native material review: none. Loot refs: none.",
+      "bake_jigsaws": false
+    }
+  ]
+}

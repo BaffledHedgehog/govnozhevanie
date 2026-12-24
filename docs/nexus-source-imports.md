@@ -1,9 +1,18 @@
 # Authored Nexus features and structures
 
-This import work is in progress. The requested target is 500 feature projects
-and 500 structure projects, with 1,000 distinct upstream projects overall.
-Search hits, archive inspections, accepted definitions and placed content are
-different counts. The research ledgers never imply that every search hit works.
+The prepared local library contains 1,000 distinct native-accepted upstream
+projects: 8,034 placed features and 3,792 structure definitions. There are 625
+projects with accepted features and 524 with accepted structures. The constructive
+assignment in `research/nexus-import/native-project-selection.json` gives exactly
+500 feature projects and 500 other structure projects, without counting one
+project twice. A project may contribute both kinds to runtime generation.
+
+Native acceptance means at least one compatible definition from the project;
+unsupported definitions remain in rejection reports. Search hits, archive
+inspections, accepted definitions and physically placed content are different
+counts. Candidate/reserve ledgers are not included in the 1,000-project total.
+Per-source native audits and the installed-library world lifecycle test are in
+`validation/`; a codec check alone is not a client-rendering test.
 
 ## Runtime
 
@@ -35,6 +44,13 @@ development server. A bundled catalogue, when present, lives under
 replaces the bundled catalogue. Source assets and downloaded archives kept for
 personal experiments are ignored by Git; the importer, research receipts and
 validation reports are source files.
+
+The prepared source library is a separate deployment input. Copy its catalogue
+and indexed payload files to the server's `config/govnoshevanie2/nexus-import/`
+directory together. `scripts/package-nexus-source-library.py` creates a bounded,
+hash-verified archive containing exactly those files. Its optional `workspace/`
+prefix is for the private laptop recovery kit. The archive contains no game
+worlds, deployment credentials, downloaded mods or unrelated configuration.
 
 The index has schema 1 and one entry per canonical upstream project:
 

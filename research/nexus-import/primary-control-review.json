@@ -1,0 +1,354 @@
+{
+  "schema_version": 1,
+  "status": "primary-role-evidence-review",
+  "source_ledgers": [
+    "research/nexus-import/selected-projects.json",
+    "research/nexus-import/feature-candidates.json"
+  ],
+  "summary": {
+    "selected_feature_candidates_reviewed": 9,
+    "confirmed_nonadditive_controls_recommended_exclude": 4,
+    "uncertain_candidates": 3,
+    "positive_counterexamples_retained": 2,
+    "note": "Reviews are based only on existing ledger descriptions and archive path/type receipts. No artifact body or native acceptance is claimed."
+  },
+  "primary_control_candidates": [
+    {
+      "canonical_id": "modrinth:png9x3kz",
+      "modrinth_id": "pNg9X3kZ",
+      "title": "Cleaner Caves",
+      "slug": "cleaner-caves",
+      "url": "https://modrinth.com/datapack/cleaner-caves",
+      "assigned_role": "feature",
+      "review_status": "recommended-exclude",
+      "recommended_action": "exclude from additive feature quota and replace with a native-ready reserve",
+      "evidence": {
+        "project_description": "Removes all stone variants and other blobs that generate in caves, leaving ores unaffected.",
+        "artifact_receipt_status": "inspected-archive-json-worldgen-paths",
+        "worldgen_json_resource_count": 14,
+        "top_level_feature_type_counts": {},
+        "resource_paths": [
+          "data/minecraft/worldgen/placed_feature/ore_andesite_lower.json",
+          "data/minecraft/worldgen/placed_feature/ore_andesite_upper.json",
+          "data/minecraft/worldgen/placed_feature/ore_blackstone.json",
+          "data/minecraft/worldgen/placed_feature/ore_diorite_lower.json",
+          "data/minecraft/worldgen/placed_feature/ore_diorite_upper.json",
+          "data/minecraft/worldgen/placed_feature/ore_dirt.json",
+          "data/minecraft/worldgen/placed_feature/ore_granite_lower.json",
+          "data/minecraft/worldgen/placed_feature/ore_granite_upper.json",
+          "data/minecraft/worldgen/placed_feature/ore_gravel.json",
+          "data/minecraft/worldgen/placed_feature/ore_gravel_nether.json",
+          "data/minecraft/worldgen/placed_feature/ore_infested.json",
+          "data/minecraft/worldgen/placed_feature/ore_magma.json",
+          "data/minecraft/worldgen/placed_feature/ore_soul_sand.json",
+          "data/minecraft/worldgen/placed_feature/ore_tuff.json"
+        ],
+        "upstream_source_url": null
+      },
+      "reason": "Confirmed non-additive cave-removal control. Ledger description says it removes stone variants and cave blobs while leaving ores; all 14 inspected resource paths are minecraft namespace placed_feature overrides, including ore_andesite, ore_diorite, ore_granite, ore_dirt, ore_gravel and related vanilla placements."
+    },
+    {
+      "canonical_id": "modrinth:ndahx8aw",
+      "modrinth_id": "nDahx8Aw",
+      "title": "Quiver's Cleaner Caves",
+      "slug": "quivers-cleaner-caves",
+      "url": "https://modrinth.com/datapack/quivers-cleaner-caves",
+      "assigned_role": "feature",
+      "review_status": "recommended-exclude",
+      "recommended_action": "exclude from additive feature quota and replace with a native-ready reserve",
+      "evidence": {
+        "project_description": "Removes stone variants, dirt and gravel veins, glow lichen and closed lava springs in the nether while adding recipes for the removed items.",
+        "artifact_receipt_status": "inspected-archive-json-worldgen-paths",
+        "worldgen_json_resource_count": 12,
+        "top_level_feature_type_counts": {},
+        "resource_paths": [
+          "data/minecraft/worldgen/placed_feature/glow_lichen.json",
+          "data/minecraft/worldgen/placed_feature/ore_andesite_lower.json",
+          "data/minecraft/worldgen/placed_feature/ore_andesite_upper.json",
+          "data/minecraft/worldgen/placed_feature/ore_diorite_lower.json",
+          "data/minecraft/worldgen/placed_feature/ore_diorite_upper.json",
+          "data/minecraft/worldgen/placed_feature/ore_dirt.json",
+          "data/minecraft/worldgen/placed_feature/ore_granite_lower.json",
+          "data/minecraft/worldgen/placed_feature/ore_granite_upper.json",
+          "data/minecraft/worldgen/placed_feature/ore_gravel.json",
+          "data/minecraft/worldgen/placed_feature/ore_gravel_nether.json",
+          "data/minecraft/worldgen/placed_feature/ore_tuff.json",
+          "data/minecraft/worldgen/placed_feature/spring_closed.json"
+        ],
+        "upstream_source_url": null
+      },
+      "reason": "Confirmed non-additive cave-removal control. Ledger description explicitly says it removes stone variants, dirt/gravel veins, glow lichen and closed lava springs. All 12 inspected resource paths override vanilla minecraft:placed_feature IDs for those contents."
+    },
+    {
+      "canonical_id": "modrinth:c27w4cnj",
+      "modrinth_id": "c27W4cNj",
+      "title": "Where Are The Ores?",
+      "slug": "where_are-the-ores",
+      "url": "https://modrinth.com/datapack/where_are-the-ores",
+      "assigned_role": "feature",
+      "review_status": "recommended-exclude",
+      "recommended_action": "exclude from additive feature quota and replace with a native-ready reserve",
+      "evidence": {
+        "project_description": "Removes Ores. Stone, Deepslate, Netherrack Now Drops Ores!",
+        "artifact_receipt_status": "inspected-archive-json-worldgen-paths",
+        "worldgen_json_resource_count": 25,
+        "top_level_feature_type_counts": {},
+        "resource_paths": [
+          "data/minecraft/worldgen/placed_feature/ore_ancient_debris_large.json",
+          "data/minecraft/worldgen/placed_feature/ore_coal_lower.json",
+          "data/minecraft/worldgen/placed_feature/ore_coal_upper.json",
+          "data/minecraft/worldgen/placed_feature/ore_copper.json",
+          "data/minecraft/worldgen/placed_feature/ore_copper_large.json",
+          "data/minecraft/worldgen/placed_feature/ore_debris_small.json",
+          "data/minecraft/worldgen/placed_feature/ore_diamond.json",
+          "data/minecraft/worldgen/placed_feature/ore_diamond_buried.json",
+          "data/minecraft/worldgen/placed_feature/ore_diamond_large.json",
+          "data/minecraft/worldgen/placed_feature/ore_diamond_medium.json",
+          "data/minecraft/worldgen/placed_feature/ore_emerald.json",
+          "data/minecraft/worldgen/placed_feature/ore_gold.json",
+          "data/minecraft/worldgen/placed_feature/ore_gold_deltas.json",
+          "data/minecraft/worldgen/placed_feature/ore_gold_extra.json",
+          "data/minecraft/worldgen/placed_feature/ore_gold_lower.json",
+          "data/minecraft/worldgen/placed_feature/ore_gold_nether.json",
+          "data/minecraft/worldgen/placed_feature/ore_iron_middle.json",
+          "data/minecraft/worldgen/placed_feature/ore_iron_small.json",
+          "data/minecraft/worldgen/placed_feature/ore_iron_upper.json",
+          "data/minecraft/worldgen/placed_feature/ore_lapis.json",
+          "data/minecraft/worldgen/placed_feature/ore_lapis_buried.json",
+          "data/minecraft/worldgen/placed_feature/ore_quartz_deltas.json",
+          "data/minecraft/worldgen/placed_feature/ore_quartz_nether.json",
+          "data/minecraft/worldgen/placed_feature/ore_redstone.json",
+          "data/minecraft/worldgen/placed_feature/ore_redstone_lower.json"
+        ],
+        "upstream_source_url": null
+      },
+      "reason": "Confirmed ore-removal control. Ledger description explicitly says it removes ores; all 25 inspected resources are vanilla minecraft:placed_feature/ore_* overrides. Its stated stone-drop behavior is outside worldgen feature addition."
+    },
+    {
+      "canonical_id": "modrinth:k1lmdyvq",
+      "modrinth_id": "K1LmDYVq",
+      "title": "Clean Birch Forests",
+      "slug": "cleanbirchforests",
+      "url": "https://modrinth.com/datapack/cleanbirchforests",
+      "assigned_role": "feature",
+      "review_status": "recommended-exclude",
+      "recommended_action": "exclude from additive feature quota and replace with a native-ready reserve",
+      "evidence": {
+        "project_description": "Removes pesky wildflowers from birch forests!",
+        "artifact_receipt_status": "inspected-archive-json-worldgen-paths",
+        "worldgen_json_resource_count": 1,
+        "top_level_feature_type_counts": {},
+        "resource_paths": [
+          "data/minecraft/worldgen/placed_feature/wildflowers_birch_forest.json"
+        ],
+        "upstream_source_url": null
+      },
+      "reason": "Confirmed targeted removal control. Ledger description explicitly says it removes wildflowers, and its sole resource is the vanilla minecraft:placed_feature/wildflowers_birch_forest.json override."
+    },
+    {
+      "canonical_id": "modrinth:3phutwzc",
+      "modrinth_id": "3phuTWzC",
+      "title": "DisableAlltheores",
+      "slug": "disablealltheores",
+      "url": "https://modrinth.com/datapack/disablealltheores",
+      "assigned_role": "feature",
+      "review_status": "uncertain",
+      "recommended_action": "hold outside the confirmed-control count; replace or retain only after native/body evidence review",
+      "evidence": {
+        "project_description": "Disables ore generation from the alltheores mod.",
+        "artifact_receipt_status": "inspected-archive-json-worldgen-paths",
+        "worldgen_json_resource_count": 26,
+        "top_level_feature_type_counts": {
+          "minecraft:ore": 13
+        },
+        "resource_paths": [
+          "data/alltheores/worldgen/configured_feature/ore_aluminum.json",
+          "data/alltheores/worldgen/configured_feature/ore_iridium.json",
+          "data/alltheores/worldgen/configured_feature/ore_lead.json",
+          "data/alltheores/worldgen/configured_feature/ore_nickel.json",
+          "data/alltheores/worldgen/configured_feature/ore_osmium.json",
+          "data/alltheores/worldgen/configured_feature/ore_peridot.json",
+          "data/alltheores/worldgen/configured_feature/ore_platinum.json",
+          "data/alltheores/worldgen/configured_feature/ore_ruby.json",
+          "data/alltheores/worldgen/configured_feature/ore_sapphire.json",
+          "data/alltheores/worldgen/configured_feature/ore_silver.json",
+          "data/alltheores/worldgen/configured_feature/ore_tin.json",
+          "data/alltheores/worldgen/configured_feature/ore_uranium.json",
+          "data/alltheores/worldgen/configured_feature/ore_zinc.json",
+          "data/alltheores/worldgen/placed_feature/ore_aluminum.json",
+          "data/alltheores/worldgen/placed_feature/ore_iridium.json",
+          "data/alltheores/worldgen/placed_feature/ore_lead.json",
+          "data/alltheores/worldgen/placed_feature/ore_nickel.json",
+          "data/alltheores/worldgen/placed_feature/ore_osmium.json",
+          "data/alltheores/worldgen/placed_feature/ore_peridot.json",
+          "data/alltheores/worldgen/placed_feature/ore_platinum.json",
+          "data/alltheores/worldgen/placed_feature/ore_ruby.json",
+          "data/alltheores/worldgen/placed_feature/ore_sapphire.json",
+          "data/alltheores/worldgen/placed_feature/ore_silver.json",
+          "data/alltheores/worldgen/placed_feature/ore_tin.json",
+          "data/alltheores/worldgen/placed_feature/ore_uranium.json",
+          "data/alltheores/worldgen/placed_feature/ore_zinc.json"
+        ],
+        "upstream_source_url": null
+      },
+      "reason": "Public ledger description says it disables AllTheOres generation, but the inspected path receipt only shows 26 alltheores configured/placed ore resources with minecraft:ore top-level types. No parsed JSON values were retained to verify whether they are no-op/zero-generation definitions or active ore features. Exclude from interesting-project quota until body evidence is available; do not describe as a proven removal."
+    },
+    {
+      "canonical_id": "modrinth:pampgel2",
+      "modrinth_id": "PAmpGEL2",
+      "title": "Larger Ore Veins: Classic",
+      "slug": "larger-ore-veins-classic",
+      "url": "https://modrinth.com/datapack/larger-ore-veins-classic",
+      "assigned_role": "feature",
+      "review_status": "uncertain",
+      "recommended_action": "hold outside the confirmed-control count; replace or retain only after native/body evidence review",
+      "evidence": {
+        "project_description": "Increases the size of coal, iron, copper, and gold ore blobs and makes them less frequent",
+        "artifact_receipt_status": "inspected-archive-json-worldgen-paths",
+        "worldgen_json_resource_count": 18,
+        "top_level_feature_type_counts": {
+          "minecraft:ore": 8
+        },
+        "resource_paths": [
+          "data/minecraft/worldgen/configured_feature/ore_coal.json",
+          "data/minecraft/worldgen/configured_feature/ore_coal_buried.json",
+          "data/minecraft/worldgen/configured_feature/ore_copper_large.json",
+          "data/minecraft/worldgen/configured_feature/ore_gold.json",
+          "data/minecraft/worldgen/configured_feature/ore_gold_buried.json",
+          "data/minecraft/worldgen/configured_feature/ore_iron.json",
+          "data/minecraft/worldgen/configured_feature/ore_iron_large.json",
+          "data/minecraft/worldgen/configured_feature/ore_iron_small.json",
+          "data/minecraft/worldgen/placed_feature/ore_coal_lower.json",
+          "data/minecraft/worldgen/placed_feature/ore_coal_upper.json",
+          "data/minecraft/worldgen/placed_feature/ore_copper.json",
+          "data/minecraft/worldgen/placed_feature/ore_copper_large.json",
+          "data/minecraft/worldgen/placed_feature/ore_gold.json",
+          "data/minecraft/worldgen/placed_feature/ore_gold_extra.json",
+          "data/minecraft/worldgen/placed_feature/ore_gold_lower.json",
+          "data/minecraft/worldgen/placed_feature/ore_iron_middle.json",
+          "data/minecraft/worldgen/placed_feature/ore_iron_small.json",
+          "data/minecraft/worldgen/placed_feature/ore_iron_upper.json"
+        ],
+        "upstream_source_url": null
+      },
+      "reason": "The ledger describes larger ore blobs that are less frequent. Its 18 resources override vanilla minecraft configured_feature/ore_* and placed_feature/ore_* IDs, with 8 minecraft:ore configured definitions. This is a worldgen rebalancing patch, not a pure addition or proven removal; keep separate from new-content reserves pending native audit."
+    },
+    {
+      "canonical_id": "modrinth:rzbxcapg",
+      "modrinth_id": "rZbXcApg",
+      "title": "Larger Ore Veins: Diamond",
+      "slug": "larger-ore-veins-diamond",
+      "url": "https://modrinth.com/datapack/larger-ore-veins-diamond",
+      "assigned_role": "feature",
+      "review_status": "uncertain",
+      "recommended_action": "hold outside the confirmed-control count; replace or retain only after native/body evidence review",
+      "evidence": {
+        "project_description": "The diamond edition of Larger Ore Veins makes diamond ore blobs several times larger and less frequent.",
+        "artifact_receipt_status": "inspected-archive-json-worldgen-paths",
+        "worldgen_json_resource_count": 6,
+        "top_level_feature_type_counts": {
+          "minecraft:ore": 3
+        },
+        "resource_paths": [
+          "data/minecraft/worldgen/configured_feature/ore_diamond_buried.json",
+          "data/minecraft/worldgen/configured_feature/ore_diamond_large.json",
+          "data/minecraft/worldgen/configured_feature/ore_diamond_small.json",
+          "data/minecraft/worldgen/placed_feature/ore_diamond.json",
+          "data/minecraft/worldgen/placed_feature/ore_diamond_buried.json",
+          "data/minecraft/worldgen/placed_feature/ore_diamond_large.json"
+        ],
+        "upstream_source_url": null
+      },
+      "reason": "The ledger describes larger, less frequent diamond blobs. Its 6 resources override vanilla minecraft ore configured/placed IDs, with 3 minecraft:ore configured definitions. This changes vanilla ore distribution; evidence does not establish a purely additive project or a removal."
+    }
+  ],
+  "positive_counterexamples": [
+    {
+      "canonical_id": "modrinth:56tyxv17",
+      "modrinth_id": "56tYxv17",
+      "title": "Cascades Cool Biomes",
+      "assigned_role": "feature",
+      "review_status": "retain-positive-evidence",
+      "evidence": {
+        "project_description": "An addon for Cascades that adds carefully selected biomes derived from WWEE on top of Cascades worldgen, while also restoring vanilla biomes removed by Cascades.",
+        "worldgen_json_resource_count": 120,
+        "top_level_feature_type_counts": {
+          "minecraft:tree": 283,
+          "minecraft:random_selector": 107,
+          "minecraft:random_patch": 101,
+          "minecraft:block_column": 99,
+          "minecraft:disk": 13,
+          "minecraft:simple_random_selector": 11,
+          "minecraft:flower": 8,
+          "minecraft:vegetation_patch": 4,
+          "minecraft:forest_rock": 2,
+          "minecraft:block_pile": 1,
+          "minecraft:delta_feature": 1,
+          "minecraft:waterlogged_vegetation_patch": 1
+        },
+        "resource_paths": [
+          "data/wythers/worldgen/placed_feature/other/replace_podzol_to_sculk.json",
+          "data/wythers/worldgen/placed_feature/other/red_termite_mounds.json",
+          "data/wythers/worldgen/placed_feature/other/stone_pile.json",
+          "data/wythers/worldgen/placed_feature/other/desert_pinnacles.json",
+          "data/wythers/worldgen/placed_feature/other/sunflower_plains_patch_pumpkin.json",
+          "data/wythers/worldgen/placed_feature/other/sunflower_plains_scarecrow.json",
+          "data/wythers/worldgen/placed_feature/other/sunflower_plains_patch_wheat.json",
+          "data/wythers/worldgen/placed_feature/other/warp_oak_wood.json",
+          "data/wythers/worldgen/placed_feature/other/forbidden_forest_scarecrow.json",
+          "data/wythers/worldgen/placed_feature/other/patch_stumps.json",
+          "data/wythers/worldgen/placed_feature/other/sunflower_plains_pile_hay.json",
+          "data/wythers/worldgen/placed_feature/other/sunflower_plains_windbreak.json",
+          "data/wythers/worldgen/placed_feature/other/sunflower_plains_pile_pumpkin.json",
+          "data/wythers/worldgen/placed_feature/other/deepslate_forest_rock.json",
+          "data/wythers/worldgen/placed_feature/other/warp_oak_log.json",
+          "data/wythers/worldgen/placed_feature/other/warp_oak_leaves.json",
+          "data/wythers/worldgen/placed_feature/other/sunflower_plains_woods_1.json",
+          "data/wythers/worldgen/placed_feature/other/placed_random_patch/floating_ice_patch.json",
+          "data/wythers/worldgen/placed_feature/other/placed_random_patch/floating_lanterns.json",
+          "data/wythers/worldgen/placed_feature/other/placed_random_patch/snow.json"
+        ],
+        "resource_paths_truncated": true
+      },
+      "reason": "Despite restoring biomes removed by another mod, the ledger describes biome additions and records 120 namespace-specific placed_feature resources and diverse authored feature types."
+    },
+    {
+      "canonical_id": "modrinth:dknm46kf",
+      "modrinth_id": "DKnm46Kf",
+      "title": "Biome Ore Richness",
+      "assigned_role": "feature",
+      "review_status": "retain-positive-evidence",
+      "evidence": {
+        "project_description": "This mod adds rich ore veins to biomes, but does not remove vanilla ores.",
+        "worldgen_json_resource_count": 32,
+        "top_level_feature_type_counts": {
+          "minecraft:ore": 16
+        },
+        "resource_paths": [
+          "data/biome_ore_richness/worldgen/configured_feature/rich_coal_block_in_mushroom.json",
+          "data/biome_ore_richness/worldgen/configured_feature/rich_copper_ore_in_cherry_grove.json",
+          "data/biome_ore_richness/worldgen/configured_feature/rich_copper_ore_in_desert.json",
+          "data/biome_ore_richness/worldgen/configured_feature/rich_copper_ore_in_plains.json",
+          "data/biome_ore_richness/worldgen/configured_feature/rich_diamond_ore_in_snow.json",
+          "data/biome_ore_richness/worldgen/configured_feature/rich_emeralds_ore_in_mountains.json",
+          "data/biome_ore_richness/worldgen/configured_feature/rich_gold_ore_in_desert.json",
+          "data/biome_ore_richness/worldgen/configured_feature/rich_gold_ore_in_jungle.json",
+          "data/biome_ore_richness/worldgen/configured_feature/rich_iron_ore_in_darkforest.json",
+          "data/biome_ore_richness/worldgen/configured_feature/rich_iron_ore_in_jungle.json",
+          "data/biome_ore_richness/worldgen/configured_feature/rich_iron_ore_in_mountains.json",
+          "data/biome_ore_richness/worldgen/configured_feature/rich_iron_ore_in_plains.json",
+          "data/biome_ore_richness/worldgen/configured_feature/rich_lapis_lazuli_ore_in_forests.json",
+          "data/biome_ore_richness/worldgen/configured_feature/rich_lapis_lazuli_ore_in_meadow.json",
+          "data/biome_ore_richness/worldgen/configured_feature/rich_redstone_ore_in_cherry_grove.json",
+          "data/biome_ore_richness/worldgen/configured_feature/rich_redstone_ore_in_forests.json",
+          "data/biome_ore_richness/worldgen/placed_feature/rich_coal_block_placed_in_mushroom.json",
+          "data/biome_ore_richness/worldgen/placed_feature/rich_copper_ore_placed_in_cherry_grove.json",
+          "data/biome_ore_richness/worldgen/placed_feature/rich_copper_ore_placed_in_desert.json",
+          "data/biome_ore_richness/worldgen/placed_feature/rich_copper_ore_placed_in_plains.json"
+        ],
+        "resource_paths_truncated": true
+      },
+      "reason": "The ledger explicitly says it adds rich biome ore veins and does not remove vanilla ores; it records 32 namespace-specific configured/placed resources with 16 minecraft:ore definitions."
+    }
+  ]
+}

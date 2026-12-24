@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "exit_code": 0,
+  "log": "validation\\nexus-source-final-build.log",
+  "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf"
+}

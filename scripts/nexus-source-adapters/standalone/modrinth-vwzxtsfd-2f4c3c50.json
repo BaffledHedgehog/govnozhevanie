@@ -1,0 +1,10 @@
+{
+  "standalone_templates": [
+    {
+      "id": "outpostzero:opz_hatch_ring",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned OutpostZero 1.0.10 source template at data/outpostzero/structures/opz_hatch_ring.nbt (archive SHA-256 99f99a40754ac446917fbec9e4e144613652bf2e41525ab4d6751f76a585b967). Measured NBT size 9x1x7, 63 block entries, 2728 decoded bytes, 0 block entities, 0 jigsaws; air blocks 8, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states requiring native material review: outpostzero:steel_block, outpostzero:steel_ladder. Loot table refs: none.",
+      "bake_jigsaws": false
+    }
+  ]
+}

@@ -1,0 +1,4181 @@
+{
+  "schema_version": 1,
+  "status": "pinned-source-verified-reserve-candidates",
+  "source_ledgers": [
+    {
+      "path": "research/nexus-import/feature-candidates.json",
+      "verified_projects_with_feature_json": 550,
+      "control_reserve_exclusions": 11
+    },
+    {
+      "path": "research/nexus-import/structure-source-verified.json",
+      "canonical_structure_projects": 537
+    },
+    {
+      "path": "research/nexus-import/selected-projects.json",
+      "primary_selected_projects": 1000
+    }
+  ],
+  "counts": {
+    "feature_verified_projects": 550,
+    "structure_verified_projects": 537,
+    "feature_structure_overlap": 9,
+    "raw_verified_union": 1078,
+    "primary_selected": 1000,
+    "primary_ids_outside_raw_verified_union": 0,
+    "control_candidates_removed_from_unselected_reserve": 11,
+    "supplemental_reserve": 67,
+    "feature_only_reserve": 39,
+    "structure_only_reserve": 28,
+    "both_role_reserve": 0
+  },
+  "selection_policy": "Canonical IDs are deduplicated across existing artifact-verified feature and source-verified structure ledgers. Every project in selected-projects.json is excluded. Obvious negative source-control candidates are removed from the unselected reserve. Entries put inspected native minecraft feature JSON types first when present, then verified structure/template evidence. Roles remain unassigned until native-audit failures are mapped.",
+  "control_candidates_excluded": [
+    {
+      "canonical_id": "modrinth:6prl7gde",
+      "title": "No More Glow Lichen",
+      "reason": "Existing ledger identifies a non-additive disable/remove/reduced/no-more/cleaner/less-vegetation control; excluded from reserve."
+    },
+    {
+      "canonical_id": "modrinth:9yxt4fmd",
+      "title": "OBR less vegetation",
+      "reason": "Existing ledger identifies a non-additive disable/remove/reduced/no-more/cleaner/less-vegetation control; excluded from reserve."
+    },
+    {
+      "canonical_id": "modrinth:aij5dkcb",
+      "title": "No Copper Ore",
+      "reason": "Existing ledger identifies a non-additive disable/remove/reduced/no-more/cleaner/less-vegetation control; excluded from reserve."
+    },
+    {
+      "canonical_id": "modrinth:cus9ikgj",
+      "title": "No Vanilla Trees",
+      "reason": "Existing ledger identifies a non-additive disable/remove/reduced/no-more/cleaner/less-vegetation control; excluded from reserve."
+    },
+    {
+      "canonical_id": "modrinth:e0ksktvx",
+      "title": "Disable AllTheOres Ore Spawning",
+      "reason": "Existing ledger identifies a non-additive disable/remove/reduced/no-more/cleaner/less-vegetation control; excluded from reserve."
+    },
+    {
+      "canonical_id": "modrinth:gejo1u2b",
+      "title": "Disable Oritech Ores",
+      "reason": "Existing ledger identifies a non-additive disable/remove/reduced/no-more/cleaner/less-vegetation control; excluded from reserve."
+    },
+    {
+      "canonical_id": "modrinth:jrvmjytw",
+      "title": "No More Leaf Litter",
+      "reason": "Existing ledger identifies a non-additive disable/remove/reduced/no-more/cleaner/less-vegetation control; excluded from reserve."
+    },
+    {
+      "canonical_id": "modrinth:okztwdmt",
+      "title": "Create: D&D Ore veins disabler",
+      "reason": "Existing ledger identifies a non-additive disable/remove/reduced/no-more/cleaner/less-vegetation control; excluded from reserve."
+    },
+    {
+      "canonical_id": "modrinth:ordwzvxu",
+      "title": "Reduced Ores",
+      "reason": "Existing ledger identifies a non-additive disable/remove/reduced/no-more/cleaner/less-vegetation control; excluded from reserve."
+    },
+    {
+      "canonical_id": "modrinth:tsxsvx27",
+      "title": "No More Post Beta Flowers",
+      "reason": "Existing ledger identifies a non-additive disable/remove/reduced/no-more/cleaner/less-vegetation control; excluded from reserve."
+    },
+    {
+      "canonical_id": "modrinth:yawtllsf",
+      "title": "No More Chorus Plant",
+      "reason": "Existing ledger identifies a non-additive disable/remove/reduced/no-more/cleaner/less-vegetation control; excluded from reserve."
+    }
+  ],
+  "projects": [
+    {
+      "canonical_id": "modrinth:hgu4dkmc",
+      "modrinth_id": "Hgu4DkmC",
+      "slug": "ryans-oresnstuff",
+      "title": "Ryan's Ores N' Stuff",
+      "url": "https://modrinth.com/mod/ryans-oresnstuff",
+      "source_url": "https://github.com/ryan-pienaar/ryansmod/tree/master",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "hScXBOqo",
+          "version": "v0.0.3",
+          "filename": "ryansmod-0.0.3.jar",
+          "url": "https://cdn.modrinth.com/data/Hgu4DkmC/versions/hScXBOqo/ryansmod-0.0.3.jar",
+          "sha256": "80da59b794570ee693a0110ceb160ad6447716fc439fe5aab25627b27d5727dc",
+          "bytes": 128891
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 12,
+            "parsed_json_files": 12,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 6
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/ryansmod/worldgen/configured_feature/boerewors_ore.json",
+            "data/ryansmod/worldgen/configured_feature/end_boerewors_ore.json",
+            "data/ryansmod/worldgen/configured_feature/end_zenith_crystal_ore.json",
+            "data/ryansmod/worldgen/configured_feature/nether_boerewors_ore.json",
+            "data/ryansmod/worldgen/configured_feature/nether_zenith_crystal_ore.json",
+            "data/ryansmod/worldgen/configured_feature/zenith_crystal_ore.json",
+            "data/ryansmod/worldgen/placed_feature/boerewors_ore_placed.json",
+            "data/ryansmod/worldgen/placed_feature/end_boerewors_placed.json",
+            "data/ryansmod/worldgen/placed_feature/end_zenith_crystal_placed.json",
+            "data/ryansmod/worldgen/placed_feature/nether_boerewors_placed.json",
+            "data/ryansmod/worldgen/placed_feature/nether_zenith_crystal_placed.json",
+            "data/ryansmod/worldgen/placed_feature/zenith_crystal_ore_placed.json"
+          ],
+          "description_evidence": "A simple mod I am making over the summer. It adds a brand spanking new resource, BOEREWORS!!!!"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 6,
+        "feature_json_resource_count": 12,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:sckmz9iv",
+      "modrinth_id": "SckmZ9Iv",
+      "slug": "dense-est-ores",
+      "title": "Dense-Est Ores",
+      "url": "https://modrinth.com/mod/dense-est-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "3eFEPrHJ",
+          "version": "1.0.0",
+          "filename": "denseest_ores 1.2.jar",
+          "url": "https://cdn.modrinth.com/data/SckmZ9Iv/versions/3eFEPrHJ/denseest_ores%201.2.jar",
+          "sha256": "8f418049debbc4ad05352ef7c35582cc14b2aa794aa0d803fffb5a5b4a621bd5",
+          "bytes": 33779
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 10,
+            "parsed_json_files": 10,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 5
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/denseest_ores/worldgen/configured_feature/dense_diamond.json",
+            "data/denseest_ores/worldgen/configured_feature/dense_emerald.json",
+            "data/denseest_ores/worldgen/configured_feature/dense_gold.json",
+            "data/denseest_ores/worldgen/configured_feature/dense_iron.json",
+            "data/denseest_ores/worldgen/configured_feature/dense_redstone.json",
+            "data/denseest_ores/worldgen/placed_feature/dense_diamond.json",
+            "data/denseest_ores/worldgen/placed_feature/dense_emerald.json",
+            "data/denseest_ores/worldgen/placed_feature/dense_gold.json",
+            "data/denseest_ores/worldgen/placed_feature/dense_iron.json",
+            "data/denseest_ores/worldgen/placed_feature/dense_redstone.json"
+          ],
+          "description_evidence": "Adds denser versions of ores which are more abundant in dropped resources"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 5,
+        "feature_json_resource_count": 10,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:6f9e1b4n",
+      "modrinth_id": "6f9e1B4N",
+      "slug": "neworesplusreworked",
+      "title": "NewOresPlusReworked",
+      "url": "https://modrinth.com/mod/neworesplusreworked",
+      "source_url": "https://github.com/Johnnycheck/NewOresPlusReworked-NeoForge.git",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "koYF2ySM",
+          "version": "1.0.4.01-stable-1.21.3",
+          "filename": "neworesplusreworked-1.0.4.01-stable-1.21.3.jar",
+          "url": "https://cdn.modrinth.com/data/6f9e1B4N/versions/koYF2ySM/neworesplusreworked-1.0.4.01-stable-1.21.3.jar",
+          "sha256": "77cb9223dc5996f023747cd4eca335c448b8efc28b0bc7f06ed08722124a61df",
+          "bytes": 46968
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 8,
+            "parsed_json_files": 8,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 4
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/neworesplusreworked/worldgen/configured_feature/deepslate_sapphire_ore.json",
+            "data/neworesplusreworked/worldgen/configured_feature/end_sapphire_ore.json",
+            "data/neworesplusreworked/worldgen/configured_feature/nether_sapphire_ore.json",
+            "data/neworesplusreworked/worldgen/configured_feature/sapphire_ore.json",
+            "data/neworesplusreworked/worldgen/placed_feature/deepslate_sapphire_ore.json",
+            "data/neworesplusreworked/worldgen/placed_feature/end_sapphire_ore.json",
+            "data/neworesplusreworked/worldgen/placed_feature/nether_sapphire_ore.json",
+            "data/neworesplusreworked/worldgen/placed_feature/sapphire_ore.json"
+          ],
+          "description_evidence": "This Mod Adds in Three different ores and Item of the materials, In tools and armor. And adds in some Recipes that are not in the base game."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 4,
+        "feature_json_resource_count": 8,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:c1aanqgj",
+      "modrinth_id": "c1aanQGj",
+      "slug": "more-ores-weapons-and-armor",
+      "title": "more ores, weapons and armor",
+      "url": "https://modrinth.com/mod/more-ores-weapons-and-armor",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "4e8w0W1i",
+          "version": "1.2.0",
+          "filename": "more_ore_tiers-1.0.0-forge-1.20.1_structure_update.jar",
+          "url": "https://cdn.modrinth.com/data/c1aanQGj/versions/4e8w0W1i/more_ore_tiers-1.0.0-forge-1.20.1_structure_update.jar",
+          "sha256": "f062657f9849b0ed6cef92a935e044a811974a2a182d7b7cf97bfe4f154b0fc4",
+          "bytes": 240407
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 8,
+            "parsed_json_files": 8,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 4
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/more_ore_tiers/worldgen/configured_feature/ion_crystal_ore.json",
+            "data/more_ore_tiers/worldgen/configured_feature/nickel_ore.json",
+            "data/more_ore_tiers/worldgen/configured_feature/silicon_ore.json",
+            "data/more_ore_tiers/worldgen/configured_feature/titanium_ore.json",
+            "data/more_ore_tiers/worldgen/placed_feature/ion_crystal_ore.json",
+            "data/more_ore_tiers/worldgen/placed_feature/nickel_ore.json",
+            "data/more_ore_tiers/worldgen/placed_feature/silicon_ore.json",
+            "data/more_ore_tiers/worldgen/placed_feature/titanium_ore.json"
+          ],
+          "description_evidence": "This mod mainly adds new weapons, ores, armors and tools.\nUsing JEI is recomended"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 4,
+        "feature_json_resource_count": 8,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:dvzjt7ux",
+      "modrinth_id": "Dvzjt7UX",
+      "slug": "mzs-better-ores",
+      "title": "MZ's Better Ores",
+      "url": "https://modrinth.com/mod/mzs-better-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "IwbjzgGw",
+          "version": "1.0.0",
+          "filename": "better_ores-1.0.0-neoforge-1.21.4.jar",
+          "url": "https://cdn.modrinth.com/data/Dvzjt7UX/versions/IwbjzgGw/better_ores-1.0.0-neoforge-1.21.4.jar",
+          "sha256": "de48dc6ab3da25e05e203c9b5c48d4255ce2eccf0f45427bec9346650163d9c4",
+          "bytes": 118973
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 8,
+            "parsed_json_files": 8,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 4
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/better_ores/worldgen/configured_feature/amethyst_ore.json",
+            "data/better_ores/worldgen/configured_feature/cryolite_ore.json",
+            "data/better_ores/worldgen/configured_feature/deepslate_amethyst_ore.json",
+            "data/better_ores/worldgen/configured_feature/enderite_ore.json",
+            "data/better_ores/worldgen/placed_feature/amethyst_ore.json",
+            "data/better_ores/worldgen/placed_feature/cryolite_ore.json",
+            "data/better_ores/worldgen/placed_feature/deepslate_amethyst_ore.json",
+            "data/better_ores/worldgen/placed_feature/enderite_ore.json"
+          ],
+          "description_evidence": "An improvement to the game's main ores"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 4,
+        "feature_json_resource_count": 8,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:i8bpkodv",
+      "modrinth_id": "i8bpkoDV",
+      "slug": "new-ores-and-weapons",
+      "title": "New Ores and Weapons",
+      "url": "https://modrinth.com/mod/new-ores-and-weapons",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "EorCOdJx",
+          "version": "1.0.0",
+          "filename": "new_ores_and_weapons-1.0.0-neoforge-1.21.8.jar",
+          "url": "https://cdn.modrinth.com/data/i8bpkoDV/versions/EorCOdJx/new_ores_and_weapons-1.0.0-neoforge-1.21.8.jar",
+          "sha256": "9d3551c90ce846faa433531c65aec62b49c88bee5178aaae60267e9f36bfc484",
+          "bytes": 363546
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 8,
+            "parsed_json_files": 8,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 3,
+              "minecraft:tree": 1
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/new_ores_and_weapons/worldgen/configured_feature/linden_biome_tree.json",
+            "data/new_ores_and_weapons/worldgen/configured_feature/silver_ore.json",
+            "data/new_ores_and_weapons/worldgen/configured_feature/sulfur_ore.json",
+            "data/new_ores_and_weapons/worldgen/configured_feature/uranium_ore.json",
+            "data/new_ores_and_weapons/worldgen/placed_feature/linden_biome_tree.json",
+            "data/new_ores_and_weapons/worldgen/placed_feature/silver_ore.json",
+            "data/new_ores_and_weapons/worldgen/placed_feature/sulfur_ore.json",
+            "data/new_ores_and_weapons/worldgen/placed_feature/uranium_ore.json"
+          ],
+          "description_evidence": "This mod adds various ores to the game—such as uranium—as well as weapons."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 4,
+        "feature_json_resource_count": 8,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:krd03r7l",
+      "modrinth_id": "KrD03R7l",
+      "slug": "out-side-in-ores",
+      "title": "out side in(ores)",
+      "url": "https://modrinth.com/mod/out-side-in-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "j0FzXFGD",
+          "version": "1.0.0",
+          "filename": "the_ores-1.0.0-forge-1.20.1.jar",
+          "url": "https://cdn.modrinth.com/data/KrD03R7l/versions/j0FzXFGD/the_ores-1.0.0-forge-1.20.1.jar",
+          "sha256": "b5ab6bbc4514d101ef4db359cfb06d287001488fca0c62b7984fe63e1d3e5297",
+          "bytes": 28430
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 8,
+            "parsed_json_files": 8,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 4
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/the_ores/worldgen/configured_feature/ancient_debrisov.json",
+            "data/the_ores/worldgen/configured_feature/endstoneov.json",
+            "data/the_ores/worldgen/configured_feature/neatherrack.json",
+            "data/the_ores/worldgen/configured_feature/quarts_oreov.json",
+            "data/the_ores/worldgen/placed_feature/ancient_debrisov.json",
+            "data/the_ores/worldgen/placed_feature/endstoneov.json",
+            "data/the_ores/worldgen/placed_feature/neatherrack.json",
+            "data/the_ores/worldgen/placed_feature/quarts_oreov.json"
+          ],
+          "description_evidence": "Takes other ores from other dimensions then puts it in the overworld"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 4,
+        "feature_json_resource_count": 8,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:mioraphg",
+      "modrinth_id": "miORAphg",
+      "slug": "ores-and-you",
+      "title": "Ores And You",
+      "url": "https://modrinth.com/mod/ores-and-you",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "fZql15G3",
+          "version": "1.0.1",
+          "filename": "ores_and_you-1.0.1-forge-1.20.1.jar",
+          "url": "https://cdn.modrinth.com/data/miORAphg/versions/fZql15G3/ores_and_you-1.0.1-forge-1.20.1.jar",
+          "sha256": "64de6ed97e9fe1a6e98d04aa0e42938ac83fd3d42db499b9a98ea749bce23f90",
+          "bytes": 266852
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 8,
+            "parsed_json_files": 8,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 4
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/ores_and_you/worldgen/configured_feature/deepslate_ingrit_ore.json",
+            "data/ores_and_you/worldgen/configured_feature/fibrinium_ore.json",
+            "data/ores_and_you/worldgen/configured_feature/ingrit_ore.json",
+            "data/ores_and_you/worldgen/configured_feature/metalic_moss.json",
+            "data/ores_and_you/worldgen/placed_feature/deepslate_ingrit_ore.json",
+            "data/ores_and_you/worldgen/placed_feature/fibrinium_ore.json",
+            "data/ores_and_you/worldgen/placed_feature/ingrit_ore.json",
+            "data/ores_and_you/worldgen/placed_feature/metalic_moss.json"
+          ],
+          "description_evidence": "Mod that adds many new ores to the game ! Each has its own armor, tools and unique abilites !"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 4,
+        "feature_json_resource_count": 8,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:tw5o8foh",
+      "modrinth_id": "tW5O8FoH",
+      "slug": "mathews-echo-and-amethyst-ores",
+      "title": "echo and amethyst ores",
+      "url": "https://modrinth.com/mod/mathews-echo-and-amethyst-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "rWKe9ylU",
+          "version": "1.0.0",
+          "filename": "echo_shard_update-1.0.0-neoforge-1.21.8.jar",
+          "url": "https://cdn.modrinth.com/data/tW5O8FoH/versions/rWKe9ylU/echo_shard_update-1.0.0-neoforge-1.21.8.jar",
+          "sha256": "d6d99f9b31c25047e259e89ef5666783e5b57a7ed8bdf144df6af9b1e6ec13d8",
+          "bytes": 257263
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 8,
+            "parsed_json_files": 8,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 4
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/echo_shard_update/worldgen/configured_feature/amethyst_ore.json",
+            "data/echo_shard_update/worldgen/configured_feature/deepslate_echo_ore.json",
+            "data/echo_shard_update/worldgen/configured_feature/deepslateamethystore.json",
+            "data/echo_shard_update/worldgen/configured_feature/echoore.json",
+            "data/echo_shard_update/worldgen/placed_feature/amethyst_ore.json",
+            "data/echo_shard_update/worldgen/placed_feature/deepslate_echo_ore.json",
+            "data/echo_shard_update/worldgen/placed_feature/deepslateamethystore.json",
+            "data/echo_shard_update/worldgen/placed_feature/echoore.json"
+          ],
+          "description_evidence": "This mod adds ore blocks for echo and amethyst ore plus a new banner pattern and disk"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 4,
+        "feature_json_resource_count": 8,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:udwspesp",
+      "modrinth_id": "UdwspEsp",
+      "slug": "msd-ores",
+      "title": "Cobblemon Add-on: Mega Showdown Ores",
+      "url": "https://modrinth.com/mod/msd-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "plyMsJ17",
+          "version": "1.2.4-Fabric",
+          "filename": "megashowdownores-1.2.4-Fabric.jar",
+          "url": "https://cdn.modrinth.com/data/UdwspEsp/versions/plyMsJ17/megashowdownores-1.2.4-Fabric.jar",
+          "sha256": "e7ba125b9e461f514c0440dea822398d4714e26d2f9c8409a16656ca76e50041",
+          "bytes": 219081
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 8,
+            "parsed_json_files": 8,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 4
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/megashowdownores/worldgen/configured_feature/ore_dynite.json",
+            "data/megashowdownores/worldgen/configured_feature/ore_fossil_fragment.json",
+            "data/megashowdownores/worldgen/configured_feature/ore_mega_shard.json",
+            "data/megashowdownores/worldgen/configured_feature/ore_zium_fragment.json",
+            "data/megashowdownores/worldgen/placed_feature/ore_dynite_placed.json",
+            "data/megashowdownores/worldgen/placed_feature/ore_fossil_fragment_placed.json",
+            "data/megashowdownores/worldgen/placed_feature/ore_mega_shard_placed.json",
+            "data/megashowdownores/worldgen/placed_feature/ore_zium_fragment_placed.json"
+          ],
+          "description_evidence": "Adds a handful of Ores that help with crafting things related to Cobblemon and Mega Showdown!"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 4,
+        "feature_json_resource_count": 8,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:x2yys3kd",
+      "modrinth_id": "X2Yys3kd",
+      "slug": "armor-ores-and-more",
+      "title": "Armor, Ores, and More",
+      "url": "https://modrinth.com/mod/armor-ores-and-more",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "HEWPUHTN",
+          "version": "1.2.0",
+          "filename": "armor_ores_and_more-1.2.0-neoforge-1.21.4.jar",
+          "url": "https://cdn.modrinth.com/data/X2Yys3kd/versions/HEWPUHTN/armor_ores_and_more-1.2.0-neoforge-1.21.4.jar",
+          "sha256": "c69c88d1d96ecb1534a73a49690de33944ebb054b397aedf511198a26423c706",
+          "bytes": 318707
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 8,
+            "parsed_json_files": 8,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 4
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/armor_ores_and_more/worldgen/configured_feature/tin_ore.json",
+            "data/armor_ores_and_more/worldgen/configured_feature/ruby_ore.json",
+            "data/armor_ores_and_more/worldgen/configured_feature/overpoweredium_ore.json",
+            "data/armor_ores_and_more/worldgen/configured_feature/enderite_ore.json",
+            "data/armor_ores_and_more/worldgen/placed_feature/tin_ore.json",
+            "data/armor_ores_and_more/worldgen/placed_feature/ruby_ore.json",
+            "data/armor_ores_and_more/worldgen/placed_feature/overpoweredium_ore.json",
+            "data/armor_ores_and_more/worldgen/placed_feature/enderite_ore.json"
+          ],
+          "description_evidence": "Adds more ores, tools, and armor to Minecraft"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 4,
+        "feature_json_resource_count": 8,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:pluvdcyx",
+      "modrinth_id": "pLUVdCyX",
+      "slug": "arkanusores",
+      "title": "Arkanus Ores",
+      "url": "https://modrinth.com/mod/arkanusores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "1TvLlpkY",
+          "version": "1.2",
+          "filename": "Arkanus_Ores-Neoforge-1.21.1-1.2.jar",
+          "url": "https://cdn.modrinth.com/data/pLUVdCyX/versions/1TvLlpkY/Arkanus_Ores-Neoforge-1.21.1-1.2.jar",
+          "sha256": "025e562b1450010510af4b05ad95519427a7705fd05e42d42f32aa594a83bc96",
+          "bytes": 2024535
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 8,
+            "parsed_json_files": 8,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 3
+            },
+            "custom_top_level_types": {
+              "arkanus_ores:structure_feature": 1
+            }
+          },
+          "evidence_paths": [
+            "data/arkanus_ores/worldgen/configured_feature/magic_akram_ore.json",
+            "data/arkanus_ores/worldgen/configured_feature/magic_topaz_ore.json",
+            "data/arkanus_ores/worldgen/configured_feature/ore_temple_feature.json",
+            "data/arkanus_ores/worldgen/configured_feature/wonster_ore.json",
+            "data/arkanus_ores/worldgen/placed_feature/magic_akram_ore.json",
+            "data/arkanus_ores/worldgen/placed_feature/magic_topaz_ore.json",
+            "data/arkanus_ores/worldgen/placed_feature/ore_temple_feature.json",
+            "data/arkanus_ores/worldgen/placed_feature/wonster_ore.json"
+          ],
+          "description_evidence": "New ores in minecraft! Wonster, Akram, the POWERFUL Magic Topaz and Emerald Set!"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 3,
+        "feature_json_resource_count": 8,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:1uamf25f",
+      "modrinth_id": "1uaMf25F",
+      "slug": "mais-minriosmore-ores",
+      "title": "Mais minérios/More ores",
+      "url": "https://modrinth.com/mod/mais-minriosmore-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "roHMqkXb",
+          "version": "2.0.0",
+          "filename": "mais_minerios-2.0.0-neoforge-1.21.4.jar",
+          "url": "https://cdn.modrinth.com/data/1uaMf25F/versions/roHMqkXb/mais_minerios-2.0.0-neoforge-1.21.4.jar",
+          "sha256": "2c89dda04ca0ef79cce3ad040244e9740b138f9497382b2b48b8475afc81fc74",
+          "bytes": 235223
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 6,
+            "parsed_json_files": 6,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 2,
+              "minecraft:tree": 1
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/mais_minerios/worldgen/configured_feature/bioma_de_minerios_tree.json",
+            "data/mais_minerios/worldgen/configured_feature/mineriodesitrino.json",
+            "data/mais_minerios/worldgen/configured_feature/rubi.json",
+            "data/mais_minerios/worldgen/placed_feature/bioma_de_minerios_tree.json",
+            "data/mais_minerios/worldgen/placed_feature/mineriodesitrino.json",
+            "data/mais_minerios/worldgen/placed_feature/rubi.json"
+          ],
+          "description_evidence": "Added more tools armor and minerals"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 3,
+        "feature_json_resource_count": 6,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:4hx5mxfx",
+      "modrinth_id": "4hx5mxFX",
+      "slug": "new-ores-equipments",
+      "title": "New ores & Equipments",
+      "url": "https://modrinth.com/mod/new-ores-equipments",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "h2LHXd82",
+          "version": "1.1.3",
+          "filename": "new_ores_equipments-1.1.3-neoforge-1.21.4.jar",
+          "url": "https://cdn.modrinth.com/data/4hx5mxFX/versions/h2LHXd82/new_ores_equipments-1.1.3-neoforge-1.21.4.jar",
+          "sha256": "5ba06694449ea54aaba59969ef79d996f6e63d42298db547cfa7c690ff94b6a0",
+          "bytes": 160528
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 6,
+            "parsed_json_files": 6,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 3
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/new_ores_equipments/worldgen/configured_feature/platinumo.json",
+            "data/new_ores_equipments/worldgen/configured_feature/silver.json",
+            "data/new_ores_equipments/worldgen/configured_feature/uraniumblock.json",
+            "data/new_ores_equipments/worldgen/placed_feature/platinumo.json",
+            "data/new_ores_equipments/worldgen/placed_feature/silver.json",
+            "data/new_ores_equipments/worldgen/placed_feature/uraniumblock.json"
+          ],
+          "description_evidence": "This mod adds new ores, weapons, tools, items, and a lot new things!"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 3,
+        "feature_json_resource_count": 6,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:ababw4w5",
+      "modrinth_id": "AbabW4W5",
+      "slug": "more-ores-plus",
+      "title": "More Ores Plus",
+      "url": "https://modrinth.com/mod/more-ores-plus",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "9wHR5dzy",
+          "version": "1.0.0",
+          "filename": "More Ores Mod.jar",
+          "url": "https://cdn.modrinth.com/data/AbabW4W5/versions/9wHR5dzy/More%20Ores%20Mod.jar",
+          "sha256": "294f6e53923328b6d4f427cb7de1f03f4316995bae2710d1ef58d47774250f55",
+          "bytes": 84598
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 6,
+            "parsed_json_files": 6,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 3
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/more_ores_plus/worldgen/configured_feature/bauxite_ore.json",
+            "data/more_ores_plus/worldgen/configured_feature/cobalt_ore.json",
+            "data/more_ores_plus/worldgen/configured_feature/permite_ore.json",
+            "data/more_ores_plus/worldgen/placed_feature/bauxite_ore.json",
+            "data/more_ores_plus/worldgen/placed_feature/cobalt_ore.json",
+            "data/more_ores_plus/worldgen/placed_feature/permite_ore.json"
+          ],
+          "description_evidence": "More ores, blocks, and tools added to minecraft"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 3,
+        "feature_json_resource_count": 6,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:cwdn8j5b",
+      "modrinth_id": "CWdN8J5B",
+      "slug": "change-vein-size-exp-ore",
+      "title": "Change Vein Size Exp Ore",
+      "url": "https://modrinth.com/datapack/change-vein-size-exp-ore",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "ftX6kn3c",
+          "version": "0.5",
+          "filename": "ChangeVeinSizeExpOre.zip",
+          "url": "https://cdn.modrinth.com/data/CWdN8J5B/versions/ftX6kn3c/ChangeVeinSizeExpOre.zip",
+          "sha256": "9c1cf40b99d76e98c1a088510108f28b621f161370470d0b531f713d7b4efd98",
+          "bytes": 3598
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 6,
+            "parsed_json_files": 6,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 3
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/expore/worldgen/configured_feature/end_exp_ore.json",
+            "data/expore/worldgen/configured_feature/nether_exp_ore.json",
+            "data/expore/worldgen/configured_feature/overworld_exp_ore.json",
+            "data/expore/worldgen/placed_feature/end_exp_ore_placed.json",
+            "data/expore/worldgen/placed_feature/exp_placed.json",
+            "data/expore/worldgen/placed_feature/nether_exp_ore_placed.json"
+          ],
+          "description_evidence": "With this datapack you can change the vein size of all the ores of the mod Exp Ore"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 3,
+        "feature_json_resource_count": 6,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:kyydex8l",
+      "modrinth_id": "KyYdEX8l",
+      "slug": "mr-sandwiches-new-ores",
+      "title": "Mr Sandwiches' New Ores",
+      "url": "https://modrinth.com/mod/mr-sandwiches-new-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "sffxZdFa",
+          "version": "1.0",
+          "filename": "new_ores-1.0-neoforge-1.21.1.jar",
+          "url": "https://cdn.modrinth.com/data/KyYdEX8l/versions/sffxZdFa/new_ores-1.0-neoforge-1.21.1.jar",
+          "sha256": "67efd5b294c9bc028d05f0ebc4ec42bc25bf5aa6b68d79f6b6fd032de2b793df",
+          "bytes": 115498
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 6,
+            "parsed_json_files": 6,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 3
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/new_ores/worldgen/configured_feature/adamantite_ore.json",
+            "data/new_ores/worldgen/configured_feature/astrite_ore.json",
+            "data/new_ores/worldgen/configured_feature/nether_jade_ore.json",
+            "data/new_ores/worldgen/placed_feature/adamantite_ore.json",
+            "data/new_ores/worldgen/placed_feature/astrite_ore.json",
+            "data/new_ores/worldgen/placed_feature/nether_jade_ore.json"
+          ],
+          "description_evidence": "This mod adds 3 awesome new ores to discover!"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 3,
+        "feature_json_resource_count": 6,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:t5tsmca5",
+      "modrinth_id": "T5tSmca5",
+      "slug": "radioactive-ores",
+      "title": "Radioactive Ores",
+      "url": "https://modrinth.com/mod/radioactive-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "twPRsjax",
+          "version": "1.0.2",
+          "filename": "radioactiveores_1.19.4-1.0.2.jar",
+          "url": "https://cdn.modrinth.com/data/T5tSmca5/versions/twPRsjax/radioactiveores_1.19.4-1.0.2.jar",
+          "sha256": "cd04f22d6376dd7cac7115c86438edad498a5fab447cac194f0d43555238344e",
+          "bytes": 131279
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 6,
+            "parsed_json_files": 6,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 3
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/radioactiveores/worldgen/configured_feature/plutonium_ore.json",
+            "data/radioactiveores/worldgen/configured_feature/thorium_ore.json",
+            "data/radioactiveores/worldgen/configured_feature/uranium_ore.json",
+            "data/radioactiveores/worldgen/placed_feature/plutonium_ore.json",
+            "data/radioactiveores/worldgen/placed_feature/thorium_ore.json",
+            "data/radioactiveores/worldgen/placed_feature/uranium_ore.json"
+          ],
+          "description_evidence": "[Radioactive Ores] is a Mod which adds real radioactive ores and items to the game."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 3,
+        "feature_json_resource_count": 6,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:uvgje7kr",
+      "modrinth_id": "uvgJE7kR",
+      "slug": "fluorite-ores",
+      "title": "Fluorite Ores",
+      "url": "https://modrinth.com/mod/fluorite-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "LTmjFSfL",
+          "version": "0.3.4-26.2",
+          "filename": "fluorite-ores-0.3.4-26.2.jar",
+          "url": "https://cdn.modrinth.com/data/uvgJE7kR/versions/LTmjFSfL/fluorite-ores-0.3.4-26.2.jar",
+          "sha256": "3a3dd811895333ca7592646c291cc945258c1cf06bf65ffcf087e89eb7a3ba59",
+          "bytes": 225716
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 6,
+            "parsed_json_files": 6,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 3
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/first-mod/worldgen/configured_feature/fluorite_end_ore.json",
+            "data/first-mod/worldgen/configured_feature/fluorite_nether_ore.json",
+            "data/first-mod/worldgen/configured_feature/fluorite_ore.json",
+            "data/first-mod/worldgen/placed_feature/fluorite_end_ore_placed.json",
+            "data/first-mod/worldgen/placed_feature/fluorite_nether_ore_placed.json",
+            "data/first-mod/worldgen/placed_feature/fluorite_ore_placed.json"
+          ],
+          "description_evidence": "Adds fluorite ore in all dimensions best for midgame after iron and before diamond."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 3,
+        "feature_json_resource_count": 6,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:dzyqgnhg",
+      "modrinth_id": "DzYqgNHg",
+      "slug": "uncommon-ores",
+      "title": "Uncommon Ores",
+      "url": "https://modrinth.com/mod/uncommon-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "waWd7wBu",
+          "version": "1.0.0",
+          "filename": "uncommon_ores-1.0.0-neoforge-1.21.8.jar",
+          "url": "https://cdn.modrinth.com/data/DzYqgNHg/versions/waWd7wBu/uncommon_ores-1.0.0-neoforge-1.21.8.jar",
+          "sha256": "ad3f97a8ef328f8e0804cb7f68d0c267350ca27ca6f6903371caa172423cb851",
+          "bytes": 140282
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 4,
+            "parsed_json_files": 4,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 2
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/uncommon_ores/worldgen/configured_feature/deepslate_tungsten_ore.json",
+            "data/uncommon_ores/worldgen/configured_feature/tungsten_ore.json",
+            "data/uncommon_ores/worldgen/placed_feature/deepslate_tungsten_ore.json",
+            "data/uncommon_ores/worldgen/placed_feature/tungsten_ore.json"
+          ],
+          "description_evidence": "New ores with special mechanics"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 2,
+        "feature_json_resource_count": 4,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:f7i5zmz3",
+      "modrinth_id": "F7i5zmZ3",
+      "slug": "no-ore-mining",
+      "title": "No Ore Mining",
+      "url": "https://modrinth.com/mod/no-ore-mining",
+      "source_url": null,
+      "license": "CC0-1.0",
+      "license_id": "CC0-1.0",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "9roKvv1S",
+          "version": "1.0.1",
+          "filename": "no_ore_mining-1.0.1-fabric-1.21.8.jar",
+          "url": "https://cdn.modrinth.com/data/F7i5zmZ3/versions/9roKvv1S/no_ore_mining-1.0.1-fabric-1.21.8.jar",
+          "sha256": "011c55ffeab9d0077886c36a3ca5c8ae17e704d1a9d83c2ede610384421189d8",
+          "bytes": 70882
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 4,
+            "parsed_json_files": 4,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 2
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/no_ore_mining/worldgen/configured_feature/gold_splitter.json",
+            "data/no_ore_mining/worldgen/configured_feature/iron_splitter.json",
+            "data/no_ore_mining/worldgen/placed_feature/gold_splitter.json",
+            "data/no_ore_mining/worldgen/placed_feature/iron_splitter.json"
+          ],
+          "description_evidence": "I hate mining in those creepy caves!"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 2,
+        "feature_json_resource_count": 4,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:fi4niwwm",
+      "modrinth_id": "Fi4NiwwM",
+      "slug": "more-ores-mod",
+      "title": "MORE Ores Mod",
+      "url": "https://modrinth.com/mod/more-ores-mod",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "odi89P4a",
+          "version": "2.0",
+          "filename": "more_ores_mod-2.0-neoforge-1.21.1.jar",
+          "url": "https://cdn.modrinth.com/data/Fi4NiwwM/versions/odi89P4a/more_ores_mod-2.0-neoforge-1.21.1.jar",
+          "sha256": "34c197c7465ea8fa52f3382879d28637bec2701e0ae94fbc933bc741b77a5b6c",
+          "bytes": 8846818
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 4,
+            "parsed_json_files": 4,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 2
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/more_ores_mod/worldgen/configured_feature/deepslate_nyxite.json",
+            "data/more_ores_mod/worldgen/configured_feature/ruby_ore.json",
+            "data/more_ores_mod/worldgen/placed_feature/deepslate_nyxite.json",
+            "data/more_ores_mod/worldgen/placed_feature/ruby_ore.json"
+          ],
+          "description_evidence": "More Ores AND MORE! Best Recreation Of The Ruby"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 2,
+        "feature_json_resource_count": 4,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:gqp6oddb",
+      "modrinth_id": "GqP6odDb",
+      "slug": "nailacs-more-ores",
+      "title": "Nailac's More Ores(discontinue)",
+      "url": "https://modrinth.com/mod/nailacs-more-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "Wdp78I2H",
+          "version": "1.0.0",
+          "filename": "nailacs_more_ores-1.0.0-neoforge-1.21.1.jar",
+          "url": "https://cdn.modrinth.com/data/GqP6odDb/versions/Wdp78I2H/nailacs_more_ores-1.0.0-neoforge-1.21.1.jar",
+          "sha256": "8be44b133668e387e1aa76e87011bc5b27f55060b1103656f779834a14528d3f",
+          "bytes": 104354
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 4,
+            "parsed_json_files": 4,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 2
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/nailacs_more_ores/worldgen/configured_feature/bauxite_ore.json",
+            "data/nailacs_more_ores/worldgen/configured_feature/electrite_ore.json",
+            "data/nailacs_more_ores/worldgen/placed_feature/bauxite_ore.json",
+            "data/nailacs_more_ores/worldgen/placed_feature/electrite_ore.json"
+          ],
+          "description_evidence": "This project is a more ores mod!\nI will try to make a good More Ores mod!"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 2,
+        "feature_json_resource_count": 4,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:ji5cklgo",
+      "modrinth_id": "JI5CKlgo",
+      "slug": "rays-ores",
+      "title": "Ray's Ores",
+      "url": "https://modrinth.com/mod/rays-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "9xkRN6gI",
+          "version": "1.0.0",
+          "filename": "rays_ores-1.0.0-neoforge-1.21.4.jar",
+          "url": "https://cdn.modrinth.com/data/JI5CKlgo/versions/9xkRN6gI/rays_ores-1.0.0-neoforge-1.21.4.jar",
+          "sha256": "18bb8d27d93f2c75603da0f7f889ed06d959ea6687b68990d2bcfe64a12f8731",
+          "bytes": 134814
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 4,
+            "parsed_json_files": 4,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 2
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/rays_ores/worldgen/configured_feature/deepslate_ruby_ore.json",
+            "data/rays_ores/worldgen/configured_feature/ruby_ore.json",
+            "data/rays_ores/worldgen/placed_feature/deepslate_ruby_ore.json",
+            "data/rays_ores/worldgen/placed_feature/ruby_ore.json"
+          ],
+          "description_evidence": "A mod that aims to improve gameplay by adding new ores with armor & tools."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 2,
+        "feature_json_resource_count": 4,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:oa01rh2f",
+      "modrinth_id": "OA01rH2f",
+      "slug": "larrys-power-ores-and-weapons",
+      "title": "Larry's power ores and weapons",
+      "url": "https://modrinth.com/mod/larrys-power-ores-and-weapons",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "rP8ThIt9",
+          "version": "1.0.0",
+          "filename": "power_ores_and_weapons-1.0.0-neoforge-1.21.4.jar",
+          "url": "https://cdn.modrinth.com/data/OA01rH2f/versions/rP8ThIt9/power_ores_and_weapons-1.0.0-neoforge-1.21.4.jar",
+          "sha256": "13c7a87cbf57f801f430465d7816e8603284b255b830351c64e731be3a375a6b",
+          "bytes": 544783
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 4,
+            "parsed_json_files": 4,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 2
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/my_first_mod/worldgen/configured_feature/rawpower_block_deep.json",
+            "data/my_first_mod/worldgen/configured_feature/raw_iron_block.json",
+            "data/my_first_mod/worldgen/placed_feature/rawpower_block_deep.json",
+            "data/my_first_mod/worldgen/placed_feature/raw_iron_block.json"
+          ],
+          "description_evidence": "A mod that adds a new ore and weapons. (First mod i made)"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 2,
+        "feature_json_resource_count": 4,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:ufpztpjp",
+      "modrinth_id": "ufpztPJp",
+      "slug": "extra_ores",
+      "title": "Extra_Ores",
+      "url": "https://modrinth.com/mod/extra_ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "E7dNcSXb",
+          "version": "1.0.3",
+          "filename": "extra_ores-1.0.3-forge-1.20.1.jar",
+          "url": "https://cdn.modrinth.com/data/ufpztPJp/versions/E7dNcSXb/extra_ores-1.0.3-forge-1.20.1.jar",
+          "sha256": "518441155393794bf7ceceebbfd121690bca05f52769f3f23f937b16e4d1d97e",
+          "bytes": 740881
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 4,
+            "parsed_json_files": 4,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 2
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/extra_ores/worldgen/configured_feature/beritiumoreblock.json",
+            "data/extra_ores/worldgen/configured_feature/coredium_ore.json",
+            "data/extra_ores/worldgen/placed_feature/beritiumoreblock.json",
+            "data/extra_ores/worldgen/placed_feature/coredium_ore.json"
+          ],
+          "description_evidence": "This Minecraft mod adds new minerals into different dimensions!"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 2,
+        "feature_json_resource_count": 4,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:wkppbtag",
+      "modrinth_id": "WKPpBtaG",
+      "slug": "new-ores",
+      "title": "new ores",
+      "url": "https://modrinth.com/mod/new-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "XS33Frhy",
+          "version": "1.0.2",
+          "filename": "new_ores-1.0.2-neoforge-1.21.4.jar",
+          "url": "https://cdn.modrinth.com/data/WKPpBtaG/versions/XS33Frhy/new_ores-1.0.2-neoforge-1.21.4.jar",
+          "sha256": "7f12db3bddee5b66d6ca503360a526999be2ed16cc14605aec8d6adee74b4fbf",
+          "bytes": 142145
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 4,
+            "parsed_json_files": 4,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 2
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/new_ores/worldgen/configured_feature/salt.json",
+            "data/new_ores/worldgen/configured_feature/uniore.json",
+            "data/new_ores/worldgen/placed_feature/salt.json",
+            "data/new_ores/worldgen/placed_feature/uniore.json"
+          ],
+          "description_evidence": "New ores, new food, new dimension, new mobs"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 2,
+        "feature_json_resource_count": 4,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:yfqrvvh8",
+      "modrinth_id": "yFqRVvH8",
+      "slug": "cosmizys-new-ores",
+      "title": "Cosmizy's New Ores",
+      "url": "https://modrinth.com/mod/cosmizys-new-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "xoGm2KhQ",
+          "version": "1.0.0",
+          "filename": "cosmizys_new_ores-1.0.0-forge-1.20.1.jar",
+          "url": "https://cdn.modrinth.com/data/yFqRVvH8/versions/xoGm2KhQ/cosmizys_new_ores-1.0.0-forge-1.20.1.jar",
+          "sha256": "6e063dfb1fc42b8201270d488ccf87fd8bf9c7dd3c6bc1c3d225ab3e0b49d16a",
+          "bytes": 176980
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 4,
+            "parsed_json_files": 4,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 2
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/cosmizys_new_ores/worldgen/configured_feature/silver_ore.json",
+            "data/cosmizys_new_ores/worldgen/configured_feature/tin_ore.json",
+            "data/cosmizys_new_ores/worldgen/placed_feature/silver_ore.json",
+            "data/cosmizys_new_ores/worldgen/placed_feature/tin_ore.json"
+          ],
+          "description_evidence": "This mod adds 4 new Vanilla-style ores into Minecraft. I was looking to add minerals from real life, so I decided on Tin, Silver, Bronze, and Steel."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 2,
+        "feature_json_resource_count": 4,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:5p538vua",
+      "modrinth_id": "5p538vua",
+      "slug": "ores-remaster",
+      "title": "Ores Remaster",
+      "url": "https://modrinth.com/mod/ores-remaster",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "DW2R2dSr",
+          "version": "1.2.5",
+          "filename": "ores_remaster-1.2.5-neoforge-1.21.1.jar",
+          "url": "https://cdn.modrinth.com/data/5p538vua/versions/DW2R2dSr/ores_remaster-1.2.5-neoforge-1.21.1.jar",
+          "sha256": "80039ad0f61ae18a48e59ac75839cdb5a5e6a5d7eba22ab982ef7c3de733e170",
+          "bytes": 145553
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 2,
+            "parsed_json_files": 2,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 1
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/ores_delight/worldgen/configured_feature/obsidian_ore.json",
+            "data/ores_delight/worldgen/placed_feature/obsidian_ore.json"
+          ],
+          "description_evidence": "Ores Remaster is a content-focused Minecraft mod that breathes new life into the mining and progression system."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 1,
+        "feature_json_resource_count": 2,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:j4iibhfy",
+      "modrinth_id": "j4IIBhFy",
+      "slug": "more-mine",
+      "title": "More Mine",
+      "url": "https://modrinth.com/mod/more-mine",
+      "source_url": "https://github.com/XingYang-lc/more_mine",
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "iuDganvN",
+          "version": "1.5.0",
+          "filename": "more_mine-1.5.0-neoforge-1.21.4.jar",
+          "url": "https://cdn.modrinth.com/data/j4IIBhFy/versions/iuDganvN/more_mine-1.5.0-neoforge-1.21.4.jar",
+          "sha256": "58b8e8243bf2a10a2408b3d7012480dced8f6e38247177ee706345d7532ea3fc",
+          "bytes": 93371
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 2,
+            "parsed_json_files": 2,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 1
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/more_mine/worldgen/configured_feature/silver_ore.json",
+            "data/more_mine/worldgen/placed_feature/silver_ore.json"
+          ],
+          "description_evidence": "\"More Minerals\" is a Minecraft: Java Edition mod that introduces new ore types to the vanilla ore generation system."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 1,
+        "feature_json_resource_count": 2,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:mly9khc0",
+      "modrinth_id": "mLY9KHC0",
+      "slug": "ultra-ores",
+      "title": "Ultra Ores",
+      "url": "https://modrinth.com/mod/ultra-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "sUGOdFY4",
+          "version": "2.0.1",
+          "filename": "ultraores-2.0.1-neoforge-26.1.2.jar",
+          "url": "https://cdn.modrinth.com/data/mLY9KHC0/versions/sUGOdFY4/ultraores-2.0.1-neoforge-26.1.2.jar",
+          "sha256": "33bc6a54ff5aaa2a56ea1e0ddc75573c40b6160dae2ab4896b4bff3a1eced926",
+          "bytes": 243109
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 2,
+            "parsed_json_files": 2,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 1
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/ultraores/worldgen/configured_feature/silver_ore.json",
+            "data/ultraores/worldgen/placed_feature/silver_ore.json"
+          ],
+          "description_evidence": "More ores, weapons, structures, achievements, and even a shield of invincibility!"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 1,
+        "feature_json_resource_count": 2,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:p9rbnrgc",
+      "modrinth_id": "p9RbnRgC",
+      "slug": "easy-ores",
+      "title": "Easy Ores",
+      "url": "https://modrinth.com/mod/easy-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "NdHc0Nxc",
+          "version": "1.4.0",
+          "filename": "easy_ores-1.4.0-neoforge-1.21.1.jar",
+          "url": "https://cdn.modrinth.com/data/p9RbnRgC/versions/NdHc0Nxc/easy_ores-1.4.0-neoforge-1.21.1.jar",
+          "sha256": "01b8853ba1d467373821ad95c789f3b3397dc3b2f489aecad72983b68eaa7331",
+          "bytes": 5839547
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 2,
+            "parsed_json_files": 2,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 1
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/easy_ores/worldgen/configured_feature/easyoresdelight.json",
+            "data/easy_ores/worldgen/placed_feature/easyoresdelight.json"
+          ],
+          "description_evidence": "With this mod you can craft ores with Recipes Very simple"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 1,
+        "feature_json_resource_count": 2,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:tzmkkrwx",
+      "modrinth_id": "tzmkkrWx",
+      "slug": "experience-ores",
+      "title": "Experience Ores",
+      "url": "https://modrinth.com/mod/experience-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "eP9NWDqi",
+          "version": "1.0.0",
+          "filename": "experience_ores-1.21.7-neoforge-1.0.0.jar",
+          "url": "https://cdn.modrinth.com/data/tzmkkrWx/versions/eP9NWDqi/experience_ores-1.21.7-neoforge-1.0.0.jar",
+          "sha256": "d7c6fba90149cc8c4a4fc4676a587560d8419c13bfc5c8198d5547a3da637567",
+          "bytes": 99864
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 2,
+            "parsed_json_files": 2,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 1
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/experience_ores/worldgen/configured_feature/xp_ore.json",
+            "data/experience_ores/worldgen/placed_feature/xp_ore.json"
+          ],
+          "description_evidence": "A mod that adds an Exp Ore to every dimension."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 1,
+        "feature_json_resource_count": 2,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:xn0pteqz",
+      "modrinth_id": "XN0pteqz",
+      "slug": "age-of-bismuth",
+      "title": "Age of Bismuth [More ores & tools]",
+      "url": "https://modrinth.com/mod/age-of-bismuth",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "othHw8oP",
+          "version": "1.0.5",
+          "filename": "bismuth_souls-1.0.5-neoforge-1.21.8.jar",
+          "url": "https://cdn.modrinth.com/data/XN0pteqz/versions/othHw8oP/bismuth_souls-1.0.5-neoforge-1.21.8.jar",
+          "sha256": "2b956911246d2ffe86477f4e28daf8eacdaf3119b217520dc26decd086788f4a",
+          "bytes": 325538
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 2,
+            "parsed_json_files": 2,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 1
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/bismuth_souls/worldgen/configured_feature/bismuth_ore.json",
+            "data/bismuth_souls/worldgen/placed_feature/bismuth_ore.json"
+          ],
+          "description_evidence": "New ores, new tools and more !"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 1,
+        "feature_json_resource_count": 2,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:yafbih71",
+      "modrinth_id": "yaFBiH71",
+      "slug": "extraores-mod",
+      "title": "Extra Ores Mod",
+      "url": "https://modrinth.com/mod/extraores-mod",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "DkHEaHEk",
+          "version": "1.0",
+          "filename": "Ore_Mod 1.20.1 forge.jar",
+          "url": "https://cdn.modrinth.com/data/yaFBiH71/versions/DkHEaHEk/Ore_Mod%201.20.1%20forge.jar",
+          "sha256": "66c2c40bb8c044e7879347d9b8ce270c57ae7a57218ce9b3f31b097d6e37a01c",
+          "bytes": 50550
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 2,
+            "parsed_json_files": 2,
+            "native_minecraft_top_level_types": {
+              "minecraft:ore": 1
+            },
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/ore_mod/worldgen/configured_feature/obsidian_ore.json",
+            "data/ore_mod/worldgen/placed_feature/obsidian_ore.json"
+          ],
+          "description_evidence": "This project adds new ores, new items, and more!"
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 1,
+        "feature_json_resource_count": 2,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:nguxvjta",
+      "modrinth_id": "nGUXvjTa",
+      "slug": "mns-moogs-nether-structures",
+      "title": "MNS - Moog's Nether Structures",
+      "url": "https://modrinth.com/mod/mns-moogs-nether-structures",
+      "source_url": "https://github.com/FinnSetchell/MoogsNetherStructures2",
+      "license": {
+        "id": "LGPL-3.0-only",
+        "name": "GNU Lesser General Public License v3.0 only",
+        "url": null
+      },
+      "license_id": "LGPL-3.0-only",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "5J0Tdae7",
+          "version": "3.2.2",
+          "url": "https://cdn.modrinth.com/data/nGUXvjTa/versions/5J0Tdae7/MoogsNetherStructures-universal-1.21-3.2.2.jar",
+          "sha256": "95be1a083cfddd093fb928013b6f2484d08d369b3f9504ebbff4015f707efad0",
+          "bytes": 5048651
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 20,
+            "template_nbt_paths": 10,
+            "worldgen_json_paths": 296,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/mns/worldgen/structure/mega_fortress.json",
+              "data/mns/worldgen/structure/medium_house_2.json",
+              "data/mns/worldgen/structure/very_small_blackstone.json",
+              "data/mns/worldgen/structure/grave_yard.json",
+              "data/mns/worldgen/structure/warped_citadel.json",
+              "data/mns/worldgen/structure/medium_warped_fungus_2.json",
+              "data/mns/worldgen/structure/warped_tower.json",
+              "data/mns/worldgen/structure/medium_crimson_fungus_2.json",
+              "data/mns/worldgen/structure/very_small_blackstone_4.json",
+              "data/mns/worldgen/structure/large_nether_brick.json",
+              "data/mns/worldgen/structure/crimson_lava_well.json",
+              "data/mns/worldgen/structure/very_small_nether_brick_3.json",
+              "data/mns/worldgen/structure/very_small_nether_brick_2.json",
+              "data/mns/worldgen/structure/large_house_1.json",
+              "data/mns/worldgen/structure/bridge_4.json",
+              "data/mns/worldgen/structure/large_arena.json",
+              "data/mns/worldgen/structure/bridge_6.json",
+              "data/mns/worldgen/structure/bridge_3.json",
+              "data/mns/worldgen/structure/hanging_spire.json",
+              "data/mns/worldgen/structure/bridge_5.json"
+            ],
+            "templates": [
+              "data/mns/structure/1_21_2/warped_tower.nbt",
+              "data/mns/structure/1_21_2/mega_fortress/start/mega_crossing_east_straight_1.nbt",
+              "data/mns/structure/1_21_2/mega_fortress/start/mega_crossing_center_1.nbt",
+              "data/mns/structure/1_21_2/mega_fortress/mobs/fortress_archer.nbt",
+              "data/mns/structure/1_21_2/mega_fortress/mobs/black_guard.nbt",
+              "data/mns/structure/1_21_2/mega_fortress/mobs/fortress_champion.nbt",
+              "data/mns/structure/1_21_2/mega_fortress/mobs/warden_of_the_keep.nbt",
+              "data/mns/structure/1_21_2/mega_fortress/mobs/fortress_guard.nbt",
+              "data/mns/structure/1_21_2/mega_fortress/mobs/blaze_sentinel.nbt",
+              "data/mns/structure/1_21_2/mega_fortress/forks/roofed_fork_main_3.nbt"
+            ]
+          },
+          "description_evidence": "Modrinth search/project metadata only; archive template contents not inspected."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 522
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:lweejv5k",
+      "modrinth_id": "LWEejv5K",
+      "slug": "maa-sky-islands-classic",
+      "title": "Maa's Sky Islands Classic",
+      "url": "https://modrinth.com/mod/maa-sky-islands-classic",
+      "source_url": null,
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "Dr6pVZ3m",
+          "version": "1.4.2",
+          "url": "https://cdn.modrinth.com/data/LWEejv5K/versions/Dr6pVZ3m/Maa%27s_Sky_Islands_Classic_1_4_2%2826.1%29.zip",
+          "sha256": "470c241a757937f6ba889239398e5512ddf96590813e15f163a343b30d486717",
+          "bytes": 4935031
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 19,
+            "template_nbt_paths": 10,
+            "worldgen_json_paths": 154,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/sky_islands/worldgen/structure/abandoned_mine.json",
+              "data/sky_islands/worldgen/structure/aerostat.json",
+              "data/sky_islands/worldgen/structure/big_wolf.json",
+              "data/sky_islands/worldgen/structure/desert_pyramid_red.json",
+              "data/sky_islands/worldgen/structure/flying_ship.json",
+              "data/sky_islands/worldgen/structure/forest_tower.json",
+              "data/sky_islands/worldgen/structure/hoglins.json",
+              "data/sky_islands/worldgen/structure/king_of_frogs.json",
+              "data/sky_islands/worldgen/structure/piglin_brute.json",
+              "data/sky_islands/worldgen/structure/pillage_town.json",
+              "data/sky_islands/worldgen/structure/pillagers.json",
+              "data/sky_islands/worldgen/structure/spherical_monument.json",
+              "data/sky_islands/worldgen/structure/spider_queen.json",
+              "data/sky_islands/worldgen/structure/spiders_lair.json",
+              "data/sky_islands/worldgen/structure/swamp_house.json",
+              "data/sky_islands/worldgen/structure/taiga_house.json",
+              "data/sky_islands/worldgen/structure/large_lakes/forestlake.json",
+              "data/sky_islands/worldgen/structure/large_lakes/sealake.json",
+              "data/sky_islands/worldgen/structure/large_lakes/swamplake.json"
+            ],
+            "templates": [
+              "data/sky_islands/structure/abandoned_mine/centers/m_central.nbt",
+              "data/sky_islands/structure/abandoned_mine/elvs/elv_1.nbt",
+              "data/sky_islands/structure/abandoned_mine/elvs/elv_2.nbt",
+              "data/sky_islands/structure/abandoned_mine/elvs/elv_3.nbt",
+              "data/sky_islands/structure/abandoned_mine/elvs/elv_4.nbt",
+              "data/sky_islands/structure/abandoned_mine/elvs/elv_5.nbt",
+              "data/sky_islands/structure/abandoned_mine/terminators/mter_1.nbt",
+              "data/sky_islands/structure/abandoned_mine/terminators/mter_2.nbt",
+              "data/sky_islands/structure/abandoned_mine/terminators/mter_3.nbt",
+              "data/sky_islands/structure/abandoned_mine/tunnels/tunnel_1.nbt"
+            ]
+          },
+          "description_evidence": "Modrinth search/project metadata only; archive template contents not inspected."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 176
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:5emx10qi",
+      "modrinth_id": "5EMX10qI",
+      "slug": "legends-myths",
+      "title": "Legends & Myths (Cobblemon)",
+      "url": "https://modrinth.com/mod/legends-myths",
+      "source_url": null,
+      "license": {
+        "id": "CC-BY-NC-4.0",
+        "name": "Creative Commons Attribution Non Commercial 4.0 International",
+        "url": null
+      },
+      "license_id": "CC-BY-NC-4.0",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "gznkKXv0",
+          "version": "3.1",
+          "url": "https://cdn.modrinth.com/data/5EMX10qI/versions/gznkKXv0/LegendsMyths%28Datapack%29.zip",
+          "sha256": "7164442f2f079382770f6baeca542854fdd949e4512c71df9d4c5881b9c69989",
+          "bytes": 965562
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 20,
+            "template_nbt_paths": 10,
+            "worldgen_json_paths": 92,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/lam/worldgen/structure/origin_mountain.json",
+              "__MACOSX/data/lam/worldgen/structure/._origin_mountain.json",
+              "data/lam/worldgen/structure/birth_island.json",
+              "__MACOSX/data/lam/worldgen/structure/._birth_island.json",
+              "data/lam/worldgen/structure/musical_garden.json",
+              "__MACOSX/data/lam/worldgen/structure/._musical_garden.json",
+              "data/lam/worldgen/structure/lapis_peak.json",
+              "__MACOSX/data/lam/worldgen/structure/._lapis_peak.json",
+              "data/lam/worldgen/structure/glacier.json",
+              "__MACOSX/data/lam/worldgen/structure/._glacier.json",
+              "data/lam/worldgen/structure/mushroom.json",
+              "__MACOSX/data/lam/worldgen/structure/._mushroom.json",
+              "data/lam/worldgen/structure/redstone_peak.json",
+              "__MACOSX/data/lam/worldgen/structure/._redstone_peak.json",
+              "data/lam/worldgen/structure/the_cogwork_sanctuary.json",
+              "__MACOSX/data/lam/worldgen/structure/._the_cogwork_sanctuary.json",
+              "data/lam/worldgen/structure/ice_cavern.json",
+              "__MACOSX/data/lam/worldgen/structure/._ice_cavern.json",
+              "data/lam/worldgen/structure/memory_lab.json",
+              "__MACOSX/data/lam/worldgen/structure/._memory_lab.json"
+            ],
+            "templates": [
+              "data/lam/structure/birth_island_shiny.nbt",
+              "__MACOSX/data/lam/structure/._birth_island_shiny.nbt",
+              "data/lam/structure/origin_mountain.nbt",
+              "__MACOSX/data/lam/structure/._origin_mountain.nbt",
+              "data/lam/structure/regi_mountain_shiny.nbt",
+              "__MACOSX/data/lam/structure/._regi_mountain_shiny.nbt",
+              "data/lam/structure/mesa_cavern_shiny.nbt",
+              "__MACOSX/data/lam/structure/._mesa_cavern_shiny.nbt",
+              "data/lam/structure/ice_mountain.nbt",
+              "__MACOSX/data/lam/structure/._ice_mountain.nbt"
+            ]
+          },
+          "description_evidence": "Modrinth search/project metadata only; archive template contents not inspected."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 58
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:pcgnjj39",
+      "modrinth_id": "pcGnjJ39",
+      "slug": "explorations",
+      "title": "Explorations",
+      "url": "https://modrinth.com/mod/explorations",
+      "source_url": "https://github.com/tristankechlo/Explorations",
+      "license": {
+        "id": "CC-BY-NC-ND-4.0",
+        "name": "Creative Commons Attribution Non Commercial No Derivatives 4.0 International",
+        "url": null
+      },
+      "license_id": "CC-BY-NC-ND-4.0",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "ea85NGVI",
+          "version": "26.3-1.6.5-Forge",
+          "url": "https://cdn.modrinth.com/data/pcGnjJ39/versions/ea85NGVI/explorations-forge-26.3-1.6.5.jar",
+          "sha256": "81246595226394594b6c393ab18bdbad620cd7eafb52874f1f3b226035f7dfa6",
+          "bytes": 217522
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 10,
+            "template_nbt_paths": 10,
+            "worldgen_json_paths": 35,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/explorations/worldgen/structure/campsite.json",
+              "data/explorations/worldgen/structure/desert_ruin.json",
+              "data/explorations/worldgen/structure/floating_island.json",
+              "data/explorations/worldgen/structure/forgotten_well.json",
+              "data/explorations/worldgen/structure/jungle_temple.json",
+              "data/explorations/worldgen/structure/large_oak_tree.json",
+              "data/explorations/worldgen/structure/logs.json",
+              "data/explorations/worldgen/structure/shrine.json",
+              "data/explorations/worldgen/structure/slime_cave.json",
+              "data/explorations/worldgen/structure/underground_temple.json"
+            ],
+            "templates": [
+              "data/explorations/structure/floating_island_1.nbt",
+              "data/explorations/structure/forgotten_well.nbt",
+              "data/explorations/structure/large_logs.nbt",
+              "data/explorations/structure/shrine.nbt",
+              "data/explorations/structure/slime_cave.nbt",
+              "data/explorations/structure/small_logs.nbt",
+              "data/explorations/structure/campsite/animal_pen.nbt",
+              "data/explorations/structure/campsite/base_1.nbt",
+              "data/explorations/structure/campsite/base_2.nbt",
+              "data/explorations/structure/campsite/hayblocks.nbt"
+            ]
+          },
+          "description_evidence": "Modrinth search/project metadata only; archive template contents not inspected."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 55
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:r29ramz1",
+      "modrinth_id": "R29rAMZ1",
+      "slug": "endless-city-lite",
+      "title": "Endless City LITE",
+      "url": "https://modrinth.com/mod/endless-city-lite",
+      "source_url": null,
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "Bbqufkcd",
+          "version": "2.0.1+mod",
+          "url": "https://cdn.modrinth.com/data/R29rAMZ1/versions/Bbqufkcd/endless-city-lite-2.0.1.jar",
+          "sha256": "51f46163a025a8a3997f6bd3d54deea4f31b0e5721eced98b5548669b23d0501",
+          "bytes": 2017212
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 3,
+            "template_nbt_paths": 10,
+            "worldgen_json_paths": 11,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/end_cit/worldgen/structure/glowstone.json",
+              "data/end_cit/worldgen/structure/sapling_structure.json",
+              "data/end_cit/worldgen/structure/superstructure.json"
+            ],
+            "templates": [
+              "data/end_cit/structure/buildings/coal/tower_f1.nbt",
+              "data/end_cit/structure/buildings/coal/tower_f2.nbt",
+              "data/end_cit/structure/buildings/coal/tower_f3.nbt",
+              "data/end_cit/structure/buildings/coal/tower_f4.nbt",
+              "data/end_cit/structure/buildings/coal/tower_f5.nbt",
+              "data/end_cit/structure/buildings/coal/tower_f6.nbt",
+              "data/end_cit/structure/buildings/coal/tower_f7.nbt",
+              "data/end_cit/structure/buildings/coal/tower_top.nbt",
+              "data/end_cit/structure/buildings/diamond_pillar.nbt",
+              "data/end_cit/structure/buildings/gold_building_1.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 52
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:fm12yet0",
+      "modrinth_id": "Fm12yEt0",
+      "slug": "lands-of-legends-structures",
+      "title": "Lands Of Legends: Structures",
+      "url": "https://modrinth.com/mod/lands-of-legends-structures",
+      "source_url": null,
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "UXqmA2oD",
+          "version": "1.0.0",
+          "url": "https://cdn.modrinth.com/data/Fm12yEt0/versions/UXqmA2oD/lands_of_legends-1.0.0_neoforge-1.21.1.jar",
+          "sha256": "a017175514c527a6136ca1a3a5730c61b2da69374491aff17714ba93609b72a9",
+          "bytes": 3670042
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 16,
+            "template_nbt_paths": 10,
+            "worldgen_json_paths": 48,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/lands_of_legends/worldgen/structure/dragonhead.json",
+              "data/lands_of_legends/worldgen/structure/dungeon.json",
+              "data/lands_of_legends/worldgen/structure/herostatuebirchforest.json",
+              "data/lands_of_legends/worldgen/structure/herostatuecherrygrove.json",
+              "data/lands_of_legends/worldgen/structure/herostatueforest.json",
+              "data/lands_of_legends/worldgen/structure/herostatueplains.json",
+              "data/lands_of_legends/worldgen/structure/herostatueswamp.json",
+              "data/lands_of_legends/worldgen/structure/herostatuetaiga.json",
+              "data/lands_of_legends/worldgen/structure/home.json",
+              "data/lands_of_legends/worldgen/structure/homebirchforest.json",
+              "data/lands_of_legends/worldgen/structure/hometaiga.json",
+              "data/lands_of_legends/worldgen/structure/huntinglodge.json",
+              "data/lands_of_legends/worldgen/structure/outlawcamp.json",
+              "data/lands_of_legends/worldgen/structure/pavilion.json",
+              "data/lands_of_legends/worldgen/structure/shrine.json",
+              "data/lands_of_legends/worldgen/structure/windmill.json"
+            ],
+            "templates": [
+              "data/lands_of_legends/structure/desert1.nbt",
+              "data/lands_of_legends/structure/dragonhead.nbt",
+              "data/lands_of_legends/structure/hero_statue_birch_forest_1.nbt",
+              "data/lands_of_legends/structure/hero_statue_birch_forest_2.nbt",
+              "data/lands_of_legends/structure/hero_statue_birch_forest_3.nbt",
+              "data/lands_of_legends/structure/hero_statue_cherry_grove_1.nbt",
+              "data/lands_of_legends/structure/hero_statue_cherry_grove_2.nbt",
+              "data/lands_of_legends/structure/hero_statue_forest_1.nbt",
+              "data/lands_of_legends/structure/hero_statue_forest_3.nbt",
+              "data/lands_of_legends/structure/hero_statue_forest_4.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 47
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:x4mjqt3r",
+      "modrinth_id": "x4MjQT3r",
+      "slug": "discoveria",
+      "title": "Discoveria - More Structures",
+      "url": "https://modrinth.com/mod/discoveria",
+      "source_url": "https://github.com/AceCommander9/Discoveria",
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "D4fUxRXS",
+          "version": "5.0.1m",
+          "url": "https://cdn.modrinth.com/data/x4MjQT3r/versions/D4fUxRXS/discoveria-5.0.1d.jar",
+          "sha256": "6e38ffeafdd7c6868ac31eeda6db84081777b5298490663a64371027e137f789",
+          "bytes": 1405628
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 20,
+            "template_nbt_paths": 10,
+            "worldgen_json_paths": 119,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/discoveria/worldgen/structure/bigpagoda.json",
+              "data/discoveria/worldgen/structure/large_watchtower.json",
+              "data/discoveria/worldgen/structure/giant_cherry.json",
+              "data/discoveria/worldgen/structure/bighouse.json",
+              "data/discoveria/worldgen/structure/sandstone_tower.json",
+              "data/discoveria/worldgen/structure/older_temple.json",
+              "data/discoveria/worldgen/structure/the_catella.json",
+              "data/discoveria/worldgen/structure/well.json",
+              "data/discoveria/worldgen/structure/icy_igloo.json",
+              "data/discoveria/worldgen/structure/torrigate.json",
+              "data/discoveria/worldgen/structure/pyramid.json",
+              "data/discoveria/worldgen/structure/griffian.json",
+              "data/discoveria/worldgen/structure/abandoned_badlands_outpost.json",
+              "data/discoveria/worldgen/structure/dark_oak_house.json",
+              "data/discoveria/worldgen/structure/palm_tree.json",
+              "data/discoveria/worldgen/structure/cryptic_dwelling.json",
+              "data/discoveria/worldgen/structure/quartz_temple.json",
+              "data/discoveria/worldgen/structure/lowtemple.json",
+              "data/discoveria/worldgen/structure/wildwest.json",
+              "data/discoveria/worldgen/structure/shrine.json"
+            ],
+            "templates": [
+              "data/discoveria/structure/mangroveshackv.nbt",
+              "data/discoveria/structure/icyiglooworkwork.nbt",
+              "data/discoveria/structure/outpostworkwork.nbt",
+              "data/discoveria/structure/large_watchtower_v.nbt",
+              "data/discoveria/structure/torri_gate.nbt",
+              "data/discoveria/structure/palmtreev.nbt",
+              "data/discoveria/structure/wooden_windmill_v.nbt",
+              "data/discoveria/structure/abandoned_church.nbt",
+              "data/discoveria/structure/well.nbt",
+              "data/discoveria/structure/tomb.nbt"
+            ]
+          },
+          "description_evidence": "Modrinth search/project metadata only; archive template contents not inspected."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 46
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:fhljh7f6",
+      "modrinth_id": "fhlJH7f6",
+      "slug": "aios-extra-structures",
+      "title": "Aio's Extra Structures!",
+      "url": "https://modrinth.com/mod/aios-extra-structures",
+      "source_url": null,
+      "license": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": null
+      },
+      "license_id": "CC-BY-4.0",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "jzaWdwiC",
+          "version": "4.9.5",
+          "url": "https://cdn.modrinth.com/data/fhlJH7f6/versions/jzaWdwiC/AioStructures-4.9.5.jar",
+          "sha256": "c472e99e7de9898afd19d2612ec11d2ebb0c4f691a6ed324be993c40f13c135e",
+          "bytes": 784906
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 20,
+            "template_nbt_paths": 10,
+            "worldgen_json_paths": 102,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/aiostructures/worldgen/structure/abandoned_campsite.json",
+              "data/aiostructures/worldgen/structure/abandoned_farm.json",
+              "data/aiostructures/worldgen/structure/badlandsruins.json",
+              "data/aiostructures/worldgen/structure/boggeddungeon.json",
+              "data/aiostructures/worldgen/structure/cargoshipwreck.json",
+              "data/aiostructures/worldgen/structure/deepslatedungeon.json",
+              "data/aiostructures/worldgen/structure/desertruins.json",
+              "data/aiostructures/worldgen/structure/endgreenhouse.json",
+              "data/aiostructures/worldgen/structure/endwarehouse.json",
+              "data/aiostructures/worldgen/structure/flower_forest_mochiguy.json",
+              "data/aiostructures/worldgen/structure/freezingcave.json",
+              "data/aiostructures/worldgen/structure/geohabitat.json",
+              "data/aiostructures/worldgen/structure/gimmiruinshouse.json",
+              "data/aiostructures/worldgen/structure/gravedungeon.json",
+              "data/aiostructures/worldgen/structure/graveyard.json",
+              "data/aiostructures/worldgen/structure/hoardersstump.json",
+              "data/aiostructures/worldgen/structure/honeymount.json",
+              "data/aiostructures/worldgen/structure/lightningpillar.json",
+              "data/aiostructures/worldgen/structure/mini_chamber.json",
+              "data/aiostructures/worldgen/structure/movelab.json"
+            ],
+            "templates": [
+              "data/aiostructures/structure/abandoned_campsite.nbt",
+              "data/aiostructures/structure/abandoned_farm.nbt",
+              "data/aiostructures/structure/badlands_ruins.nbt",
+              "data/aiostructures/structure/bogged_dungeon.nbt",
+              "data/aiostructures/structure/cargo_shipwreck.nbt",
+              "data/aiostructures/structure/challengetree.nbt",
+              "data/aiostructures/structure/deepslate_dungeon.nbt",
+              "data/aiostructures/structure/desert_ruins.nbt",
+              "data/aiostructures/structure/dripstone_cave.nbt",
+              "data/aiostructures/structure/end_greenhouse.nbt"
+            ]
+          },
+          "description_evidence": "Modrinth search/project metadata only; archive template contents not inspected."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 36
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:9pz8roei",
+      "modrinth_id": "9PZ8RoeI",
+      "slug": "endless-city-legacy",
+      "title": "Endless City Legacy",
+      "url": "https://modrinth.com/mod/endless-city-legacy",
+      "source_url": null,
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "zYvbs1Pq",
+          "version": "2.0.1+mod",
+          "url": "https://cdn.modrinth.com/data/9PZ8RoeI/versions/zYvbs1Pq/endless-city-legacy-2.0.1.jar",
+          "sha256": "b9da3230d83095edb5162e95a1aa0bffe6eb01972176a85baa2d25d79ef6bd78",
+          "bytes": 1087588
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 3,
+            "template_nbt_paths": 10,
+            "worldgen_json_paths": 10,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/end_cit_leg/worldgen/structure/glowstone.json",
+              "data/end_cit_leg/worldgen/structure/sapling_structure.json",
+              "data/end_cit_leg/worldgen/structure/superstructure.json"
+            ],
+            "templates": [
+              "data/end_cit_leg/structure/buildings/coal/tower_f1.nbt",
+              "data/end_cit_leg/structure/buildings/coal/tower_f2.nbt",
+              "data/end_cit_leg/structure/buildings/coal/tower_f3.nbt",
+              "data/end_cit_leg/structure/buildings/coal/tower_f4.nbt",
+              "data/end_cit_leg/structure/buildings/coal/tower_f5.nbt",
+              "data/end_cit_leg/structure/buildings/coal/tower_f6.nbt",
+              "data/end_cit_leg/structure/buildings/coal/tower_f7.nbt",
+              "data/end_cit_leg/structure/buildings/coal/tower_top.nbt",
+              "data/end_cit_leg/structure/buildings/diamond_pillar.nbt",
+              "data/end_cit_leg/structure/buildings/gold_building_1.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 30
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:vxjf2icr",
+      "modrinth_id": "VXjF2ICr",
+      "slug": "laputa-skybound",
+      "title": "Laputa: Skybound",
+      "url": "https://modrinth.com/mod/laputa-skybound",
+      "source_url": "https://github.com/Choupiclou/Laputa-Skybound-Mod",
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "WOTQe4ko",
+          "version": "1.0.2",
+          "url": "https://cdn.modrinth.com/data/VXjF2ICr/versions/WOTQe4ko/Laputa%20for%20Neoforge%201.21.1%20%28v1.0.2%29.jar",
+          "sha256": "f8588447c944d3382781e0157fd71595bfe36af33a968290366e5cbb0bc9de20",
+          "bytes": 1057749
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 8,
+            "template_nbt_paths": 10,
+            "worldgen_json_paths": 26,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/laputa/worldgen/structure/laputas.json",
+              "data/laputa/worldgen/structure/observatory.json",
+              "data/laputa/worldgen/structure/old_aerium_generator.json",
+              "data/laputa/worldgen/structure/old_monolith.json",
+              "data/laputa/worldgen/structure/old_research_3.json",
+              "data/laputa/worldgen/structure/old_research_5.json",
+              "data/laputa/worldgen/structure/staircase_to_heaven.json",
+              "data/laputa/worldgen/structure/staircase_to_heaven_desert.json"
+            ],
+            "templates": [
+              "data/laputa/structure/generatorlaputa.nbt",
+              "data/laputa/structure/laputaisland.nbt",
+              "data/laputa/structure/monolith1.nbt",
+              "data/laputa/structure/observatory_floor.nbt",
+              "data/laputa/structure/observatory_floor2.nbt",
+              "data/laputa/structure/observatory_floor_final.nbt",
+              "data/laputa/structure/observatory_floorno.nbt",
+              "data/laputa/structure/observatory_nofloor.nbt",
+              "data/laputa/structure/research3.nbt",
+              "data/laputa/structure/research5.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 12
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:heghsnin",
+      "modrinth_id": "hEgHSnIN",
+      "slug": "ancient-city-landmarks",
+      "title": "Ancient City Landmarks",
+      "url": "https://modrinth.com/mod/ancient-city-landmarks",
+      "source_url": null,
+      "license": {
+        "id": "MIT",
+        "name": "MIT License",
+        "url": null
+      },
+      "license_id": "MIT",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "SyVOq7J7",
+          "version": "v2.0.0",
+          "url": "https://cdn.modrinth.com/data/hEgHSnIN/versions/SyVOq7J7/ancient_landmarks_2.0.0.zip",
+          "sha256": "f50fd656c05f81b8a9470708b0a0bd129975655936975da93fc8712d9eb6532b",
+          "bytes": 23601
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 1,
+            "template_nbt_paths": 10,
+            "worldgen_json_paths": 6,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/ancientlandmarks/worldgen/structure/ancient_landmark.json"
+            ],
+            "templates": [
+              "data/ancientlandmarks/structure/ancient_landmark/landmarks/altar.nbt",
+              "data/ancientlandmarks/structure/ancient_landmark/landmarks/camp.nbt",
+              "data/ancientlandmarks/structure/ancient_landmark/landmarks/chamber.nbt",
+              "data/ancientlandmarks/structure/ancient_landmark/landmarks/large_statue.nbt",
+              "data/ancientlandmarks/structure/ancient_landmark/landmarks/pillar.nbt",
+              "data/ancientlandmarks/structure/ancient_landmark/landmarks/pyramid.nbt",
+              "data/ancientlandmarks/structure/ancient_landmark/landmarks/statue.nbt",
+              "data/ancientlandmarks/structure/ancient_landmark/offsets/start.nbt",
+              "data/ancientlandmarks/structure/ancient_landmark/offsets/step_1.nbt",
+              "data/ancientlandmarks/structure/ancient_landmark/offsets/step_2.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 10
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:9ecdqydz",
+      "modrinth_id": "9eCdqydz",
+      "slug": "city-of-chambers",
+      "title": "City of Chambers",
+      "url": "https://modrinth.com/mod/city-of-chambers",
+      "source_url": null,
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "3RmV3koK",
+          "version": "1.0.11",
+          "url": "https://cdn.modrinth.com/data/9eCdqydz/versions/3RmV3koK/city_of_chambers-1.0.11-neoforge-1.21.1.jar",
+          "sha256": "6fb50b8882f8041ebc258cc8a77e0f62cd8cd08f6c0a787781a664b3e826e655",
+          "bytes": 809344
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 1,
+            "template_nbt_paths": 4,
+            "worldgen_json_paths": 3,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/city_of_chambers/worldgen/structure/cityof_chambers.json"
+            ],
+            "templates": [
+              "data/city_of_chambers/structure/city_of_chamber.nbt",
+              "data/city_of_chambers/structure/city_of_chamber2.nbt",
+              "data/city_of_chambers/structure/city_of_chamber3.nbt",
+              "data/city_of_chambers/structure/city_of_chamber4.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 4
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:biegqkpj",
+      "modrinth_id": "BiEgQKpJ",
+      "slug": "mischief-illagers",
+      "title": "Mischief Illagers",
+      "url": "https://modrinth.com/mod/mischief-illagers",
+      "source_url": null,
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "HJATBmva",
+          "version": "1.2",
+          "url": "https://cdn.modrinth.com/data/BiEgQKpJ/versions/HJATBmva/mischief_illagers-1.2-forge-1.20.1.jar",
+          "sha256": "b6edc0ee566a4d2349beb0797655ba784a1af38187eaabf19ae07d8656e8bb15",
+          "bytes": 1757691
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 4,
+            "template_nbt_paths": 4,
+            "worldgen_json_paths": 12,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/mischief_illagers/worldgen/structure/illager_fortress_house.json",
+              "data/mischief_illagers/worldgen/structure/imprecator_hut.json",
+              "data/mischief_illagers/worldgen/structure/partyger_cabin.json",
+              "data/mischief_illagers/worldgen/structure/withermancer_shack.json"
+            ],
+            "templates": [
+              "data/mischief_illagers/structures/illager_fortress_house.nbt",
+              "data/mischief_illagers/structures/imprecator_hut.nbt",
+              "data/mischief_illagers/structures/partyger_cabin.nbt",
+              "data/mischief_illagers/structures/withermancer_shack.nbt"
+            ]
+          },
+          "description_evidence": "Modrinth search/project metadata only; archive template contents not inspected."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 4
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:iskiweg7",
+      "modrinth_id": "iskiweg7",
+      "slug": "leos-abandoned-skyscrapers",
+      "title": "leo's abandoned skyscrapers",
+      "url": "https://modrinth.com/mod/leos-abandoned-skyscrapers",
+      "source_url": null,
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "ccTuGsj7",
+          "version": "leos_abandoned_skyscrapers-0.0.4",
+          "url": "https://cdn.modrinth.com/data/iskiweg7/versions/ccTuGsj7/leos_abandoned_skyscrapers.jar",
+          "sha256": "71c5387e5ff092ccac2be6cedfecfa77dd783109044b289e028f87c234bffc77",
+          "bytes": 1510441
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 4,
+            "template_nbt_paths": 4,
+            "worldgen_json_paths": 8,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/leos_abandoned_skyscrapers/worldgen/structure/skyscraper_1.json",
+              "data/leos_abandoned_skyscrapers/worldgen/structure/skyscraper_2.json",
+              "data/leos_abandoned_skyscrapers/worldgen/structure/skyscraper_3.json",
+              "data/leos_abandoned_skyscrapers/worldgen/structure/skyscraper_4.json"
+            ],
+            "templates": [
+              "data/leos_abandoned_skyscrapers/structures/skyscraper_1.nbt",
+              "data/leos_abandoned_skyscrapers/structures/skyscraper_2.nbt",
+              "data/leos_abandoned_skyscrapers/structures/skyscraper_3.nbt",
+              "data/leos_abandoned_skyscrapers/structures/skyscraper_4.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 4
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:njf9d7eo",
+      "modrinth_id": "njF9D7EO",
+      "slug": "bladebound",
+      "title": "Bladebound",
+      "url": "https://modrinth.com/mod/bladebound",
+      "source_url": "https://github.com/omueller5/bladebound",
+      "license": {
+        "id": "MIT",
+        "name": "MIT License",
+        "url": null
+      },
+      "license_id": "MIT",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "orhAoxLc",
+          "version": "1.2.6",
+          "url": "https://cdn.modrinth.com/data/njF9D7EO/versions/orhAoxLc/bladebound-1.2.6.jar",
+          "sha256": "09c5acd0ac142f3ad38aeb2f263ae1bfbc772cc011ddd818a9d90df8399a2de4",
+          "bytes": 679182
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 4,
+            "template_nbt_paths": 4,
+            "worldgen_json_paths": 8,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/bladebound/worldgen/structure/excalibur_church.json",
+              "data/bladebound/worldgen/structure/frieren_tower.json",
+              "data/bladebound/worldgen/structure/murasame_shrine.json",
+              "data/bladebound/worldgen/structure/wado_dojo.json"
+            ],
+            "templates": [
+              "data/bladebound/structure/excalibur_church.nbt",
+              "data/bladebound/structure/frieren_tower.nbt",
+              "data/bladebound/structure/murasame_shrine.nbt",
+              "data/bladebound/structure/wado_dojo.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 4
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:reer1x6y",
+      "modrinth_id": "reeR1x6Y",
+      "slug": "recondite",
+      "title": "Recondite",
+      "url": "https://modrinth.com/mod/recondite",
+      "source_url": "https://github.com/Prismatic-Shards/recondite",
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "qUglznJl",
+          "version": "0.2.1",
+          "url": "https://cdn.modrinth.com/data/reeR1x6Y/versions/qUglznJl/Recondite-0.2.1.jar",
+          "sha256": "a597f77ba5c10bc8c8a8e11762ff18864cedac13763bacee58e0825ec15cda81",
+          "bytes": 719530
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 4,
+            "template_nbt_paths": 4,
+            "worldgen_json_paths": 12,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/recondite/worldgen/structure/ancient_tower.json",
+              "data/recondite/worldgen/structure/end_tower.json",
+              "data/recondite/worldgen/structure/frosted_thorn.json",
+              "data/recondite/worldgen/structure/inferno_fortress.json"
+            ],
+            "templates": [
+              "data/recondite/structure/ancient_tower.nbt",
+              "data/recondite/structure/end_tower.nbt",
+              "data/recondite/structure/frosted_thorn.nbt",
+              "data/recondite/structure/inferno_fortress.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 4
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:rv4ezinu",
+      "modrinth_id": "RV4ezinu",
+      "slug": null,
+      "title": "Call of Yucatán",
+      "url": "https://modrinth.com/mod/call-of-yucutan",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "s49dr29b",
+          "version": "1.0.13",
+          "url": "https://cdn.modrinth.com/data/RV4ezinu/versions/s49dr29b/call_of_yucutan-1.0.13-forge-1.20.1.jar",
+          "sha256": "063be00ddec8cd799b59db056157ac9b0ebbd177de2401c3f5d22ae4efc47bcc",
+          "bytes": 3614819
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 2,
+            "template_nbt_paths": 4,
+            "worldgen_json_paths": 8,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/call_of_yucutan/worldgen/structure/deadly_crypt.json",
+              "data/call_of_yucutan/worldgen/structure/overgrown_temple.json"
+            ],
+            "templates": [
+              "data/call_of_yucutan/structures/deadly_crypt_top.nbt",
+              "data/call_of_yucutan/structures/deadly_crypt_under.nbt",
+              "data/call_of_yucutan/structures/overgrown_temple_top.nbt",
+              "data/call_of_yucutan/structures/overgrown_temple_under.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 4
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:sodxn1mr",
+      "modrinth_id": "SODxn1mr",
+      "slug": "jefs-vanilla-extras",
+      "title": "Jef's Vanilla Extras",
+      "url": "https://modrinth.com/mod/jefs-vanilla-extras",
+      "source_url": null,
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "x6H9CV6a",
+          "version": "1.21.1",
+          "url": "https://cdn.modrinth.com/data/SODxn1mr/versions/x6H9CV6a/jefs_vanilla_extras-1.0.0-datapack-1.21.1.zip",
+          "sha256": "c52cd8421b6ed7742a6e8428742196464dee2f8d8083a8cf20c2804e1ac7f791",
+          "bytes": 14428
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 3,
+            "template_nbt_paths": 4,
+            "worldgen_json_paths": 9,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/jefs_vanilla_extras/worldgen/structure/cabin.json",
+              "data/jefs_vanilla_extras/worldgen/structure/elements_dungeon.json",
+              "data/jefs_vanilla_extras/worldgen/structure/lighthouse.json"
+            ],
+            "templates": [
+              "data/jefs_vanilla_extras/structure/cabin.nbt",
+              "data/jefs_vanilla_extras/structure/elements_dungen.nbt",
+              "data/jefs_vanilla_extras/structure/lighthouse.nbt",
+              "data/jefs_vanilla_extras/structure/oldchest.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 4
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:sy6xthft",
+      "modrinth_id": "sY6xTHfT",
+      "slug": null,
+      "title": "The Forgotten Amulet",
+      "url": "https://modrinth.com/mod/the-forgotten-amulet",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "GGph7VUF",
+          "version": "1.0.0",
+          "url": "https://cdn.modrinth.com/data/sY6xTHfT/versions/GGph7VUF/the_forgotten_amulet-1.0.0-neoforge-1.21.1.jar",
+          "sha256": "a795a23d54ccb876954fb8bc7c44956848257e9138401d5e04fb352ea9c051cb",
+          "bytes": 199630
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 2,
+            "template_nbt_paths": 3,
+            "worldgen_json_paths": 6,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/the_forgotten_amulet/worldgen/structure/forgottenjungletemple.json",
+              "data/the_forgotten_amulet/worldgen/structure/orderofthestonetemple.json"
+            ],
+            "templates": [
+              "data/the_forgotten_amulet/structure/forgotten_jungle_temple_mcreator.nbt",
+              "data/the_forgotten_amulet/structure/forgotten_jungle_temple_trapped_chest.nbt",
+              "data/the_forgotten_amulet/structure/order_of_stone_temple.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 3
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:wfchkx5u",
+      "modrinth_id": "wFCHkx5u",
+      "slug": "flame_columns",
+      "title": "Flame Columns",
+      "url": "https://modrinth.com/mod/flame_columns",
+      "source_url": null,
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "XHGuW7Xh",
+          "version": "1.0",
+          "url": "https://cdn.modrinth.com/data/wFCHkx5u/versions/XHGuW7Xh/Flame%20Columns%20v1.0.jar",
+          "sha256": "476d27140f1660ecfe7b09d65f4b7c11c98474ac16734ba9caa02ca3d746ec44",
+          "bytes": 590637
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 3,
+            "template_nbt_paths": 3,
+            "worldgen_json_paths": 9,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/elysianfields/worldgen/structure/flame_columns_basalt.json",
+              "data/elysianfields/worldgen/structure/flame_columns_crimson.json",
+              "data/elysianfields/worldgen/structure/flame_columns_warped.json"
+            ],
+            "templates": [
+              "data/elysianfields/structure/flame_columns_basalt.nbt",
+              "data/elysianfields/structure/flame_columns_crimson.nbt",
+              "data/elysianfields/structure/flame_columns_warped.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 3
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:zjuwhjty",
+      "modrinth_id": "zjuWhjTY",
+      "slug": "cobblestructures",
+      "title": "CobbleStructures",
+      "url": "https://modrinth.com/mod/cobblestructures",
+      "source_url": null,
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "g7V4TGOs",
+          "version": "1.1.0+mod",
+          "url": "https://cdn.modrinth.com/data/zjuWhjTY/versions/g7V4TGOs/cobblestructures-1.1.0.jar",
+          "sha256": "a1674ae27aeddb9e885431e0b28dd4b6aaf0728a57465729b0f59748981f2b63",
+          "bytes": 100965
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 3,
+            "template_nbt_paths": 3,
+            "worldgen_json_paths": 9,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/cobblestructures/worldgen/structure/pokecenter.json",
+              "data/cobblestructures/worldgen/structure/pokemart.json",
+              "data/cobblestructures/worldgen/structure/pokepitstop.json"
+            ],
+            "templates": [
+              "data/cobblestructures/structure/pokecenter/pokecenter.nbt",
+              "data/cobblestructures/structure/pokemart/pokemart.nbt",
+              "data/cobblestructures/structure/pokepitstop/pokepitstop.nbt"
+            ]
+          },
+          "description_evidence": "Modrinth search/project metadata only; archive template contents not inspected."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 3
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:2mdvini3",
+      "modrinth_id": "2mdvinI3",
+      "slug": null,
+      "title": "Prehistorica",
+      "url": "https://modrinth.com/mod/prehistorica",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "qh5NhE11",
+          "version": "1.0.0",
+          "url": "https://cdn.modrinth.com/data/2mdvinI3/versions/qh5NhE11/prehistorica-1.0.0-forge-1.20.1.jar",
+          "sha256": "9468c2584a2b281e70c221c6f2200c1956f034f9cbb9b4767746ac7adc86c487",
+          "bytes": 232233
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 2,
+            "template_nbt_paths": 2,
+            "worldgen_json_paths": 6,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/prehistorica/worldgen/structure/dead_base.json",
+              "data/prehistorica/worldgen/structure/facility.json"
+            ],
+            "templates": [
+              "data/prehistorica/structures/deadbase.nbt",
+              "data/prehistorica/structures/facility.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 2
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:750pjogu",
+      "modrinth_id": "750pJOGU",
+      "slug": "airwave-structures",
+      "title": "Airwave: Structures",
+      "url": "https://modrinth.com/mod/airwave-structures",
+      "source_url": null,
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "ep5QmzlH",
+          "version": "1.0.0",
+          "url": "https://cdn.modrinth.com/data/750pJOGU/versions/ep5QmzlH/create_airwaves_structures-1.0.0-neoforge-1.21.1.jar",
+          "sha256": "ddd6c2e0bb4b3af6e35e1e16970a5f5820634f924abf09fdc6061615df1aa4ea",
+          "bytes": 16200
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 2,
+            "template_nbt_paths": 2,
+            "worldgen_json_paths": 6,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/create_airwaves_structures/worldgen/structure/house.json",
+              "data/create_airwaves_structures/worldgen/structure/station_36.json"
+            ],
+            "templates": [
+              "data/create_airwaves_structures/structure/house.nbt",
+              "data/create_airwaves_structures/structure/station_36.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 2
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:jkkthp0v",
+      "modrinth_id": "JkKThp0v",
+      "slug": "wither-shrines",
+      "title": "KiCK's Wither Shrines",
+      "url": "https://modrinth.com/mod/wither-shrines",
+      "source_url": null,
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "WTgz4e8m",
+          "version": "2.0.0+mod",
+          "url": "https://cdn.modrinth.com/data/JkKThp0v/versions/WTgz4e8m/wither-shrines-2.0.0.jar",
+          "sha256": "520543c048eacb18c882f0a975b1c22ee976cddaa89fdb036f98c90cee984fe6",
+          "bytes": 93095
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 1,
+            "template_nbt_paths": 2,
+            "worldgen_json_paths": 3,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/withershrine/worldgen/structure/shrines.json"
+            ],
+            "templates": [
+              "data/withershrine/structure/shrines/huge.nbt",
+              "data/withershrine/structures/shrines/huge.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 2
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:y1xkcbdc",
+      "modrinth_id": "y1xKCBDC",
+      "slug": null,
+      "title": "The Grain Expanse",
+      "url": "https://modrinth.com/mod/the-grain-expanse",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "8oF3q5ca",
+          "version": "1.0.0",
+          "url": "https://cdn.modrinth.com/data/y1xKCBDC/versions/8oF3q5ca/The%20Grain%20Expanse.jar",
+          "sha256": "712fe4d83b19b3bd0454bed9475faeab996697affa1553dbb2d84208504c4b0c",
+          "bytes": 87607
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 2,
+            "template_nbt_paths": 2,
+            "worldgen_json_paths": 6,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/grain_expanse/worldgen/structure/grain_tower.json",
+              "data/grain_expanse/worldgen/structure/grain_tower_ruins.json"
+            ],
+            "templates": [
+              "data/grain_expanse/structure/grain_tower.nbt",
+              "data/grain_expanse/structure/grain_tower_ruins.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 2
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:hcxseioa",
+      "modrinth_id": "HCxseiOA",
+      "slug": "better-copper-structures",
+      "title": "Better Copper Structures",
+      "url": "https://modrinth.com/mod/better-copper-structures",
+      "source_url": null,
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "vevFyRl9",
+          "version": "alpha1",
+          "url": "https://cdn.modrinth.com/data/HCxseiOA/versions/vevFyRl9/data.zip",
+          "sha256": "1b72692dbea1c3100e86e0712a4107a922b76441531acbd1056d5ae2be877857",
+          "bytes": 5188
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 1,
+            "template_nbt_paths": 1,
+            "worldgen_json_paths": 3,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/cobre/worldgen/structure/totem_de_cobre.json"
+            ],
+            "templates": [
+              "data/cobre/structure/totem_de_cobre.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 1
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:qkpvvhmq",
+      "modrinth_id": "qKpvvhMQ",
+      "slug": null,
+      "title": "The Middle Ages",
+      "url": "https://modrinth.com/mod/the-middle-ages-gloww_ons",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "Ba4Zh9gU",
+          "version": "1.0.0",
+          "url": "https://cdn.modrinth.com/data/qKpvvhMQ/versions/Ba4Zh9gU/the_middle_ages-1.0.0-forge-1.20.1.jar",
+          "sha256": "4da053f5135e6783714712373adcf5e7536e392ef43a80d38f5a50d7edc2138f",
+          "bytes": 77102
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 2,
+            "template_nbt_paths": 1,
+            "worldgen_json_paths": 6,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/the_middle_ages/worldgen/structure/blue.json",
+              "data/the_middle_ages/worldgen/structure/red.json"
+            ],
+            "templates": [
+              "data/the_middle_ages/structures/castle_red.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 1
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:rqmz5tvh",
+      "modrinth_id": "rQmZ5TVh",
+      "slug": "icy-foes",
+      "title": "Icy foes",
+      "url": "https://modrinth.com/mod/icy-foes",
+      "source_url": null,
+      "license": {
+        "id": "LicenseRef-All-Rights-Reserved",
+        "name": "",
+        "url": null
+      },
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": null,
+        "structure": {
+          "version_id": "YQ4LMzSV",
+          "version": "1.0.1",
+          "url": "https://cdn.modrinth.com/data/rQmZ5TVh/versions/YQ4LMzSV/iceologermod-1.0.1.jar",
+          "sha256": "ec4fa4ccac7e947508498f1a36599fdca688c33c549171f10607c26e0adc4ea1",
+          "bytes": 153056
+        }
+      },
+      "roles": [
+        "structure"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "structure",
+          "classification": "actual_custom_structure_definition",
+          "verification_status": "actual_custom_root_structure_verified",
+          "evidence_counts": {
+            "root_structure_definition_paths": 2,
+            "template_nbt_paths": 1,
+            "worldgen_json_paths": 5,
+            "root_definition_verified": true
+          },
+          "evidence_paths": {
+            "root_structures": [
+              "data/iceologermod/ags/worldgen/structure/on_frost_tower_maps.json",
+              "data/iceologermod/worldgen/structure/ice_tower.json"
+            ],
+            "templates": [
+              "data/iceologermod/structure/ice_tower.nbt"
+            ]
+          },
+          "description_evidence": null
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 0,
+        "verified_root_structure": true,
+        "template_nbt_count": 1
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:brhulcef",
+      "modrinth_id": "bRHULCEF",
+      "slug": "noors-more-ores.",
+      "title": "Noor's More Ores.",
+      "url": "https://modrinth.com/mod/noors-more-ores.",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "nH3qUONC",
+          "version": "1.0.0",
+          "filename": "1.19.4{1.0.0].jar",
+          "url": "https://cdn.modrinth.com/data/bRHULCEF/versions/nH3qUONC/1.19.4%7B1.0.0%5D.jar",
+          "sha256": "9f559a905e74fedcfadb9fb1110e0eb567e125246b0cc1ce36e57060c7f40948",
+          "bytes": 299975
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 8,
+            "parsed_json_files": 8,
+            "native_minecraft_top_level_types": {},
+            "custom_top_level_types": {
+              "more_ores_and_gems:master_gems_ore": 1,
+              "more_ores_and_gems:scythle_ore": 1,
+              "more_ores_and_gems:titanium_ore": 1,
+              "more_ores_and_gems:tungsten_ore": 1
+            }
+          },
+          "evidence_paths": [
+            "data/more_ores_and_gems/worldgen/configured_feature/master_gems_ore.json",
+            "data/more_ores_and_gems/worldgen/configured_feature/scythle_ore.json",
+            "data/more_ores_and_gems/worldgen/configured_feature/titanium_ore.json",
+            "data/more_ores_and_gems/worldgen/configured_feature/tungsten_ore.json",
+            "data/more_ores_and_gems/worldgen/placed_feature/master_gems_ore.json",
+            "data/more_ores_and_gems/worldgen/placed_feature/scythle_ore.json",
+            "data/more_ores_and_gems/worldgen/placed_feature/titanium_ore.json",
+            "data/more_ores_and_gems/worldgen/placed_feature/tungsten_ore.json"
+          ],
+          "description_evidence": "It adds many ores and gems.It adds material like steel."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 8,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:4rj14d88",
+      "modrinth_id": "4RJ14d88",
+      "slug": "david-new-ores",
+      "title": "David New Ores",
+      "url": "https://modrinth.com/mod/david-new-ores",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "9bJSa73w",
+          "version": "1.0.0",
+          "filename": "David Ores Mod.jar",
+          "url": "https://cdn.modrinth.com/data/4RJ14d88/versions/9bJSa73w/David%20Ores%20Mod.jar",
+          "sha256": "e2f602b20589f490b1ebfdd16220f48b539c424271d03dc0f2e4b4ad9bebe3e6",
+          "bytes": 32739
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 2,
+            "parsed_json_files": 2,
+            "native_minecraft_top_level_types": {},
+            "custom_top_level_types": {
+              "ores:imtestines": 1
+            }
+          },
+          "evidence_paths": [
+            "data/ores/worldgen/configured_feature/imtestines.json",
+            "data/ores/worldgen/placed_feature/imtestines.json"
+          ],
+          "description_evidence": "adds new ores to the game."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 2,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:nbk1jwsj",
+      "modrinth_id": "NbK1jWsj",
+      "slug": "no-tree-punching-unofficial-fabric",
+      "title": "No Tree Punching Unofficial Fabric",
+      "url": "https://modrinth.com/mod/no-tree-punching-unofficial-fabric",
+      "source_url": null,
+      "license": "MIT",
+      "license_id": "MIT",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "NcRCsl04",
+          "version": "1.0.0",
+          "filename": "notreepunching-fabric-1.20-0.0.0-indev.jar",
+          "url": "https://cdn.modrinth.com/data/NbK1jWsj/versions/NcRCsl04/notreepunching-fabric-1.20-0.0.0-indev.jar",
+          "sha256": "3e116f181adeb8c877b7ff27b5fb8771f1fd55bb4b61cf18754531d654062135",
+          "bytes": 531046
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 2,
+            "parsed_json_files": 2,
+            "native_minecraft_top_level_types": {},
+            "custom_top_level_types": {
+              "notreepunching:loose_rocks": 1
+            }
+          },
+          "evidence_paths": [
+            "data/notreepunching/worldgen/placed_feature/loose_rocks.json",
+            "data/notreepunching/worldgen/configured_feature/loose_rocks.json"
+          ],
+          "description_evidence": "An unofficial Fabric fork of No Tree Punching for Minecraft 1.20.1.\n\nThis project fixes the bug where blocks that can be instamined i.e. flowers, farmers delight crops actually drop their items."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 2,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    },
+    {
+      "canonical_id": "modrinth:iatdsffq",
+      "modrinth_id": "iAtdsFfq",
+      "slug": "no-gravel-in-caves",
+      "title": "No Gravel In Caves",
+      "url": "https://modrinth.com/mod/no-gravel-in-caves",
+      "source_url": null,
+      "license": "LicenseRef-All-Rights-Reserved",
+      "license_id": "LicenseRef-All-Rights-Reserved",
+      "artifact_pins": {
+        "feature": {
+          "version_id": "2wxvFjOE",
+          "version": "2",
+          "filename": "nogravelincaves-1.0.jar",
+          "url": "https://cdn.modrinth.com/data/iAtdsFfq/versions/2wxvFjOE/nogravelincaves-1.0.jar",
+          "sha256": "4bc1c1abe02c3a4c679f82392a2e5a0eb987687ef135adcde85c1fa176659388",
+          "bytes": 4782
+        },
+        "structure": null
+      },
+      "roles": [
+        "feature"
+      ],
+      "assigned_role": "unassigned-reserve",
+      "status": "source-verified-candidate-reserve",
+      "evidence": [
+        {
+          "role": "feature",
+          "classification": "archive-worldgen-json-resources-confirmed",
+          "verification_status": "inspected-archive-json-worldgen-paths",
+          "evidence_counts": {
+            "worldgen_feature_json_paths": 1,
+            "parsed_json_files": 1,
+            "native_minecraft_top_level_types": {},
+            "custom_top_level_types": {}
+          },
+          "evidence_paths": [
+            "data/minecraft/worldgen/placed_feature/ore_gravel.json"
+          ],
+          "description_evidence": "completley deletes all gravel from cave generation."
+        }
+      ],
+      "priority": {
+        "native_minecraft_feature_definition_count": 0,
+        "feature_json_resource_count": 1,
+        "verified_root_structure": false,
+        "template_nbt_count": 0
+      },
+      "why_unselected": "Not present in the pinned selected-projects.json primary allocation. Kept as an unassigned reserve candidate for matching a source role that fails native acceptance; no native acceptance or adaptation is claimed."
+    }
+  ]
+}

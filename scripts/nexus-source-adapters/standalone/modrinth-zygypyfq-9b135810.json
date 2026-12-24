@@ -1,0 +1,28 @@
+{
+  "standalone_templates": [
+    {
+      "id": "yungsextras:swamp/misc/swamp_church",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned YUNG's Extras 1.21.1-Fabric-5.1.1 source template at data/yungsextras/structure/swamp/misc/swamp_church.nbt (archive SHA-256 120023cc97cb5eb86972a7783250cbb35505d42d5d6b31da70906c85c0ffb7f5). Measured NBT size 13x13x5, 273 block entries, 11570 decoded bytes, 0 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states requiring native material review: none. Loot table refs: none.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "yungsextras:desert/wells/dry_well_lg",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned YUNG's Extras 1.21.1-Fabric-5.1.1 source template at data/yungsextras/structure/desert/wells/dry_well_lg.nbt (archive SHA-256 120023cc97cb5eb86972a7783250cbb35505d42d5d6b31da70906c85c0ffb7f5). Measured NBT size 7x11x7, 256 block entries, 11318 decoded bytes, 0 block entities, 0 jigsaws; air blocks 51, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states requiring native material review: none. Loot table refs: none.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "yungsextras:desert/wells/well_lg",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned YUNG's Extras 1.21.1-Fabric-5.1.1 source template at data/yungsextras/structure/desert/wells/well_lg.nbt (archive SHA-256 120023cc97cb5eb86972a7783250cbb35505d42d5d6b31da70906c85c0ffb7f5). Measured NBT size 7x11x7, 256 block entries, 11414 decoded bytes, 0 block entities, 0 jigsaws; air blocks 5, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states requiring native material review: none. Loot table refs: none.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "yungsextras:desert/wells/wishing_well_lg",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned YUNG's Extras 1.21.1-Fabric-5.1.1 source template at data/yungsextras/structure/desert/wells/wishing_well_lg.nbt (archive SHA-256 120023cc97cb5eb86972a7783250cbb35505d42d5d6b31da70906c85c0ffb7f5). Measured NBT size 7x11x7, 256 block entries, 11851 decoded bytes, 0 block entities, 0 jigsaws; air blocks 5, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states requiring native material review: none. Loot table refs: none.",
+      "bake_jigsaws": false
+    }
+  ]
+}

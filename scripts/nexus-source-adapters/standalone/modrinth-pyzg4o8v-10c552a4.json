@@ -1,0 +1,28 @@
+{
+  "standalone_templates": [
+    {
+      "id": "pp_legendarydungeons:abandoned_research_outpost/004_magicarpjump_boat",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Professor Porker's Legendary Dungeons 1.0.0 source template at data/pp_legendarydungeons/structure/abandoned_research_outpost/004_magicarpjump_boat.nbt (archive SHA-256 14735a95d3dc6991d93dd208093a745e7755bbe2496e825458a6105ce67e5bc3). Measured NBT size 12x8x7, 657 block entries, 27894 decoded bytes, 8 block entities, 0 jigsaws; air blocks 441, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:barrel, minecraft:chest, minecraft:banner. Custom block states requiring native material review: none. Loot table refs: pp_legendarydungeons:abandoned_research_outpost/004_magicarpjump/barrel_fish_tokyogre, pp_legendarydungeons:abandoned_research_outpost/004_magicarpjump/chest.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "pp_legendarydungeons:dungeon/specific/crystal_caves/flyer_pokespawns/aerodactyl",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Professor Porker's Legendary Dungeons 1.0.0 source template at data/pp_legendarydungeons/structure/dungeon/specific/crystal_caves/flyer_pokespawns/aerodactyl.nbt (archive SHA-256 14735a95d3dc6991d93dd208093a745e7755bbe2496e825458a6105ce67e5bc3). Measured NBT size 1x3x1, 3 block entries, 298 decoded bytes, 0 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states requiring native material review: none. Loot table refs: none.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "pp_legendarydungeons:dungeon/specific/crystal_caves/flyer_pokespawns/archeops",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Professor Porker's Legendary Dungeons 1.0.0 source template at data/pp_legendarydungeons/structure/dungeon/specific/crystal_caves/flyer_pokespawns/archeops.nbt (archive SHA-256 14735a95d3dc6991d93dd208093a745e7755bbe2496e825458a6105ce67e5bc3). Measured NBT size 1x3x1, 3 block entries, 298 decoded bytes, 0 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states requiring native material review: none. Loot table refs: none.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "pp_legendarydungeons:dungeon/specific/crystal_caves/flyer_pokespawns/crobat",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Professor Porker's Legendary Dungeons 1.0.0 source template at data/pp_legendarydungeons/structure/dungeon/specific/crystal_caves/flyer_pokespawns/crobat.nbt (archive SHA-256 14735a95d3dc6991d93dd208093a745e7755bbe2496e825458a6105ce67e5bc3). Measured NBT size 1x3x1, 3 block entries, 265 decoded bytes, 0 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states requiring native material review: none. Loot table refs: none.",
+      "bake_jigsaws": false
+    }
+  ]
+}

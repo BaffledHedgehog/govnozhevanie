@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "native_data_version": 5023,
+  "catalog_sha256": "7549d25942ec292df8a23b4a101b016381dbf1a060821d01b563b9f6d049e41d",
+  "source_projects": 1000,
+  "feature_projects": 625,
+  "structure_projects": 524,
+  "features": 8034,
+  "structures": 3792,
+  "archive": "nexus-source-library.zip",
+  "bytes": 51099700,
+  "sha256": "b32985b243c2acc51351b850d50dc4c3bb2f327b86ae980b00d597729d8cc323",
+  "prefix": "config/govnoshevanie2/nexus-import",
+  "status": "PASS",
+  "zip_crc_verified": true,
+  "contains_only_indexed_source_assets": true
+}

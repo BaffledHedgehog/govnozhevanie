@@ -1,0 +1,16 @@
+{
+  "standalone_templates": [
+    {
+      "id": "oldlegends:crypt",
+      "kind": "complete_building",
+      "evidence": "Reviewed source template data/oldlegends/structure/crypt.nbt from pinned Four Old Legends 1.2.0 (all-rights-reserved; local-only, no redistribution claim; artifact SHA-256 recorded below). Complete crypt template size 35x12x25 with 10,500 block entries, 0 jigsaws, and vanilla block states. It retains decorated pots, chests, lecterns, and signs.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "oldlegends:lik_library",
+      "kind": "complete_building",
+      "evidence": "Reviewed source template data/oldlegends/structure/lik_library.nbt from pinned Four Old Legends 1.2.0 (all-rights-reserved; local-only, no redistribution claim; artifact SHA-256 recorded below). Complete library template size 10x22x12 with 2,640 block entries, 0 jigsaws, and vanilla block states. It retains lectern and chest block entities.",
+      "bake_jigsaws": false
+    }
+  ]
+}

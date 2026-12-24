@@ -1,0 +1,10 @@
+{
+  "standalone_templates": [
+    {
+      "id": "mesophils_cities_classic:house/house_020012_1",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Mesophil's Cities Classic | Official City Style Pack 🏢 1.0.1 source template at data/mesophils_cities_classic/structures/house/house_020012_1.nbt (archive SHA-256 f4f2d542bf802f1fb85676ba410334cbc8a1c313f590a7e5d946a2c910978f1d). Measured NBT size 20x16x12, 3840 block entries, 141697 decoded bytes, 0 block entities, 0 jigsaws; air blocks 3183, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states requiring native material review: none. Loot table refs: none.",
+      "bake_jigsaws": false
+    }
+  ]
+}

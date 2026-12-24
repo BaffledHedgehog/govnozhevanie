@@ -1,0 +1,10 @@
+{
+  "standalone_templates": [
+    {
+      "id": "battle_castles:battlecastlebutgood",
+      "kind": "complete_building",
+      "evidence": "Reviewed source template data/battle_castles/structure/battlecastlebutgood.nbt from pinned Battle Castles 1.0.0 (Apache-2.0; source artifact SHA-256 recorded below). Complete castle template size 33x16x36 with 19,008 block entries, 0 jigsaw blocks, and vanilla block states. It preserves 16 chest and 33 mob-spawner block entities plus the three source battle_castles loot-table IDs.",
+      "bake_jigsaws": false
+    }
+  ]
+}

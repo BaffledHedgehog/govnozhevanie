@@ -1,0 +1,16 @@
+{
+  "standalone_templates": [
+    {
+      "id": "endless_desert:badlands_pyramid",
+      "kind": "complete_building",
+      "evidence": "Reviewed source template data/endless_desert/structures/badlands_pyramid.nbt from the pinned Endless Desert 1.1.6 archive (SHA-256 recorded below). This is an authored complete pyramid, size 21x32x21 with 6,437 block entries, 0 jigsaw blocks, and vanilla block states. Chests carry the source loot tables; geometry and block entities remain in the NBT.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "endless_desert:desert_tradesman_hut",
+      "kind": "complete_building",
+      "evidence": "Reviewed source template data/endless_desert/structures/desert_tradesman_hut.nbt from the pinned Endless Desert 1.1.6 archive (SHA-256 recorded below). This is an authored complete hut, size 18x21x16 with 6,048 block entries, 0 jigsaw blocks, and vanilla block states. Barrels, chests, signs, beds, and campfire block entities are retained with the source loot-table references.",
+      "bake_jigsaws": false
+    }
+  ]
+}

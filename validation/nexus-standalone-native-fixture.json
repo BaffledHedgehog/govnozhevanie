@@ -1,0 +1,174 @@
+{
+  "summary": {
+    "status": "PASS",
+    "source_count": 1,
+    "codec_accepted_source_count": 1,
+    "codec_accepted_feature_count": 0,
+    "codec_accepted_structure_count": 1,
+    "assigned_role_accepted_source_count": 0,
+    "material_analogs_enabled": true,
+    "published_server_registries": false,
+    "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf",
+    "audit_validator_sha256": "624ba627f9a2521d0c726be8f7829ef7f398bd7976d835fb4b3f1673ba45520e",
+    "checkpoint_directory": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\native-standalone-fixture\\checkpoints",
+    "accepted_catalog": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\native-standalone-fixture\\catalog.json",
+    "report": "D:\\servers_mew\\govnozhevanie\\.tools\\ronin-check\\content-edge-nexus-catalog-audit.json"
+  },
+  "details": {
+    "status": "PASS",
+    "catalog": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\standalone-fixture\\catalog.json",
+    "source_count": 1,
+    "codec_accepted_source_count": 1,
+    "codec_accepted_feature_count": 0,
+    "codec_accepted_structure_count": 1,
+    "assigned_role_accepted_source_count": 0,
+    "rejection_count": 0,
+    "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf",
+    "audit_validator_sha256": "624ba627f9a2521d0c726be8f7829ef7f398bd7976d835fb4b3f1673ba45520e",
+    "material_analogs_enabled": true,
+    "physical_placement": "not_checked",
+    "published_server_registries": false,
+    "server_registry_access_identity_unchanged": true,
+    "server_registry_ids_and_counts_unchanged": true,
+    "server_registry_version_unchanged": true,
+    "server_registry_snapshot_before": {
+      "registry_count": 147,
+      "entry_count": 9486,
+      "sha256": "2bcf4914df52acacc34a649161bb50422c25cbe5376925cc986836cd0a0d0f73"
+    },
+    "server_registry_snapshot_after": {
+      "registry_count": 147,
+      "entry_count": 9486,
+      "sha256": "2bcf4914df52acacc34a649161bb50422c25cbe5376925cc986836cd0a0d0f73"
+    },
+    "inline_only_custom_block_tag_fixture": {
+      "passed": true,
+      "flattened": true,
+      "native_codec_accepted": true,
+      "codec_error": "",
+      "source_tag": "gv2_import_probe:source_only",
+      "expanded_value": {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "minecraft:stone",
+          "minecraft:andesite",
+          "minecraft:dirt"
+        ]
+      }
+    },
+    "typed_provider_remapping_fixture": {
+      "passed": true,
+      "typed_tree_states_remapped": true,
+      "implicit_rule_based_type_added": true,
+      "native_rule_provider_codec_accepted": true,
+      "native_rule_provider_codec_error": "",
+      "tree_fixture": {
+        "type": "minecraft:tree",
+        "trunk_provider": {
+          "id": "minecraft:acacia_log",
+          "properties": {
+            "axis": "y"
+          }
+        },
+        "foliage_provider": {
+          "id": "minecraft:acacia_leaves",
+          "properties": {
+            "distance": "7",
+            "persistent": "false",
+            "waterlogged": "false"
+          }
+        },
+        "entity": {
+          "id": "densetrees:dense_acacia_log"
+        },
+        "data": {
+          "id": "densetrees:dense_acacia_log"
+        },
+        "entries": [
+          {
+            "data": {
+              "id": "densetrees:dense_acacia_log"
+            }
+          }
+        ],
+        "fallback": {
+          "id": "densetrees:dense_acacia_log"
+        }
+      },
+      "rule_provider_fixture": {
+        "type": "minecraft:rule_based",
+        "fallback": {
+          "id": "minecraft:clay"
+        },
+        "rules": []
+      },
+      "block_remap": {
+        "densetrees:dense_acacia_log": "minecraft:acacia_log",
+        "densetrees:dense_acacia_leaves": "minecraft:acacia_leaves"
+      }
+    },
+    "primitive_block_state_remapping_fixture": {
+      "passed": true,
+      "primitive_ore_state_remapped": true,
+      "block_match_rule_test_remapped": true,
+      "ore_native_codec_accepted": true,
+      "ore_codec_error": "",
+      "block_predicate_holder_remapped": true,
+      "block_predicate_native_codec_accepted": true,
+      "block_predicate_codec_error": "",
+      "property_state_preserved": true,
+      "property_provider_native_codec_accepted": true,
+      "property_provider_codec_error": "",
+      "native_soil_provider_reference_preserved": true,
+      "untyped_strings_preserved": true,
+      "block_remap": {
+        "new_ores_26_3_neo:angelite_ore": "minecraft:iron_ore",
+        "tbbc:rockslate_block": "minecraft:stone"
+      },
+      "provenance": [
+        {
+          "source_block": "new_ores_26_3_neo:angelite_ore",
+          "target_block": "minecraft:iron_ore",
+          "reason": "Mapped an ore-shaped source block to native iron ore; retained deepslate context when present.",
+          "preserve_block_entity_data": false,
+          "origin": "feature_state"
+        },
+        {
+          "source_block": "tbbc:rockslate_block",
+          "target_block": "minecraft:stone",
+          "reason": "Mapped a recognizable solid material or shape to a registered vanilla block.",
+          "preserve_block_entity_data": false,
+          "origin": "feature_block_holder"
+        }
+      ]
+    },
+    "no_effect_asset_gate_fixture": {
+      "passed": true,
+      "numeric_zero_count_rejected": true,
+      "constant_zero_int_provider_rejected": true,
+      "zero_ore_rejected": true,
+      "empty_targets_rejected": true,
+      "empty_scattered_ore_targets_rejected": true,
+      "air_carving_ore_accepted": true,
+      "empty_start_pool_rejected_after_remap": true,
+      "only_empty_pool_elements_rejected": true
+    },
+    "sources": [
+      {
+        "id": "standalone-fixture",
+        "revision": "fixture-v1",
+        "assigned_role": "null",
+        "candidate_features": 0,
+        "candidate_structures": 1,
+        "accepted_features": 0,
+        "accepted_structures": 1,
+        "rejection_count": 0,
+        "errors": [],
+        "assigned_role_ready": false
+      }
+    ],
+    "error_samples": []
+  },
+  "synthetic_fixture_not_counted_as_source_project": true,
+  "python_importer_regressions": "PASS: resource isolation, nested closure, and explicitly reviewed standalone buildings"
+}

@@ -1,0 +1,28 @@
+{
+  "standalone_templates": [
+    {
+      "id": "recruitsvillages:house2lvl2",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Recruits Living Villages 1.1.0 source template at data/recruitsvillages/structures/house2lvl2.nbt (archive SHA-256 55a7da1802360bbc18337ad190b826a1a2292f3038c623ab09f926bb0746dda8). Measured NBT size 10x12x10, 1200 block entries, 52120 decoded bytes, 29 block entities, 0 jigsaws; air blocks 464, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:bed, minecraft:chest, minecraft:barrel. Custom block states for native material review: none. Loot refs: none.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "recruitsvillages:houselvl2",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Recruits Living Villages 1.1.0 source template at data/recruitsvillages/structures/houselvl2.nbt (archive SHA-256 55a7da1802360bbc18337ad190b826a1a2292f3038c623ab09f926bb0746dda8). Measured NBT size 10x12x10, 1200 block entries, 50028 decoded bytes, 24 block entities, 0 jigsaws; air blocks 542, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:bed, minecraft:chest. Custom block states for native material review: none. Loot refs: none.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "recruitsvillages:mine",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Recruits Living Villages 1.1.0 source template at data/recruitsvillages/structures/mine.nbt (archive SHA-256 55a7da1802360bbc18337ad190b826a1a2292f3038c623ab09f926bb0746dda8). Measured NBT size 11x9x11, 1089 block entries, 42960 decoded bytes, 2 block entities, 0 jigsaws; air blocks 696, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:barrel. Custom block states for native material review: none. Loot refs: none.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "recruitsvillages:house2",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Recruits Living Villages 1.1.0 source template at data/recruitsvillages/structures/house2.nbt (archive SHA-256 55a7da1802360bbc18337ad190b826a1a2292f3038c623ab09f926bb0746dda8). Measured NBT size 10x10x10, 1000 block entries, 43702 decoded bytes, 12 block entities, 0 jigsaws; air blocks 510, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest, minecraft:bed. Custom block states for native material review: none. Loot refs: none.",
+      "bake_jigsaws": false
+    }
+  ]
+}

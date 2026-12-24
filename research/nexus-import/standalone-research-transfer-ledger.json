@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "standalone_inspection_and_import_transfers": 119550465,
+  "candidate_only_review_transfers": 85698533,
+  "cumulative_actual_archive_transfers": 205248998,
+  "single_200mb_reference_cap": 200000000,
+  "excess_over_single_cap": 5248998,
+  "statement": "No more source archive downloads were made after candidate evidence was recorded."
+}

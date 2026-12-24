@@ -1,0 +1,1722 @@
+{
+  "pending_projects": 286,
+  "max_workers": 2,
+  "results": [
+    {
+      "project_id": "46KJle7n",
+      "size": 73375667,
+      "version_id": "PsPYpoCC",
+      "url": "https://cdn.modrinth.com/data/46KJle7n/versions/PsPYpoCC/L_Ender%27s%20Cataclysm%201.21.1-3.33.jar"
+    },
+    {
+      "project_id": "5sy6g3kz",
+      "size": 931245,
+      "version_id": "8Vyq1h9a",
+      "url": "https://cdn.modrinth.com/data/5sy6g3kz/versions/8Vyq1h9a/bettercombat-fabric-3.2.2%2B26.3.jar"
+    },
+    {
+      "project_id": "RV1qfVQ8",
+      "size": 173201,
+      "version_id": "MhLYpmvJ",
+      "url": "https://cdn.modrinth.com/data/RV1qfVQ8/versions/MhLYpmvJ/ExplorersCompass-26.3-3.3.2-neoforge.jar"
+    },
+    {
+      "project_id": "ayPU0OHc",
+      "size": 102396,
+      "version_id": "g4Ew3poZ",
+      "url": "https://cdn.modrinth.com/data/ayPU0OHc/versions/g4Ew3poZ/structure_layout_optimizer-1.1.7%2B26.3-neoforge.jar"
+    },
+    {
+      "project_id": "T9PomCSv",
+      "size": 17257192,
+      "version_id": "JcgnYljs",
+      "url": "https://cdn.modrinth.com/data/T9PomCSv/versions/JcgnYljs/sable-fabric-1.21.1-2.0.7.jar"
+    },
+    {
+      "project_id": "T8TGycIQ",
+      "size": 1357342,
+      "version_id": "lLeRd3r4",
+      "url": "https://cdn.modrinth.com/data/T8TGycIQ/versions/lLeRd3r4/structure_gel-26.1.2-2.22.0.jar"
+    },
+    {
+      "project_id": "QAX8WiBc",
+      "size": 2331858,
+      "version_id": "SSS3twZY",
+      "url": "https://cdn.modrinth.com/data/QAX8WiBc/versions/SSS3twZY/LumyMon-0.6.6.jar"
+    },
+    {
+      "project_id": "oMitr7dU",
+      "size": 1101138,
+      "version_id": "kOZVEfRn",
+      "url": "https://cdn.modrinth.com/data/oMitr7dU/versions/kOZVEfRn/mcda-5.0.2.jar"
+    },
+    {
+      "project_id": "qPfNr476",
+      "size": 7079620,
+      "version_id": "VivvjN5p",
+      "url": "https://cdn.modrinth.com/data/qPfNr476/versions/VivvjN5p/neoforge-dungeonsdelight-1.21.1-1.5.2.jar"
+    },
+    {
+      "project_id": "FZmGDE43",
+      "size": 1361053,
+      "version_id": "3Y12MMoI",
+      "url": "https://cdn.modrinth.com/data/FZmGDE43/versions/3Y12MMoI/mcdw-9.1.0.jar"
+    },
+    {
+      "project_id": "AVo2esap",
+      "size": 12748,
+      "version_id": "nlsUDp9W",
+      "url": "https://cdn.modrinth.com/data/AVo2esap/versions/nlsUDp9W/wits-1.4.3%2B26.3-neoforge.jar"
+    },
+    {
+      "project_id": "11jwniuC",
+      "size": 1743562,
+      "version_id": "NdDitt74",
+      "url": "https://cdn.modrinth.com/data/11jwniuC/versions/NdDitt74/dungeonz-neoforge-1.4.0%2B26.3.jar"
+    },
+    {
+      "project_id": "EF68hjiy",
+      "size": 2358308,
+      "version_id": "tsrUG1nR",
+      "url": "https://cdn.modrinth.com/data/EF68hjiy/versions/tsrUG1nR/effortless-26.3-4.2.2.jar"
+    },
+    {
+      "project_id": "3IAJcJXa",
+      "size": 1466976,
+      "version_id": "fdZQM6tY",
+      "url": "https://cdn.modrinth.com/data/3IAJcJXa/versions/fdZQM6tY/dungeons_enhanced-26.1.2-6.4.1.jar"
+    },
+    {
+      "project_id": "jJJLywXp",
+      "size": 6765556,
+      "version_id": "lY5pGqso",
+      "url": "https://cdn.modrinth.com/data/jJJLywXp/versions/lY5pGqso/Odin-0.4.2.jar"
+    },
+    {
+      "project_id": "xF60FXqO",
+      "size": 225327,
+      "version_id": "OGVlYWBt",
+      "url": "https://cdn.modrinth.com/data/xF60FXqO/versions/OGVlYWBt/lost-relics-fabric-26.3-r3.jar"
+    },
+    {
+      "project_id": "V6fKbpBN",
+      "size": 490600,
+      "version_id": "B3VaMddX",
+      "url": "https://cdn.modrinth.com/data/V6fKbpBN/versions/B3VaMddX/integrated_api-neoforge-26.3-1.10.1.jar"
+    },
+    {
+      "project_id": "5fNJnSba",
+      "size": 5275106,
+      "version_id": "L6xL18lm",
+      "url": "https://cdn.modrinth.com/data/5fNJnSba/versions/L6xL18lm/dungeons_plus-26.1.2-1.7.0.jar"
+    },
+    {
+      "project_id": "iwkcspV8",
+      "size": 656559,
+      "version_id": "EUJNfzzE",
+      "url": "https://cdn.modrinth.com/data/iwkcspV8/versions/EUJNfzzE/mcde-1.6.4-1.21.jar"
+    },
+    {
+      "project_id": "MLwQGRjp",
+      "size": 51795535,
+      "version_id": "hoGUfNsq",
+      "url": "https://cdn.modrinth.com/data/MLwQGRjp/versions/hoGUfNsq/shingeki-no-craft-2.2.4.1.jar"
+    },
+    {
+      "project_id": "iI48bQii",
+      "size": 3871,
+      "version_id": "80RIv7qm",
+      "url": "https://cdn.modrinth.com/data/iI48bQii/versions/80RIv7qm/MCDA_x_RPG_Series.zip"
+    },
+    {
+      "project_id": "aWXygxuL",
+      "size": 3963,
+      "version_id": "fgY1A6jP",
+      "url": "https://cdn.modrinth.com/data/aWXygxuL/versions/fgY1A6jP/mcdw_all_the_smites-1.20.1_1.0.zip"
+    },
+    {
+      "project_id": "RgWXq0La",
+      "size": 3580927,
+      "version_id": "Kof3PABy",
+      "url": "https://cdn.modrinth.com/data/RgWXq0La/versions/Kof3PABy/dawnoftimebuilder-neoforge-26.3-1.11.0.jar"
+    },
+    {
+      "project_id": "tA7mQv7R",
+      "size": 14703606,
+      "version_id": "2V8JegEj",
+      "url": "https://cdn.modrinth.com/data/tA7mQv7R/versions/2V8JegEj/ultris-v5.6.9c.jar"
+    },
+    {
+      "project_id": "ZSWJelST",
+      "size": 7935468,
+      "version_id": "HSPmdeXf",
+      "url": "https://cdn.modrinth.com/data/ZSWJelST/versions/HSPmdeXf/stella-1.0.8%2B26.3.jar"
+    },
+    {
+      "project_id": "td0qLuyC",
+      "size": 33875578,
+      "version_id": "H2fPnhY9",
+      "url": "https://cdn.modrinth.com/data/td0qLuyC/versions/H2fPnhY9/GoetyAwaken-26.11.1.jar"
+    },
+    {
+      "project_id": "x9UbUYtK",
+      "size": 21165237,
+      "version_id": "G36VMpvp",
+      "url": "https://cdn.modrinth.com/data/x9UbUYtK/versions/G36VMpvp/horror_element_mod-1.6.3-forge-1.20.1.jar"
+    },
+    {
+      "project_id": "vuNeeDyl",
+      "size": 22335232,
+      "version_id": "VX4fjmf1",
+      "url": "https://cdn.modrinth.com/data/vuNeeDyl/versions/VX4fjmf1/alekiNiftyShips-FORGE-1.20.1-1.0.14.jar"
+    },
+    {
+      "project_id": "YtIVfPne",
+      "size": 3809158,
+      "version_id": "wELWspAU",
+      "url": "https://cdn.modrinth.com/data/YtIVfPne/versions/wELWspAU/Architects-1.0.3-1.20.1.jar"
+    },
+    {
+      "project_id": "N0ytbukx",
+      "size": 83462,
+      "version_id": "HohkiGzu",
+      "url": "https://cdn.modrinth.com/data/N0ytbukx/versions/HohkiGzu/randomvillagenames-26.3.0-6.0.jar"
+    },
+    {
+      "project_id": "5OrL8C4a",
+      "size": 719253,
+      "version_id": "tQhakMGs",
+      "url": "https://cdn.modrinth.com/data/5OrL8C4a/versions/tQhakMGs/golemdungeons-2.0.9.jar"
+    },
+    {
+      "project_id": "UNanzCXS",
+      "size": 1785905,
+      "version_id": "8tm9EzuO",
+      "url": "https://cdn.modrinth.com/data/UNanzCXS/versions/8tm9EzuO/MoogsTemplesReimagined-universal-1.21-2.1.1.jar"
+    },
+    {
+      "project_id": "JzgNbcKE",
+      "size": 28711744,
+      "version_id": "iSzid89U",
+      "url": "https://cdn.modrinth.com/data/JzgNbcKE/versions/iSzid89U/mythsandlegends-1.1.0.jar"
+    },
+    {
+      "project_id": "nU0bz6EH",
+      "size": 27427250,
+      "version_id": "RYw7pOWc",
+      "url": "https://cdn.modrinth.com/data/nU0bz6EH/versions/RYw7pOWc/dungeonsguide-4.0.0-beta13.2-standalone.jar"
+    },
+    {
+      "project_id": "blQC9FUr",
+      "size": 305739,
+      "version_id": "oGr7P3O9",
+      "url": "https://cdn.modrinth.com/data/blQC9FUr/versions/oGr7P3O9/colourfulearth-1.21-1.0.0-NeoForge.jar"
+    },
+    {
+      "project_id": "IkJ2gbjT",
+      "size": 1297184,
+      "version_id": "WRVQHxL5",
+      "url": "https://cdn.modrinth.com/data/IkJ2gbjT/versions/WRVQHxL5/cobblemonextrastructures-1.21.1-1.3.0-neoforge.jar"
+    },
+    {
+      "project_id": "qtPMklut",
+      "size": 2992305,
+      "version_id": "4m9iAiSY",
+      "url": "https://cdn.modrinth.com/data/qtPMklut/versions/4m9iAiSY/c2me-neoforge-opts-accel-opencl-mc1.21.1-0.4.0-alpha.0.124.jar"
+    },
+    {
+      "project_id": "ip56ktP9",
+      "size": 588428,
+      "version_id": "Iv426KXJ",
+      "url": "https://cdn.modrinth.com/data/ip56ktP9/versions/Iv426KXJ/villagernames-neoforge-4.6.1%2B26.3.jar"
+    },
+    {
+      "project_id": "lDzXAiqs",
+      "size": 19173074,
+      "version_id": "A57yER99",
+      "url": "https://cdn.modrinth.com/data/lDzXAiqs/versions/A57yER99/ScorchedGuns-0.5.5-1.20.1.jar"
+    },
+    {
+      "project_id": "RV4ezinu",
+      "size": 3614819,
+      "version_id": "s49dr29b",
+      "url": "https://cdn.modrinth.com/data/RV4ezinu/versions/s49dr29b/call_of_yucutan-1.0.13-forge-1.20.1.jar"
+    },
+    {
+      "project_id": "f4d4E9De",
+      "size": 9532627,
+      "version_id": "HNjWgGlN",
+      "url": "https://cdn.modrinth.com/data/f4d4E9De/versions/HNjWgGlN/grim-kingdoms-lost-structures-ruins-2.0.5.jar"
+    },
+    {
+      "project_id": "cGHt9WgV",
+      "size": 3329056,
+      "version_id": "b3PsLvky",
+      "url": "https://cdn.modrinth.com/data/cGHt9WgV/versions/b3PsLvky/animatedlogo-2.2%2B26.3-fabric.jar"
+    },
+    {
+      "project_id": "b8Q0BxnV",
+      "size": 14142487,
+      "version_id": "23t1WZRV",
+      "url": "https://cdn.modrinth.com/data/b8Q0BxnV/versions/23t1WZRV/dimdoors-fabric-1.21.1-6.2.2.jar"
+    },
+    {
+      "project_id": "xweQBqAC",
+      "size": 676448,
+      "version_id": "oJXQHrhU",
+      "url": "https://cdn.modrinth.com/data/xweQBqAC/versions/oJXQHrhU/mcdar-4.0.5.jar"
+    },
+    {
+      "project_id": "kwpTgbCk",
+      "size": 2094864,
+      "version_id": "ZXCF8uJP",
+      "url": "https://cdn.modrinth.com/data/kwpTgbCk/versions/ZXCF8uJP/diorama-0.15.1%2B26.3.jar"
+    },
+    {
+      "project_id": "gi80Z09B",
+      "size": 110753,
+      "version_id": "s2soMP89",
+      "url": "https://cdn.modrinth.com/data/gi80Z09B/versions/s2soMP89/starterstructure-26.3.0-6.0.jar"
+    },
+    {
+      "project_id": "34GeP0Mj",
+      "size": 9773249,
+      "version_id": "1kH2xqAx",
+      "url": "https://cdn.modrinth.com/data/34GeP0Mj/versions/1kH2xqAx/svm-powers-1.86.1.jar"
+    },
+    {
+      "project_id": "YdsLXFph",
+      "size": 41874803,
+      "version_id": "FLuCf3M7",
+      "url": "https://cdn.modrinth.com/data/YdsLXFph/versions/FLuCf3M7/SLR1.1.4.jar"
+    },
+    {
+      "project_id": "R0ToJjk1",
+      "size": 69282814,
+      "version_id": "iyRGzLcx",
+      "url": "https://cdn.modrinth.com/data/R0ToJjk1/versions/iyRGzLcx/dungeons_1.19_mc1.21.1.jar"
+    },
+    {
+      "project_id": "U6fWJkVe",
+      "size": 28618850,
+      "version_id": "fbzBNaZi",
+      "url": "https://cdn.modrinth.com/data/U6fWJkVe/versions/fbzBNaZi/techguns-2.2.0.1.jar"
+    },
+    {
+      "project_id": "h7YaLrkk",
+      "size": 12399294,
+      "version_id": "XgFoh4Su",
+      "url": "https://cdn.modrinth.com/data/h7YaLrkk/versions/XgFoh4Su/dungeons_and_combat-1.2.2-forge-1.20.1.jar"
+    },
+    {
+      "project_id": "ETYqWHa5",
+      "size": 83067,
+      "version_id": "EdTvZduh",
+      "url": "https://cdn.modrinth.com/data/ETYqWHa5/versions/EdTvZduh/more_spawners-1.1.0.jar"
+    },
+    {
+      "project_id": "dGtSkt4t",
+      "size": 144378,
+      "version_id": "lvqObo8F",
+      "url": "https://cdn.modrinth.com/data/dGtSkt4t/versions/lvqObo8F/thief-neoforge-26.3-1.2.8.jar"
+    },
+    {
+      "project_id": "aUsTwlAp",
+      "size": 18700,
+      "version_id": "f2vYkdM7",
+      "url": "https://cdn.modrinth.com/data/aUsTwlAp/versions/1/BareRuins-1.7.10.jar"
+    },
+    {
+      "project_id": "H1POBnTh",
+      "size": 11015136,
+      "version_id": "RBo0UYF5",
+      "url": "https://cdn.modrinth.com/data/H1POBnTh/versions/RBo0UYF5/deadly-deadly-dungeon-1.0.6.jar"
+    },
+    {
+      "project_id": "DE3HDNhk",
+      "size": 10356,
+      "version_id": "T8sanIJ7",
+      "url": "https://cdn.modrinth.com/data/DE3HDNhk/versions/1.1/Fastcraft%2BRuins%2BPatch-1.1.jar"
+    },
+    {
+      "project_id": "SwDIbBHh",
+      "size": 578661,
+      "version_id": "jCSRvMb3",
+      "url": "https://cdn.modrinth.com/data/SwDIbBHh/versions/jCSRvMb3/enchantwithmob-26.3-37.1.0.jar"
+    },
+    {
+      "project_id": "Yskd8AQh",
+      "size": 707493,
+      "version_id": "bRAvwDEG",
+      "url": "https://cdn.modrinth.com/data/Yskd8AQh/versions/bRAvwDEG/mndfix-1.12.0-all.jar"
+    },
+    {
+      "project_id": "YYrsrQ6q",
+      "size": 122848,
+      "version_id": "ToMtqtyu",
+      "url": "https://cdn.modrinth.com/data/YYrsrQ6q/versions/ToMtqtyu/jeiworldgen-neoforge-26.3-1.4.6.jar"
+    },
+    {
+      "project_id": "t7UhdlGh",
+      "size": 166896,
+      "version_id": "KZXDQqCj",
+      "url": "https://cdn.modrinth.com/data/t7UhdlGh/versions/KZXDQqCj/GuardRibbits-1.20.1-Fabric-1.0.4.jar"
+    },
+    {
+      "project_id": "NrWDtgVf",
+      "size": 1289717,
+      "version_id": "Fd4kdk8k",
+      "url": "https://cdn.modrinth.com/data/NrWDtgVf/versions/Fd4kdk8k/dungeonsweaponry-1.17.0-1.20.4.jar"
+    },
+    {
+      "project_id": "mKTLIOjN",
+      "size": 83715,
+      "version_id": "1wg5kwDZ",
+      "url": "https://cdn.modrinth.com/data/mKTLIOjN/versions/1wg5kwDZ/villagergolemhealer%201.20.1.jar"
+    },
+    {
+      "project_id": "fXbvd6mf",
+      "size": 49610,
+      "version_id": "v4LiMGGH",
+      "url": "https://cdn.modrinth.com/data/fXbvd6mf/versions/v4LiMGGH/cyanide-neoforge-1.21.1-5.0.0.jar"
+    },
+    {
+      "project_id": "AmLpMiSO",
+      "size": 86043,
+      "version_id": "Zt3RUzrZ",
+      "url": "https://cdn.modrinth.com/data/AmLpMiSO/versions/Zt3RUzrZ/building_blueprint-neoforge-1.21.1-1.0.2.jar"
+    },
+    {
+      "project_id": "Yysh5NsL",
+      "size": 82965,
+      "version_id": "vz1717Cz",
+      "url": "https://cdn.modrinth.com/data/Yysh5NsL/versions/vz1717Cz/integrated_patches%20v1.3.0-1.21.1.jar"
+    },
+    {
+      "project_id": "bhVtxvPj",
+      "size": 504732,
+      "version_id": "QEIZaGLn",
+      "url": "https://cdn.modrinth.com/data/bhVtxvPj/versions/QEIZaGLn/villages_fwaystonesCompat.zip"
+    },
+    {
+      "project_id": "wRQJjUEa",
+      "size": 2007992,
+      "version_id": "KmwUvnNl",
+      "url": "https://cdn.modrinth.com/data/wRQJjUEa/versions/KmwUvnNl/nofun-dnt-1.1.jar"
+    },
+    {
+      "project_id": "FDYDUHRw",
+      "size": 989250,
+      "version_id": "3ecnQpP2",
+      "url": "https://cdn.modrinth.com/data/FDYDUHRw/versions/3ecnQpP2/mightyarchitect-3.2.2%2Bmc1.21.1-neoforge.jar"
+    },
+    {
+      "project_id": "iGF83DIS",
+      "size": 26339528,
+      "version_id": "GLjM3gTo",
+      "url": "https://cdn.modrinth.com/data/iGF83DIS/versions/GLjM3gTo/Extinction%20Z%201.20.1%201.1.0.jar"
+    },
+    {
+      "project_id": "WRxnjKgn",
+      "size": 63788709,
+      "version_id": "IbDizHxE",
+      "url": "https://cdn.modrinth.com/data/WRxnjKgn/versions/IbDizHxE/TansHugeTrees-1.8.0-NeoForge-1.21.1-BETA.jar"
+    },
+    {
+      "project_id": "SFxskKtd",
+      "size": 52057023,
+      "version_id": "BK7vs5ue",
+      "url": "https://cdn.modrinth.com/data/SFxskKtd/versions/BK7vs5ue/murder-drones-origins-3.0.0.jar"
+    },
+    {
+      "project_id": "q0H2SzoC",
+      "size": 24993070,
+      "version_id": "Jr2rq9yV",
+      "url": "https://cdn.modrinth.com/data/q0H2SzoC/versions/Jr2rq9yV/school-2.0.0-neoforge-1.21.1.jar"
+    },
+    {
+      "project_id": "dBB5hLnG",
+      "size": 1437918,
+      "version_id": "QUKY1uNZ",
+      "url": "https://cdn.modrinth.com/data/dBB5hLnG/versions/QUKY1uNZ/fish_n_ships-fabric-26.3-1.1.2.jar"
+    },
+    {
+      "project_id": "CPzAGS06",
+      "size": 298344,
+      "version_id": "PZlwTBrw",
+      "url": "https://cdn.modrinth.com/data/CPzAGS06/versions/PZlwTBrw/better-sniffers-4.5.jar"
+    },
+    {
+      "project_id": "4kbM1PkF",
+      "size": 18482326,
+      "version_id": "NZYwgvXm",
+      "url": "https://cdn.modrinth.com/data/4kbM1PkF/versions/NZYwgvXm/GravestoneDungeonsDATAPACK_BETA_1.6.zip"
+    },
+    {
+      "project_id": "ep4qLPDu",
+      "size": 445086,
+      "version_id": "2AOVe2Gy",
+      "url": "https://cdn.modrinth.com/data/ep4qLPDu/versions/2AOVe2Gy/Decorativepaths%2026.3%20-%20v1.0%20-%20NeoForge.jar"
+    },
+    {
+      "project_id": "m0cRpuu6",
+      "size": 423500,
+      "version_id": "BT2oXI8t",
+      "url": "https://cdn.modrinth.com/data/m0cRpuu6/versions/BT2oXI8t/dacxirons-1.5.4.jar"
+    },
+    {
+      "project_id": "CXUEmqIy",
+      "size": 1455791,
+      "version_id": "T5X10Cmo",
+      "url": "https://cdn.modrinth.com/data/CXUEmqIy/versions/T5X10Cmo/minecraftdungeonsv3-beta2-neoforge-1.21.1.jar"
+    },
+    {
+      "project_id": "kM8mdHMu",
+      "size": 777011,
+      "version_id": "tyNgRUS3",
+      "url": "https://cdn.modrinth.com/data/kM8mdHMu/versions/tyNgRUS3/Cobblemon%20Biome%20Expanded%20Spawns%206.4.3.zip"
+    },
+    {
+      "project_id": "gtEAAkvt",
+      "size": 2454375,
+      "version_id": "1fjm4mgd",
+      "url": "https://cdn.modrinth.com/data/gtEAAkvt/versions/1fjm4mgd/Decorativewoodenlattices%2026.3%20-%20v1.0%20-%20NeoForge.jar"
+    },
+    {
+      "project_id": "dVxU9eTq",
+      "size": 13901954,
+      "version_id": "EP0DP419",
+      "url": "https://cdn.modrinth.com/data/dVxU9eTq/versions/EP0DP419/dungeons_content_two-1.0.5-alpha-neoforge-1.21.1.jar"
+    },
+    {
+      "project_id": "A30xNWOT",
+      "size": 2359511,
+      "version_id": "Xuc0qgkA",
+      "url": "https://cdn.modrinth.com/data/A30xNWOT/versions/Xuc0qgkA/Slidingdoors%2026.3%20-%20v1.0%20-%20NeoForge.jar"
+    },
+    {
+      "project_id": "zVG2op5g",
+      "size": 510672,
+      "version_id": "M57Xdh9H",
+      "url": "https://cdn.modrinth.com/data/zVG2op5g/versions/M57Xdh9H/amethyst-expansion-dp-26.1.jar"
+    },
+    {
+      "project_id": "iwJ1yCgb",
+      "size": 838850,
+      "version_id": "R3ukEIn3",
+      "url": "https://cdn.modrinth.com/data/iwJ1yCgb/versions/R3ukEIn3/Decorativecovers%2026.3%20-%20v1.0%20-%20NeoForge.jar"
+    },
+    {
+      "project_id": "b1pcvrUx",
+      "size": 4352283,
+      "version_id": "T5ZOGdmO",
+      "url": "https://cdn.modrinth.com/data/b1pcvrUx/versions/T5ZOGdmO/Decorativelattices%2026.3%20-%201.0%20NeoForge.jar"
+    },
+    {
+      "project_id": "hPeyEJEZ",
+      "size": 259337,
+      "version_id": "jw8ihyOr",
+      "url": "https://cdn.modrinth.com/data/hPeyEJEZ/versions/jw8ihyOr/fantasydice-26.3.2.jar"
+    },
+    {
+      "project_id": "kE2SJN9H",
+      "size": 10484138,
+      "version_id": "h7q1h2ao",
+      "url": "https://cdn.modrinth.com/data/kE2SJN9H/versions/h7q1h2ao/Chocolate_Quest_Repoured-1.12.2-2.8.0B.jar"
+    },
+    {
+      "project_id": "hWQSZxmj",
+      "size": 213641,
+      "version_id": "dtxRDwoi",
+      "url": "https://cdn.modrinth.com/data/hWQSZxmj/versions/dtxRDwoi/dungeonsenchantments-1.1.1-1.20.1.jar"
+    },
+    {
+      "project_id": "t44mGg7i",
+      "size": 904018,
+      "version_id": "HQvlawiC",
+      "url": "https://cdn.modrinth.com/data/t44mGg7i/versions/HQvlawiC/blade-addons-2.7.0.jar"
+    },
+    {
+      "project_id": "MTOTFlRo",
+      "size": 15461501,
+      "version_id": "kGj2MzL0",
+      "url": "https://cdn.modrinth.com/data/MTOTFlRo/versions/kGj2MzL0/knights_and_castles-1.0.6%2Bbeta-forge-1.20.1.jar"
+    },
+    {
+      "project_id": "MGKpfWvh",
+      "size": 986726,
+      "version_id": "9qnDpTNO",
+      "url": "https://cdn.modrinth.com/data/MGKpfWvh/versions/9qnDpTNO/Goblins_Dungeons_1.0.6-1.16.jar"
+    },
+    {
+      "project_id": "C1XV6pSV",
+      "size": 25834,
+      "version_id": "BhXVJLQ5",
+      "url": "https://cdn.modrinth.com/data/C1XV6pSV/versions/BhXVJLQ5/WakesSableCompat%20v1.0.0-1.21.1.jar"
+    },
+    {
+      "project_id": "GnlmvnT6",
+      "size": 228232,
+      "version_id": "iD60gttI",
+      "url": "https://cdn.modrinth.com/data/GnlmvnT6/versions/iD60gttI/builders-boundry-1.0.0-26.3.jar"
+    },
+    {
+      "project_id": "amB1Riy4",
+      "size": 137818,
+      "version_id": "VATW1D2u",
+      "url": "https://cdn.modrinth.com/data/amB1Riy4/versions/VATW1D2u/key-8.1.jar"
+    },
+    {
+      "project_id": "7n0A9Rhx",
+      "size": 114215,
+      "version_id": "RcTxsQ07",
+      "url": "https://cdn.modrinth.com/data/7n0A9Rhx/versions/RcTxsQ07/DnDMonsterOrigins-1.21.1-Fabric.zip"
+    },
+    {
+      "project_id": "8NXpf3Um",
+      "size": 126526,
+      "version_id": "V2peAKW5",
+      "url": "https://cdn.modrinth.com/data/8NXpf3Um/versions/V2peAKW5/structure_generation_improver-2.1.0-neoforge-1.21.1.jar"
+    },
+    {
+      "project_id": "RcmNTxNI",
+      "size": 925535,
+      "version_id": "S2f6u8aW",
+      "url": "https://cdn.modrinth.com/data/RcmNTxNI/versions/S2f6u8aW/architecturecraft-1.12-3.108.jar"
+    },
+    {
+      "project_id": "xM22oIAv",
+      "size": 17616746,
+      "version_id": "OEUgkb6a",
+      "url": "https://cdn.modrinth.com/data/xM22oIAv/versions/OEUgkb6a/fabled-roots-3.7.jar"
+    },
+    {
+      "project_id": "82sacNxj",
+      "size": 1195814,
+      "version_id": "Wh2KoxpR",
+      "url": "https://cdn.modrinth.com/data/82sacNxj/versions/Wh2KoxpR/petshop-forge-1.20.1-0.2.2.jar"
+    },
+    {
+      "project_id": "i2NMqEAG",
+      "size": 1376041,
+      "version_id": "pb8zTg86",
+      "url": "https://cdn.modrinth.com/data/i2NMqEAG/versions/pb8zTg86/sailsandairships-1.0.7%2B26.3.jar"
+    },
+    {
+      "project_id": "SlhnIpop",
+      "size": 229254,
+      "version_id": "y0zu6uCv",
+      "url": "https://cdn.modrinth.com/data/SlhnIpop/versions/y0zu6uCv/vanilla-plus-plus-data-pack-26.0.jar"
+    },
+    {
+      "project_id": "jNqtpcJu",
+      "size": 3552591,
+      "version_id": "TVBdYeIi",
+      "url": "https://cdn.modrinth.com/data/jNqtpcJu/versions/TVBdYeIi/mebahel-rpg-quest-5.0.0-forge-1.21.1.jar"
+    },
+    {
+      "project_id": "P4PAsklC",
+      "size": 113241,
+      "version_id": "n22gCKB8",
+      "url": "https://cdn.modrinth.com/data/P4PAsklC/versions/n22gCKB8/Terralith_andesite_patch.jar"
+    },
+    {
+      "project_id": "6kT1juXg",
+      "size": 4000,
+      "version_id": "khLKJO9n",
+      "url": "https://cdn.modrinth.com/data/6kT1juXg/versions/khLKJO9n/BulletFix1.2.20.1TAC1.1.jar"
+    },
+    {
+      "project_id": "4FSfWZJs",
+      "size": 57327,
+      "version_id": "JzfGeWZp",
+      "url": "https://cdn.modrinth.com/data/4FSfWZJs/versions/JzfGeWZp/tnt-logic-realistic-explosion-physics-neoforge-26.3-2.0.2.jar"
+    },
+    {
+      "project_id": "Npcn4hpS",
+      "size": 64238,
+      "version_id": "YJoNyRwW",
+      "url": "https://cdn.modrinth.com/data/Npcn4hpS/versions/YJoNyRwW/castleblocks-1.0.14.jar"
+    },
+    {
+      "project_id": "5elJ98Ne",
+      "size": 1273880,
+      "version_id": "xeJOSgnD",
+      "url": "https://cdn.modrinth.com/data/5elJ98Ne/versions/xeJOSgnD/dotbv-neoforge-1.21.1-0.2.0.jar"
+    },
+    {
+      "project_id": "T73DomNy",
+      "size": 377449,
+      "version_id": "yh1fD1Mu",
+      "url": "https://cdn.modrinth.com/data/T73DomNy/versions/yh1fD1Mu/best-structure-loot-V3.jar"
+    },
+    {
+      "project_id": "vdiH9Bp4",
+      "size": 26598,
+      "version_id": "rcBl9D0W",
+      "url": "https://cdn.modrinth.com/data/vdiH9Bp4/versions/rcBl9D0W/Larion-disc-world-1.7.0.zip"
+    },
+    {
+      "project_id": "geLC53vp",
+      "size": 736828,
+      "version_id": "NILiMTqv",
+      "url": "https://cdn.modrinth.com/data/geLC53vp/versions/NILiMTqv/rpg-loot-1.2.2-1.21.1.jar"
+    },
+    {
+      "project_id": "Lzg9yTAb",
+      "size": 2344958,
+      "version_id": "SA2Jc49w",
+      "url": "https://cdn.modrinth.com/data/Lzg9yTAb/versions/SA2Jc49w/bettervillage-fabric-1.21.1.zip"
+    },
+    {
+      "project_id": "b92EgfC8",
+      "size": 2282625,
+      "version_id": "tsoMthTS",
+      "url": "https://cdn.modrinth.com/data/b92EgfC8/versions/tsoMthTS/Decorativefences%2026.3%20-%20v1.0%20-%20NeoForge.jar"
+    },
+    {
+      "project_id": "jr7t09l6",
+      "size": 61233,
+      "version_id": "I1LiTjeh",
+      "url": "https://cdn.modrinth.com/data/jr7t09l6/versions/I1LiTjeh/Enchant%20Disabler%20for%20DnT%206.0.zip"
+    },
+    {
+      "project_id": "f1YCqTJu",
+      "size": 3701637,
+      "version_id": "tuVUKnl6",
+      "url": "https://cdn.modrinth.com/data/f1YCqTJu/versions/tuVUKnl6/voa-data-2.2.2.zip"
+    },
+    {
+      "project_id": "iMWTKEcK",
+      "size": 10537516,
+      "version_id": "uCvn8hyN",
+      "url": "https://cdn.modrinth.com/data/iMWTKEcK/versions/uCvn8hyN/Nordic_Structure-1.1.3.jar"
+    },
+    {
+      "project_id": "GWY9Ldvz",
+      "size": 336379,
+      "version_id": "2GjJDWeQ",
+      "url": "https://cdn.modrinth.com/data/GWY9Ldvz/versions/2GjJDWeQ/ShipRetrievalService-Forge-1.0.0.jar"
+    },
+    {
+      "project_id": "YD7K9Qmq",
+      "size": 163838,
+      "version_id": "A8YRcrLW",
+      "url": "https://cdn.modrinth.com/data/YD7K9Qmq/versions/A8YRcrLW/castleshift-0.3.0%2B26.3-neoforge.jar"
+    },
+    {
+      "project_id": "np6mA6ZR",
+      "size": 227620,
+      "version_id": "e19yAhwo",
+      "url": "https://cdn.modrinth.com/data/np6mA6ZR/versions/e19yAhwo/minecraft-dungeon-artifacts-0.1.jar"
+    },
+    {
+      "project_id": "eJsPPGy9",
+      "size": 25050345,
+      "version_id": "nJNkdaiv",
+      "url": "https://cdn.modrinth.com/data/eJsPPGy9/versions/nJNkdaiv/village-quest-2.7.0-mc26.3.jar"
+    },
+    {
+      "project_id": "BaHdOxW3",
+      "size": 3936223,
+      "version_id": "SmoMRPrr",
+      "url": "https://cdn.modrinth.com/data/BaHdOxW3/versions/SmoMRPrr/Decorativeterracottalattices%2026.3%20-%20v1.0%20-%20NeoForge.jar"
+    },
+    {
+      "project_id": "bhoIxXmJ",
+      "size": 34416,
+      "version_id": "zOC3B744",
+      "url": "https://cdn.modrinth.com/data/bhoIxXmJ/versions/zOC3B744/AetherMon-1.21.1.zip"
+    },
+    {
+      "project_id": "9oKr3hck",
+      "size": 132698,
+      "version_id": "xgXI4BiV",
+      "url": "https://cdn.modrinth.com/data/9oKr3hck/versions/xgXI4BiV/Mobs-on-demand-4.0.0%2B26.3.jar"
+    },
+    {
+      "project_id": "6KRlDejX",
+      "size": 2765042,
+      "version_id": "x9BPVSvW",
+      "url": "https://cdn.modrinth.com/data/6KRlDejX/versions/x9BPVSvW/defensive-measures-1.1.3-beta-26.3.jar"
+    },
+    {
+      "project_id": "XCBMH5Yy",
+      "size": 16442561,
+      "version_id": "ybwBokBa",
+      "url": "https://cdn.modrinth.com/data/XCBMH5Yy/versions/ybwBokBa/jerotesvillage-1.20.1-1.0.0.6.2.jar"
+    },
+    {
+      "project_id": "LpSgLAMi",
+      "size": 1128277,
+      "version_id": "SYhLvkH1",
+      "url": "https://cdn.modrinth.com/data/LpSgLAMi/versions/SYhLvkH1/lexters-cataclysm-1.4.3-DP.jar"
+    },
+    {
+      "project_id": "vel22qmI",
+      "size": 518504,
+      "version_id": "yHt6EOFM",
+      "url": "https://cdn.modrinth.com/data/vel22qmI/versions/yHt6EOFM/shroomDealers-2.0.2-1.21.1_%5Bneoforge%5D.jar"
+    },
+    {
+      "project_id": "RIP6DWIB",
+      "size": 209295,
+      "version_id": "6FhqnLG0",
+      "url": "https://cdn.modrinth.com/data/RIP6DWIB/versions/6FhqnLG0/lumi-mc1.7.10-1.2.2.jar"
+    },
+    {
+      "project_id": "eYMDCaUb",
+      "size": 559347,
+      "version_id": "XEWsGTTN",
+      "url": "https://cdn.modrinth.com/data/eYMDCaUb/versions/XEWsGTTN/Mod%20Furniture.jar"
+    },
+    {
+      "project_id": "ihmfvkoN",
+      "size": 345524,
+      "version_id": "JXOWtUlO",
+      "url": "https://cdn.modrinth.com/data/ihmfvkoN/versions/JXOWtUlO/lights-1.2.1.jar"
+    },
+    {
+      "project_id": "BDKAfls6",
+      "size": 277828,
+      "version_id": "yRJDExiS",
+      "url": "https://cdn.modrinth.com/data/BDKAfls6/versions/yRJDExiS/%5Bneoforge%5Dmorevillagers_mb-26.1-1.2.jar"
+    },
+    {
+      "project_id": "eIbdFHLL",
+      "size": 2284,
+      "version_id": "9exFEMRx",
+      "url": "https://cdn.modrinth.com/data/eIbdFHLL/versions/9exFEMRx/cartographer-s-gambit.zip"
+    },
+    {
+      "project_id": "RkL7YByP",
+      "size": 165528,
+      "version_id": "Yar1F242",
+      "url": "https://cdn.modrinth.com/data/RkL7YByP/versions/Yar1F242/shiphandler-1.20.1-1.1.2.jar"
+    },
+    {
+      "project_id": "CEPe9m17",
+      "size": 17246,
+      "version_id": "2rec5THP",
+      "url": "https://cdn.modrinth.com/data/CEPe9m17/versions/2rec5THP/jsmt-2.0_1.21.jar"
+    },
+    {
+      "project_id": "zdpxQqUq",
+      "size": 58270,
+      "version_id": "DV5WYL6J",
+      "url": "https://cdn.modrinth.com/data/zdpxQqUq/versions/DV5WYL6J/wills-lively-villages-1.0.1.jar"
+    },
+    {
+      "project_id": "1Rhaqoxh",
+      "size": 5430,
+      "version_id": "NfJ4pyla",
+      "url": "https://cdn.modrinth.com/data/1Rhaqoxh/versions/NfJ4pyla/settling-trader-1.0.jar"
+    },
+    {
+      "project_id": "bvQ6cHxn",
+      "size": 651934,
+      "version_id": "ufLcpWhk",
+      "url": "https://cdn.modrinth.com/data/bvQ6cHxn/versions/ufLcpWhk/partnership-fabric-mc1.21.1-v1.2.0.jar"
+    },
+    {
+      "project_id": "mkSW0fEr",
+      "size": 13415648,
+      "version_id": "iwQcSMtz",
+      "url": "https://cdn.modrinth.com/data/mkSW0fEr/versions/iwQcSMtz/village_recruits-1.0.8.93TC-231.jar"
+    },
+    {
+      "project_id": "V1hW0MTY",
+      "size": 198425,
+      "version_id": "4AEXdA9d",
+      "url": "https://cdn.modrinth.com/data/V1hW0MTY/versions/4AEXdA9d/peptics-atlas-map-1.7.4%2B26.3.jar"
+    },
+    {
+      "project_id": "681HeTaF",
+      "size": 728222,
+      "version_id": "oNLN3gUN",
+      "url": "https://cdn.modrinth.com/data/681HeTaF/versions/oNLN3gUN/brickmod-snapshot%20%2828%29%20%281%29%20%281%29.jar"
+    },
+    {
+      "project_id": "HRWfY2Uh",
+      "size": 693100,
+      "version_id": "RMV1s428",
+      "url": "https://cdn.modrinth.com/data/HRWfY2Uh/versions/RMV1s428/smallships_upgrades-forge-1.20.1-1.0.1.jar"
+    },
+    {
+      "project_id": "EurYzI8I",
+      "size": 133952,
+      "version_id": "5YCU7xvp",
+      "url": "https://cdn.modrinth.com/data/EurYzI8I/versions/5YCU7xvp/attack-on-villager-1.0.1.jar"
+    },
+    {
+      "project_id": "KI8breMU",
+      "size": 66036,
+      "version_id": "7sdQGmEq",
+      "url": "https://cdn.modrinth.com/data/KI8breMU/versions/7sdQGmEq/disable-villagers-1.4.jar"
+    },
+    {
+      "project_id": "2mGwwFHS",
+      "size": 794497,
+      "version_id": "ZTcqz6bj",
+      "url": "https://cdn.modrinth.com/data/2mGwwFHS/versions/ZTcqz6bj/Create%20Deco%20Casing%201.1.0%201.19%20Fix.jar"
+    },
+    {
+      "project_id": "q3FFq595",
+      "size": 665973,
+      "version_id": "3VApgv7w",
+      "url": "https://cdn.modrinth.com/data/q3FFq595/versions/3VApgv7w/village_bounties-1.3_26.3.jar"
+    },
+    {
+      "project_id": "QqxoD2TR",
+      "size": 147629,
+      "version_id": "ThhATFbY",
+      "url": "https://cdn.modrinth.com/data/QqxoD2TR/versions/ThhATFbY/far_reaching_villagers-fabric-26.3-3.0.0.jar"
+    },
+    {
+      "project_id": "pgkosqkt",
+      "size": 2518330,
+      "version_id": "n9jB3iHP",
+      "url": "https://cdn.modrinth.com/data/pgkosqkt/versions/n9jB3iHP/everchristmas-V1.3.jar"
+    },
+    {
+      "project_id": "SHGxMhc4",
+      "size": 1373,
+      "version_id": "aPcFsxYF",
+      "url": "https://cdn.modrinth.com/data/SHGxMhc4/versions/aPcFsxYF/sentinel-nests.zip"
+    },
+    {
+      "project_id": "22EL1NbU",
+      "size": 3565,
+      "version_id": "pHH6vUHE",
+      "url": "https://cdn.modrinth.com/data/22EL1NbU/versions/pHH6vUHE/Point_Blank_Arms_Dealer_Workstation_Recipe_MC_1.21.jar"
+    },
+    {
+      "project_id": "FdmoWQf5",
+      "size": 2016903,
+      "version_id": "QARjaa2E",
+      "url": "https://cdn.modrinth.com/data/FdmoWQf5/versions/QARjaa2E/CityMod_1.18_v.1.4.jar"
+    },
+    {
+      "project_id": "rQXMrGPv",
+      "size": 248287,
+      "version_id": "NxmQo21I",
+      "url": "https://cdn.modrinth.com/data/rQXMrGPv/versions/NxmQo21I/kabo-village-marker-1.4.0%2Bmc1.13.jar"
+    },
+    {
+      "project_id": "kl0DDo12",
+      "size": 22631,
+      "version_id": "3jrXykSS",
+      "url": "https://cdn.modrinth.com/data/kl0DDo12/versions/3jrXykSS/OP%20Jungle%20Temple.zip"
+    },
+    {
+      "project_id": "zPDxO1Zp",
+      "size": 135643,
+      "version_id": "6rgMe7jn",
+      "url": "https://cdn.modrinth.com/data/zPDxO1Zp/versions/6rgMe7jn/waila_smallships-1.3.1%2B1.20.1.jar"
+    },
+    {
+      "project_id": "xjeRNtSJ",
+      "size": 494585,
+      "version_id": "pKvG24B7",
+      "url": "https://cdn.modrinth.com/data/xjeRNtSJ/versions/pKvG24B7/qraftys-mountain-villages-5.0.jar"
+    },
+    {
+      "project_id": "yrsWKmx3",
+      "size": 3093230,
+      "version_id": "b0mYoHWu",
+      "url": "https://cdn.modrinth.com/data/yrsWKmx3/versions/b0mYoHWu/michael9r9rs-rpg-loot-modern-port-26.3.jar"
+    },
+    {
+      "project_id": "VxfSmAKu",
+      "size": 181829,
+      "version_id": "j9PQp5tA",
+      "url": "https://cdn.modrinth.com/data/VxfSmAKu/versions/j9PQp5tA/villagerunknown-innsandinnkeepers-1.1.0%2B1.21.1.jar"
+    },
+    {
+      "project_id": "qjxuNBmz",
+      "size": 7193,
+      "version_id": "nwvDz63p",
+      "url": "https://cdn.modrinth.com/data/qjxuNBmz/versions/nwvDz63p/cwatlas-1.0.jar"
+    },
+    {
+      "project_id": "OGqa6pMX",
+      "size": 4665961,
+      "version_id": "Vpv2GWr7",
+      "url": "https://cdn.modrinth.com/data/OGqa6pMX/versions/Vpv2GWr7/forgotten_civilizations-1.0.2-forge-1.20.1.jar"
+    },
+    {
+      "project_id": "la7cqSoI",
+      "size": 378955,
+      "version_id": "OJxk4NJb",
+      "url": "https://cdn.modrinth.com/data/la7cqSoI/versions/OJxk4NJb/DND_Origins_v1.1.2.zip"
+    },
+    {
+      "project_id": "XCALektU",
+      "size": 11682,
+      "version_id": "1sO81ram",
+      "url": "https://cdn.modrinth.com/data/XCALektU/versions/1sO81ram/aero_ship_buoyancy-1.4.0.jar"
+    },
+    {
+      "project_id": "GTU9jv9k",
+      "size": 296505,
+      "version_id": "JpqqysUN",
+      "url": "https://cdn.modrinth.com/data/GTU9jv9k/versions/JpqqysUN/blocks_of_ruins-1.0.1-forge-1.20.1.jar"
+    },
+    {
+      "project_id": "F1N2M1H5",
+      "size": 602380,
+      "version_id": "I0Aq1tnM",
+      "url": "https://cdn.modrinth.com/data/F1N2M1H5/versions/I0Aq1tnM/climbingclaws-1.3.0-forge-mc1.21.1.jar"
+    },
+    {
+      "project_id": "Rl5nnsUI",
+      "size": 61208,
+      "version_id": "Ht5m5G6q",
+      "url": "https://cdn.modrinth.com/data/Rl5nnsUI/versions/Ht5m5G6q/berezkas_castle-1.0.1-fix-forge-1.20.1.jar"
+    },
+    {
+      "project_id": "3m1bhgSB",
+      "size": 3588554,
+      "version_id": "cFCRNVO0",
+      "url": "https://cdn.modrinth.com/data/3m1bhgSB/versions/cFCRNVO0/end-unleashed-beta-1.4.jar"
+    },
+    {
+      "project_id": "yPSGGdFc",
+      "size": 13801691,
+      "version_id": "dhpcVKqV",
+      "url": "https://cdn.modrinth.com/data/yPSGGdFc/versions/dhpcVKqV/tranquil_accessories_fabric-1.0.1.jar"
+    },
+    {
+      "project_id": "o0IrxVT5",
+      "size": 636631,
+      "version_id": "rrBVmonh",
+      "url": "https://cdn.modrinth.com/data/o0IrxVT5/versions/rrBVmonh/aeroshipsaver-1.1.0.jar"
+    },
+    {
+      "project_id": "u8TTIGvK",
+      "size": 483517,
+      "version_id": "TIlAqQdI",
+      "url": "https://cdn.modrinth.com/data/u8TTIGvK/versions/TIlAqQdI/infinitybag-1.20.1-V1.0.0.jar"
+    },
+    {
+      "project_id": "y1uF3Urp",
+      "size": 26031,
+      "version_id": "gJG2GoMo",
+      "url": "https://cdn.modrinth.com/data/y1uF3Urp/versions/gJG2GoMo/Tiny_Workers_v26.3.zip"
+    },
+    {
+      "project_id": "9mvRwOox",
+      "size": 6409334,
+      "version_id": "opaOWmAS",
+      "url": "https://cdn.modrinth.com/data/9mvRwOox/versions/opaOWmAS/DesertUpdate-1.20.1.jar"
+    },
+    {
+      "project_id": "QQ4KrMAG",
+      "size": 4506,
+      "version_id": "GnkwIYS0",
+      "url": "https://cdn.modrinth.com/data/QQ4KrMAG/versions/GnkwIYS0/1_irradium-begone%21-1.1.0.jar"
+    },
+    {
+      "project_id": "FTMmZijb",
+      "size": 44857,
+      "version_id": "CTSUS8em",
+      "url": "https://cdn.modrinth.com/data/FTMmZijb/versions/CTSUS8em/WASD%20Moar%20Rings%20V3.8.9%20MC_26.4.zip"
+    },
+    {
+      "project_id": "NibiuFY6",
+      "size": 292113,
+      "version_id": "7LaZAXoo",
+      "url": "https://cdn.modrinth.com/data/NibiuFY6/versions/7LaZAXoo/x-bar-theory-1.1.0.jar"
+    },
+    {
+      "project_id": "9gW5HNqx",
+      "size": 35383,
+      "version_id": "UhsoM1VL",
+      "url": "https://cdn.modrinth.com/data/9gW5HNqx/versions/UhsoM1VL/cinematicbuildings-neoforge-1.21.11-0.1.1.jar"
+    },
+    {
+      "project_id": "SQyfTfcC",
+      "size": 2707907,
+      "version_id": "hyrie9se",
+      "url": "https://cdn.modrinth.com/data/SQyfTfcC/versions/hyrie9se/ethereal_resonators-1.21.11-26.5.jar"
+    },
+    {
+      "project_id": "2aj2Sjlo",
+      "size": 10393220,
+      "version_id": "A7E0G7OY",
+      "url": "https://cdn.modrinth.com/data/2aj2Sjlo/versions/A7E0G7OY/ancient_temples-2.2.1-forge-1.20.1.jar"
+    },
+    {
+      "project_id": "uRx8mBXV",
+      "size": 97328,
+      "version_id": "pNxBxmCJ",
+      "url": "https://cdn.modrinth.com/data/uRx8mBXV/versions/pNxBxmCJ/fragile-pots-1.0.jar"
+    },
+    {
+      "project_id": "kQp97k0m",
+      "size": 312032,
+      "version_id": "DyNvRj7J",
+      "url": "https://cdn.modrinth.com/data/kQp97k0m/versions/DyNvRj7J/cvsengineering-1.4.0.68.jar"
+    },
+    {
+      "project_id": "lXxpEANx",
+      "size": 3502625,
+      "version_id": "tsFK1aRG",
+      "url": "https://cdn.modrinth.com/data/lXxpEANx/versions/tsFK1aRG/new_structures-1.6.1.1-neoforge-1.21.1.jar"
+    },
+    {
+      "project_id": "Xj5CwacZ",
+      "size": 1654887,
+      "version_id": "btMcKRj4",
+      "url": "https://cdn.modrinth.com/data/Xj5CwacZ/versions/btMcKRj4/redstone-golem-1.0.3.jar"
+    },
+    {
+      "project_id": "AYyxFbVP",
+      "size": 457388,
+      "version_id": "SOljmXnS",
+      "url": "https://cdn.modrinth.com/data/AYyxFbVP/versions/SOljmXnS/its_all_doors_forge_new_years-2.0-forge-1.20.1.jar"
+    },
+    {
+      "project_id": "OajOZwgD",
+      "size": 135987,
+      "version_id": "zKx9P0ne",
+      "url": "https://cdn.modrinth.com/data/OajOZwgD/versions/zKx9P0ne/lostradar-1.21-2.0.0.jar"
+    },
+    {
+      "project_id": "j5VIEwNZ",
+      "size": 132759,
+      "version_id": "tmBN3gYK",
+      "url": "https://cdn.modrinth.com/data/j5VIEwNZ/versions/tmBN3gYK/Ruins%20Enemies%20-%20Undertale%20Cobblemon.zip"
+    },
+    {
+      "project_id": "dhSjuScr",
+      "size": 10451,
+      "version_id": "emz8ybe3",
+      "url": "https://cdn.modrinth.com/data/dhSjuScr/versions/emz8ybe3/wooltemples-1.0.3.jar"
+    },
+    {
+      "project_id": "tBWxpkIq",
+      "size": 179274,
+      "version_id": "BNtj6MlE",
+      "url": "https://cdn.modrinth.com/data/tBWxpkIq/versions/BNtj6MlE/castleedit-1.0.2.jar"
+    },
+    {
+      "project_id": "j1CKh5Qu",
+      "size": 3921039,
+      "version_id": "RluOA80M",
+      "url": "https://cdn.modrinth.com/data/j1CKh5Qu/versions/RluOA80M/jewish_mod-2.0.0-neoforge-1.21.8.jar"
+    },
+    {
+      "project_id": "sY6xTHfT",
+      "size": 199630,
+      "version_id": "GGph7VUF",
+      "url": "https://cdn.modrinth.com/data/sY6xTHfT/versions/GGph7VUF/the_forgotten_amulet-1.0.0-neoforge-1.21.1.jar"
+    },
+    {
+      "project_id": "VGT430E1",
+      "size": 121186,
+      "version_id": "iKgZ8qca",
+      "url": "https://cdn.modrinth.com/data/VGT430E1/versions/iKgZ8qca/BKXs-Bananas-2.0.0.jar"
+    },
+    {
+      "project_id": "6L6nWg5X",
+      "size": 7007,
+      "version_id": "p6KLUNf5",
+      "url": "https://cdn.modrinth.com/data/6L6nWg5X/versions/p6KLUNf5/zombie-proof-doors-by-meenimc-v1.48.1.jar"
+    },
+    {
+      "project_id": "h5AmQqbL",
+      "size": 2357504,
+      "version_id": "pzs0LENf",
+      "url": "https://cdn.modrinth.com/data/h5AmQqbL/versions/pzs0LENf/Boss%20Checklist%20-%20Camps.%20Casltes.%20Carriages.%20Compatibility%201.20.1%201.0.1%20Forge%20%26%20NeoForge.jar"
+    },
+    {
+      "project_id": "Jr5QLxTa",
+      "size": 1610836,
+      "version_id": "GvWhsonN",
+      "url": "https://cdn.modrinth.com/data/Jr5QLxTa/versions/GvWhsonN/powers_of_destruction_0.1.1.jar"
+    },
+    {
+      "project_id": "lr0gX2RY",
+      "size": 1691856,
+      "version_id": "Mdfyu4HT",
+      "url": "https://cdn.modrinth.com/data/lr0gX2RY/versions/Mdfyu4HT/replaceblock-2.0.0.jar"
+    },
+    {
+      "project_id": "2ysvAiO2",
+      "size": 28464,
+      "version_id": "Iq2rff5b",
+      "url": "https://cdn.modrinth.com/data/2ysvAiO2/versions/Iq2rff5b/omikuji-1.0.0%2Bfabric-26.1.jar"
+    },
+    {
+      "project_id": "d0vQRMri",
+      "size": 465304,
+      "version_id": "DqD9JnP2",
+      "url": "https://cdn.modrinth.com/data/d0vQRMri/versions/DqD9JnP2/Boss%20Checklist%20-%20Keebsz%27s%20Battle%20Towers%20Compatibility%201.20.1%201.0.0%20Fabric%20%26%20Quilt.jar"
+    },
+    {
+      "project_id": "pHtUgxED",
+      "size": 7563960,
+      "version_id": "tJYi4UMS",
+      "url": "https://cdn.modrinth.com/data/pHtUgxED/versions/tJYi4UMS/Geomancy-0.2.7-1.20.1.jar"
+    },
+    {
+      "project_id": "ipPcxTnH",
+      "size": 4337132,
+      "version_id": "TH7fUaio",
+      "url": "https://cdn.modrinth.com/data/ipPcxTnH/versions/TH7fUaio/siegeworks-fabric-0.1.0-beta.12%2B1.21.1.jar"
+    },
+    {
+      "project_id": "a4KehomD",
+      "size": 151581,
+      "version_id": "WqsRJn5z",
+      "url": "https://cdn.modrinth.com/data/a4KehomD/versions/WqsRJn5z/dungeons-enchantments-data.zip"
+    },
+    {
+      "project_id": "zCDyvfZI",
+      "size": 582266,
+      "version_id": "O5EbnDXX",
+      "url": "https://cdn.modrinth.com/data/zCDyvfZI/versions/O5EbnDXX/neovillagersdesigner-1.1.19-1.21.1.jar"
+    },
+    {
+      "project_id": "in96P7r7",
+      "size": 16835386,
+      "version_id": "VL413qrE",
+      "url": "https://cdn.modrinth.com/data/in96P7r7/versions/VL413qrE/imperial-mod-1.0.0.jar"
+    },
+    {
+      "project_id": "EgCLV9ig",
+      "size": 30602851,
+      "version_id": "Fbr0ww70",
+      "url": "https://cdn.modrinth.com/data/EgCLV9ig/versions/Fbr0ww70/EVA_BOTH_DATA_AND_ASSETS.zip"
+    },
+    {
+      "project_id": "aftjWrHP",
+      "size": 92194,
+      "version_id": "E3p3dwHT",
+      "url": "https://cdn.modrinth.com/data/aftjWrHP/versions/E3p3dwHT/marker_tower_builder_v3.1.0.jar"
+    },
+    {
+      "project_id": "7X82Hpdh",
+      "size": 153315,
+      "version_id": "a6mMpwrE",
+      "url": "https://cdn.modrinth.com/data/7X82Hpdh/versions/a6mMpwrE/diamond_building-v2.0.0.jar"
+    },
+    {
+      "project_id": "7Oh2R8ev",
+      "size": 239473,
+      "version_id": "BqjljbEs",
+      "url": "https://cdn.modrinth.com/data/7Oh2R8ev/versions/BqjljbEs/Skyblock-StructureV_26_4.zip"
+    },
+    {
+      "project_id": "Yrnl0xxO",
+      "size": 725568,
+      "version_id": "AiPA2cR0",
+      "url": "https://cdn.modrinth.com/data/Yrnl0xxO/versions/AiPA2cR0/rotten_planks_and_logs-1.21.1-neoforge-1.1.1.jar"
+    },
+    {
+      "project_id": "MlieYSHI",
+      "size": 308580,
+      "version_id": "oLejNdEa",
+      "url": "https://cdn.modrinth.com/data/MlieYSHI/versions/oLejNdEa/learnbyanalogy-0.1.1.jar"
+    },
+    {
+      "project_id": "rVHWxJAT",
+      "size": 60154,
+      "version_id": "yoTjik1v",
+      "url": "https://cdn.modrinth.com/data/rVHWxJAT/versions/yoTjik1v/Dungeons-Artifacts-v1.3-26.3%2B.zip"
+    },
+    {
+      "project_id": "yqA61AFU",
+      "size": 410632,
+      "version_id": "7cbnhv9h",
+      "url": "https://cdn.modrinth.com/data/yqA61AFU/versions/7cbnhv9h/mr_chibismmo_dungeons-1.21.5.1.jar"
+    },
+    {
+      "project_id": "Fpycjqam",
+      "size": 140868,
+      "version_id": "eayt78iI",
+      "url": "https://cdn.modrinth.com/data/Fpycjqam/versions/eayt78iI/all_about_castles-0.0.4.jar"
+    },
+    {
+      "project_id": "PlyTp95n",
+      "size": 56234,
+      "version_id": "ezikBYfs",
+      "url": "https://cdn.modrinth.com/data/PlyTp95n/versions/ezikBYfs/osha-1.1.0%2B1.21.1-fabric.jar"
+    },
+    {
+      "project_id": "JQ4geQ2t",
+      "size": 131264,
+      "version_id": "cCcx3iFj",
+      "url": "https://cdn.modrinth.com/data/JQ4geQ2t/versions/cCcx3iFj/the_towers-2.1.3.jar"
+    },
+    {
+      "project_id": "cjoAHTFP",
+      "size": 802094,
+      "version_id": "WfyUghSF",
+      "url": "https://cdn.modrinth.com/data/cjoAHTFP/versions/WfyUghSF/RuCraft%200.0.20a.jar"
+    },
+    {
+      "project_id": "vwdcxZlp",
+      "size": 1911751,
+      "version_id": "5GdV4VuZ",
+      "url": "https://cdn.modrinth.com/data/vwdcxZlp/versions/5GdV4VuZ/ruins-of-the-past-1.5.1.jar"
+    },
+    {
+      "project_id": "Jess54DT",
+      "size": 883040,
+      "version_id": "oc50a78i",
+      "url": "https://cdn.modrinth.com/data/Jess54DT/versions/oc50a78i/tnt-logic-debris-and-realistic-explosions-neoforge-26.3-2.0.2.jar"
+    },
+    {
+      "project_id": "KJ5K4heB",
+      "size": 192436,
+      "version_id": "Uc0oAEpI",
+      "url": "https://cdn.modrinth.com/data/KJ5K4heB/versions/Uc0oAEpI/Towers%20of%20the%20Wild%20Modded%20-%20Extra%20Towers%20%28Wraith%20Waystones%20Compatibility%29%201.20.1%20-%201.21%28.1%29%201.0.8.zip"
+    },
+    {
+      "project_id": "qKpvvhMQ",
+      "size": 77102,
+      "version_id": "Ba4Zh9gU",
+      "url": "https://cdn.modrinth.com/data/qKpvvhMQ/versions/Ba4Zh9gU/the_middle_ages-1.0.0-forge-1.20.1.jar"
+    },
+    {
+      "project_id": "XRDoUpwq",
+      "size": 811153,
+      "version_id": "ygSDJajt",
+      "url": "https://cdn.modrinth.com/data/XRDoUpwq/versions/ygSDJajt/cronotia_mod-1.0.2.jar"
+    },
+    {
+      "project_id": "87v57ZT7",
+      "size": 5083661,
+      "version_id": "86w9UDyK",
+      "url": "https://cdn.modrinth.com/data/87v57ZT7/versions/86w9UDyK/abyssal-descent-1.13.12.jar"
+    },
+    {
+      "project_id": "71mAXThg",
+      "size": 28913,
+      "version_id": "OozDMEA5",
+      "url": "https://cdn.modrinth.com/data/71mAXThg/versions/OozDMEA5/VC-1.20.1-V1.1.zip"
+    },
+    {
+      "project_id": "RyC6Ujgf",
+      "size": 1547412,
+      "version_id": "Y17Gt2Pk",
+      "url": "https://cdn.modrinth.com/data/RyC6Ujgf/versions/Y17Gt2Pk/qrazy_target_dummy_1.3.0.zip"
+    },
+    {
+      "project_id": "Q9qCpapj",
+      "size": 64404,
+      "version_id": "nwRf25K6",
+      "url": "https://cdn.modrinth.com/data/Q9qCpapj/versions/nwRf25K6/enchantment-dungeons_1.5.4%2B26.3.zip"
+    },
+    {
+      "project_id": "U0fBWqO3",
+      "size": 2570313,
+      "version_id": "y7Ll7X1Y",
+      "url": "https://cdn.modrinth.com/data/U0fBWqO3/versions/y7Ll7X1Y/currents_of_trade-1.1.0%2Bneoforge-1.21.1.jar"
+    },
+    {
+      "project_id": "N5vxY99B",
+      "size": 1267,
+      "version_id": "Ynoak5zN",
+      "url": "https://cdn.modrinth.com/data/N5vxY99B/versions/Ynoak5zN/limitup%28-2031~2031%29_for1.17%2B.zip"
+    },
+    {
+      "project_id": "2mdvinI3",
+      "size": 232233,
+      "version_id": "qh5NhE11",
+      "url": "https://cdn.modrinth.com/data/2mdvinI3/versions/qh5NhE11/prehistorica-1.0.0-forge-1.20.1.jar"
+    },
+    {
+      "project_id": "Ky9wDBt3",
+      "size": 8637533,
+      "version_id": "rBzs87NJ",
+      "url": "https://cdn.modrinth.com/data/Ky9wDBt3/versions/rBzs87NJ/firealarm-7.1%282%29.jar"
+    },
+    {
+      "project_id": "eCMWgYEC",
+      "size": 408276,
+      "version_id": "RX8z8wBR",
+      "url": "https://cdn.modrinth.com/data/eCMWgYEC/versions/RX8z8wBR/nlyb_looting_and_exploration-1.0.2.jar"
+    },
+    {
+      "project_id": "DU8F8AsV",
+      "size": 27680,
+      "version_id": "kZk1HGbY",
+      "url": "https://cdn.modrinth.com/data/DU8F8AsV/versions/kZk1HGbY/NoGrief%201.20.1-1.0.1.jar"
+    },
+    {
+      "project_id": "LN9eg0Rh",
+      "size": 195439,
+      "version_id": "OZyBxjgZ",
+      "url": "https://cdn.modrinth.com/data/LN9eg0Rh/versions/OZyBxjgZ/instant_structure-fabric-26.3-1.0.1.jar"
+    },
+    {
+      "project_id": "RjvUDxZ4",
+      "size": 171151,
+      "version_id": "CkGvJNfw",
+      "url": "https://cdn.modrinth.com/data/RjvUDxZ4/versions/CkGvJNfw/pirate_mod-1.0.0.jar"
+    },
+    {
+      "project_id": "HUkIqx2s",
+      "size": 1393385,
+      "version_id": "nf0iIueB",
+      "url": "https://cdn.modrinth.com/data/HUkIqx2s/versions/nf0iIueB/sbt-1.0.0-neoforge-1.21.1.jar"
+    },
+    {
+      "project_id": "C2QVTUYf",
+      "size": 11869,
+      "version_id": "eZyuTn5k",
+      "url": "https://cdn.modrinth.com/data/C2QVTUYf/versions/eZyuTn5k/MirWErope-neoforge-1.21.1-1.0.0.jar"
+    },
+    {
+      "project_id": "NQPDs5FI",
+      "size": 332708,
+      "version_id": "s2nIIvbe",
+      "url": "https://cdn.modrinth.com/data/NQPDs5FI/versions/s2nIIvbe/assortedcontainers-fabric-1.21.1-21.1.0.0.jar"
+    },
+    {
+      "project_id": "e2WYQFyd",
+      "size": 83077,
+      "version_id": "KMneIXtu",
+      "url": "https://cdn.modrinth.com/data/e2WYQFyd/versions/KMneIXtu/BBB_Allinav-1.1.0.0nf.jar"
+    },
+    {
+      "project_id": "L78iJgD6",
+      "size": 883764,
+      "version_id": "osmqGzVa",
+      "url": "https://cdn.modrinth.com/data/L78iJgD6/versions/osmqGzVa/WayfarersWonders-1.0.1-mc1.21.1.zip"
+    },
+    {
+      "project_id": "o3es5a0R",
+      "size": 361489,
+      "version_id": "Vi62r0f5",
+      "url": "https://cdn.modrinth.com/data/o3es5a0R/versions/Vi62r0f5/awesomedungeonocean-datapack-26.2-4.0.1.zip"
+    },
+    {
+      "project_id": "jgzUudL3",
+      "size": 265360,
+      "version_id": "8tNzJcsC",
+      "url": "https://cdn.modrinth.com/data/jgzUudL3/versions/8tNzJcsC/AppleTomaTos%20Custom%20Enchants%20v2.zip"
+    },
+    {
+      "project_id": "HTx1OEFX",
+      "size": 102254,
+      "version_id": "JyjLg1rW",
+      "url": "https://cdn.modrinth.com/data/HTx1OEFX/versions/JyjLg1rW/cs_towers-0.2.0-neoforge_1.21.x.jar"
+    },
+    {
+      "project_id": "VhNUN5Tl",
+      "size": 8321693,
+      "version_id": "YMkcryGS",
+      "url": "https://cdn.modrinth.com/data/VhNUN5Tl/versions/1.1.0a/cryonic-1.1.0.jar"
+    },
+    {
+      "project_id": "mURoWBbI",
+      "size": 3292623,
+      "version_id": "ibCJEu2I",
+      "url": "https://cdn.modrinth.com/data/mURoWBbI/versions/ibCJEu2I/struttura-0.0.10-mc-1.21.11.jar"
+    },
+    {
+      "project_id": "O9DSnxX0",
+      "size": 53945,
+      "version_id": "tJT8aMhh",
+      "url": "https://cdn.modrinth.com/data/O9DSnxX0/versions/tJT8aMhh/EndShipD.zip"
+    },
+    {
+      "project_id": "oljSemRT",
+      "size": 13823077,
+      "version_id": "2NMNeM5r",
+      "url": "https://cdn.modrinth.com/data/oljSemRT/versions/2NMNeM5r/yo_trash-1.0.1.jar"
+    },
+    {
+      "project_id": "ArXCfFbX",
+      "size": 2100,
+      "version_id": "12Ds3GPl",
+      "url": "https://cdn.modrinth.com/data/ArXCfFbX/versions/12Ds3GPl/DimensionalDungeonSpawns2.zip"
+    },
+    {
+      "project_id": "JtssGl2v",
+      "size": 31616,
+      "version_id": "kA8Vlwl5",
+      "url": "https://cdn.modrinth.com/data/JtssGl2v/versions/kA8Vlwl5/Minecraft%20Dungeons%20Paintings%20DP.zip"
+    },
+    {
+      "project_id": "rkVBLt9K",
+      "size": 48024,
+      "version_id": "mg8BEEan",
+      "url": "https://cdn.modrinth.com/data/rkVBLt9K/versions/mg8BEEan/ruins_locator1.21.5.zip"
+    },
+    {
+      "project_id": "k3wMVhC6",
+      "size": 24139,
+      "version_id": "bcB0GhCK",
+      "url": "https://cdn.modrinth.com/data/k3wMVhC6/versions/bcB0GhCK/framesnextgen-0.1.0-1.20.2.jar"
+    },
+    {
+      "project_id": "353rpo7n",
+      "size": 240852,
+      "version_id": "KTrZDAsH",
+      "url": "https://cdn.modrinth.com/data/353rpo7n/versions/KTrZDAsH/project_tiger-0.0.3-neoforge-1.21.1.jar"
+    },
+    {
+      "project_id": "x14JQCXO",
+      "size": 107812,
+      "version_id": "Gw35RIsb",
+      "url": "https://cdn.modrinth.com/data/x14JQCXO/versions/Gw35RIsb/The%20stonecutter%20has%20logic.zip"
+    },
+    {
+      "project_id": "JZFeXuqE",
+      "size": 82622,
+      "version_id": "w69uW9tj",
+      "url": "https://cdn.modrinth.com/data/JZFeXuqE/versions/w69uW9tj/lookkey-2.0-neoforge-1.21.1.jar"
+    },
+    {
+      "project_id": "p754lxM8",
+      "size": 845010,
+      "version_id": "Fx02eRjm",
+      "url": "https://cdn.modrinth.com/data/p754lxM8/versions/Fx02eRjm/jankcraft-1.0.5.jar"
+    },
+    {
+      "project_id": "ZT6VCaFe",
+      "size": 452524,
+      "version_id": "G3jNmPQS",
+      "url": "https://cdn.modrinth.com/data/ZT6VCaFe/versions/G3jNmPQS/echo_relics-0.2.1.jar"
+    },
+    {
+      "project_id": "ZgFtrsv7",
+      "size": 204627,
+      "version_id": "tQUD6ysT",
+      "url": "https://cdn.modrinth.com/data/ZgFtrsv7/versions/tQUD6ysT/more_maps_ressourcepack.26.2.zip"
+    },
+    {
+      "project_id": "Vglaml9v",
+      "size": 6997,
+      "version_id": "njf8h9Zv",
+      "url": "https://cdn.modrinth.com/data/Vglaml9v/versions/njf8h9Zv/hammer_of_gravity.zip"
+    },
+    {
+      "project_id": "us3oA5ff",
+      "size": 27765,
+      "version_id": "7izZrH0j",
+      "url": "https://cdn.modrinth.com/data/us3oA5ff/versions/7izZrH0j/music-mayhem-1.0.0.0.0.0.jar"
+    },
+    {
+      "project_id": "1ao0nXHy",
+      "size": 300393,
+      "version_id": "2LvtyWkn",
+      "url": "https://cdn.modrinth.com/data/1ao0nXHy/versions/2LvtyWkn/tower-defense-1.8.0.jar"
+    },
+    {
+      "project_id": "OkHk8huM",
+      "size": 900091,
+      "version_id": "WCFqiwxu",
+      "url": "https://cdn.modrinth.com/data/OkHk8huM/versions/WCFqiwxu/Utilities%20v0.0661a.zip"
+    },
+    {
+      "project_id": "TTOYVPxV",
+      "size": 82770,
+      "version_id": "YtInekNv",
+      "url": "https://cdn.modrinth.com/data/TTOYVPxV/versions/YtInekNv/goosemod-1.0.0.jar"
+    },
+    {
+      "project_id": "gTWltp8o",
+      "size": 529690,
+      "version_id": "zy4pjaDo",
+      "url": "https://cdn.modrinth.com/data/gTWltp8o/versions/zy4pjaDo/worlddegrade-1.4.1.jar"
+    },
+    {
+      "project_id": "b89o5oW2",
+      "size": 454086,
+      "version_id": "7jtlLkXh",
+      "url": "https://cdn.modrinth.com/data/b89o5oW2/versions/7jtlLkXh/DerelictDungeons%20v1.3%20for%20MC1.21.zip"
+    },
+    {
+      "project_id": "jxRFbJq9",
+      "size": 522470,
+      "version_id": "Eoyk9FGL",
+      "url": "https://cdn.modrinth.com/data/jxRFbJq9/versions/Eoyk9FGL/cake-tower-hud-plus-8.4.4.jar"
+    },
+    {
+      "project_id": "cz1JxGx8",
+      "size": 178155,
+      "version_id": "KnWcI4t9",
+      "url": "https://cdn.modrinth.com/data/cz1JxGx8/versions/KnWcI4t9/viola-1.0.0.jar"
+    },
+    {
+      "project_id": "fzkRoxTT",
+      "size": 16155505,
+      "version_id": "hwuHHm6H",
+      "url": "https://cdn.modrinth.com/data/fzkRoxTT/versions/hwuHHm6H/the-forgotten-echoes-1.0.0.jar"
+    },
+    {
+      "project_id": "4ti2KPb7",
+      "size": 75080,
+      "version_id": "hNgMXJb5",
+      "url": "https://cdn.modrinth.com/data/4ti2KPb7/versions/hNgMXJb5/enchantment-dungeons-extra_2.1.1%2B26.3.zip"
+    },
+    {
+      "project_id": "Hsg6Je3T",
+      "size": 190509,
+      "version_id": "SWY5wGV4",
+      "url": "https://cdn.modrinth.com/data/Hsg6Je3T/versions/SWY5wGV4/minecrafttop4ik-building-blocks-1-18-2.jar"
+    },
+    {
+      "project_id": "AQrx5WdO",
+      "size": 8256,
+      "version_id": "cFEH5NaM",
+      "url": "https://cdn.modrinth.com/data/AQrx5WdO/versions/cFEH5NaM/masterpieces_datapack.zip"
+    },
+    {
+      "project_id": "Bo3YANKG",
+      "size": 19013236,
+      "version_id": "DJxI98W0",
+      "url": "https://cdn.modrinth.com/data/Bo3YANKG/versions/DJxI98W0/Horizons%20Legends%201.21.10-115.zip"
+    },
+    {
+      "project_id": "kLhI0uUD",
+      "size": 131131,
+      "version_id": "w7pqU54N",
+      "url": "https://cdn.modrinth.com/data/kLhI0uUD/versions/w7pqU54N/bedrockextension-1.5-neoforge-26.1.2.jar"
+    },
+    {
+      "project_id": "jlKc1JuP",
+      "size": 28225,
+      "version_id": "k0w2sXKb",
+      "url": "https://cdn.modrinth.com/data/jlKc1JuP/versions/k0w2sXKb/structurelift-1.0.0.jar"
+    },
+    {
+      "project_id": "CeGJhqXV",
+      "size": 58009,
+      "version_id": "WT3Fsg2w",
+      "url": "https://cdn.modrinth.com/data/CeGJhqXV/versions/WT3Fsg2w/axolotlarmor-1.0.0.jar"
+    },
+    {
+      "project_id": "Zsku6msE",
+      "size": 6039,
+      "version_id": "8aEG8AlK",
+      "url": "https://cdn.modrinth.com/data/Zsku6msE/versions/8aEG8AlK/the_ancient_ruins-0.1-datapack-1.21.4.zip"
+    },
+    {
+      "project_id": "I0wGJrMx",
+      "size": 80354,
+      "version_id": "pvcdYvFO",
+      "url": "https://cdn.modrinth.com/data/I0wGJrMx/versions/pvcdYvFO/kus_missions-1.0.0-neoforge-26.1.2.jar"
+    },
+    {
+      "project_id": "dTntmeg3",
+      "size": 511828,
+      "version_id": "fVRNrV7R",
+      "url": "https://cdn.modrinth.com/data/dTntmeg3/versions/fVRNrV7R/RandomTranslations-1.0.0.jar"
+    },
+    {
+      "project_id": "WytIi7z8",
+      "size": 210986,
+      "version_id": "1d6MuC5x",
+      "url": "https://cdn.modrinth.com/data/WytIi7z8/versions/1d6MuC5x/architectblock-1.21.4.jar"
+    },
+    {
+      "project_id": "vzBmOKER",
+      "size": 18220,
+      "version_id": "UTz48DdR",
+      "url": "https://cdn.modrinth.com/data/vzBmOKER/versions/UTz48DdR/Dungeons-2-Talismans-v1.0-26.3%2B.zip"
+    },
+    {
+      "project_id": "aIpTDlFE",
+      "size": 36011,
+      "version_id": "AklHvCde",
+      "url": "https://cdn.modrinth.com/data/aIpTDlFE/versions/AklHvCde/bedrockRuins-1.0.0-neoforge-1.21.4.jar"
+    },
+    {
+      "project_id": "QkDv1keU",
+      "size": 76840,
+      "version_id": "QJQFJR85",
+      "url": "https://cdn.modrinth.com/data/QkDv1keU/versions/QJQFJR85/war_ruins-6.0.0-neoforge-26.1.2.jar"
+    },
+    {
+      "project_id": "8A6Lr0l4",
+      "size": 4358112,
+      "version_id": "Mhn2vWTB",
+      "url": "https://cdn.modrinth.com/data/8A6Lr0l4/versions/Mhn2vWTB/discover-1.10.1.jar"
+    },
+    {
+      "project_id": "43PLsKG8",
+      "size": 152191,
+      "version_id": "LmGGs17B",
+      "url": "https://cdn.modrinth.com/data/43PLsKG8/versions/LmGGs17B/vinaigrette_dungeons.zip"
+    },
+    {
+      "project_id": "LaxZaQD4",
+      "size": 1125,
+      "version_id": "1Zskp8tS",
+      "url": "https://cdn.modrinth.com/data/LaxZaQD4/versions/1Zskp8tS/HarderCraftableElytras.zip"
+    },
+    {
+      "project_id": "GyQaxZNL",
+      "size": 2821,
+      "version_id": "BOqPBAMx",
+      "url": "https://cdn.modrinth.com/data/GyQaxZNL/versions/BOqPBAMx/dnt_x_modded_elytra_wax_wings_fix.zip"
+    },
+    {
+      "project_id": "nInYmwo5",
+      "size": 88938,
+      "version_id": "yrs3060p",
+      "url": "https://cdn.modrinth.com/data/nInYmwo5/versions/yrs3060p/CubenND%20More%20Interactions%20Block.zip"
+    },
+    {
+      "project_id": "wfcft2GK",
+      "size": 17223,
+      "version_id": "N1040xM0",
+      "url": "https://cdn.modrinth.com/data/wfcft2GK/versions/N1040xM0/dungeons-fishing-rod_v1.2_MC26.3.zip"
+    },
+    {
+      "project_id": "y1xKCBDC",
+      "size": 87607,
+      "version_id": "8oF3q5ca",
+      "url": "https://cdn.modrinth.com/data/y1xKCBDC/versions/8oF3q5ca/The%20Grain%20Expanse.jar"
+    },
+    {
+      "project_id": "EqZEstTO",
+      "size": 101106,
+      "version_id": "5wxRpdgB",
+      "url": "https://cdn.modrinth.com/data/EqZEstTO/versions/5wxRpdgB/mcd_d_nether_fix.zip"
+    },
+    {
+      "project_id": "Lg37dad1",
+      "size": 6684,
+      "version_id": "2WM2T9Sx",
+      "url": "https://cdn.modrinth.com/data/Lg37dad1/versions/2WM2T9Sx/overspecific-optimizations.zip"
+    },
+    {
+      "project_id": "OkXB17Le",
+      "size": 1821,
+      "version_id": "usFFAzjJ",
+      "url": "https://cdn.modrinth.com/data/OkXB17Le/versions/usFFAzjJ/Aether%20noDungeons.zip"
+    },
+    {
+      "project_id": "XHYn9myB",
+      "size": 12723,
+      "version_id": "FVst0aqG",
+      "url": "https://cdn.modrinth.com/data/XHYn9myB/versions/FVst0aqG/1.21-26.3-noworldgen-shrines-v1.5.zip"
+    },
+    {
+      "project_id": "PycPvCD8",
+      "size": 2329,
+      "version_id": "8MYu03Lr",
+      "url": "https://cdn.modrinth.com/data/PycPvCD8/versions/8MYu03Lr/spawn_aquamirae_biome_fix.zip"
+    },
+    {
+      "project_id": "PrgcMuHU",
+      "size": 222212,
+      "version_id": "pkRD90FA",
+      "url": "https://cdn.modrinth.com/data/PrgcMuHU/versions/pkRD90FA/N%C3%ADvel%20Do%20Mar.zip"
+    },
+    {
+      "project_id": "U0lXYCKm",
+      "size": 530,
+      "version_id": "V58AE4OQ",
+      "url": "https://cdn.modrinth.com/data/U0lXYCKm/versions/V58AE4OQ/No_Amethyst_Geodes_26.3.zip"
+    }
+  ]
+}

@@ -1,0 +1,398 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "input_catalog": ".tools\\nexus-source-research\\standalone-native-input\\catalog.json",
+  "input_catalog_sha256": "060c5fdd33b0f5972f3508d36226c35f593692f9c2c0a8cb10238db8e322fd29",
+  "input_source_count": 19,
+  "installed_catalog": "server\\config\\govnoshevanie2\\nexus-import\\catalog.json",
+  "installed_catalog_sha256": "b5c6ee7b1458b511f2fe7dc4c17a0be129e2da1bf0b55ce09b1a60bb5eef1aec",
+  "installed_project_count": 827,
+  "duplicate_source_projects_removed": 0,
+  "native_audit": {
+    "material_analogs_enabled": true,
+    "codec_accepted_source_count": 17,
+    "codec_accepted_feature_count": 12,
+    "codec_accepted_structure_count": 99,
+    "assigned_role_accepted_source_count": 0,
+    "rejection_count": 284,
+    "published_server_registries": false,
+    "physical_placement": "not_checked",
+    "server_registry_access_identity_unchanged": true,
+    "server_registry_ids_and_counts_unchanged": true,
+    "server_registry_version_unchanged": true,
+    "registry_before": {
+      "registry_count": 147,
+      "entry_count": 9486,
+      "sha256": "c836bd6846a4a1a68224fd37472d43cdc95e3c2adf82ef8ab17e37b82c0cc2e5"
+    },
+    "registry_after": {
+      "registry_count": 147,
+      "entry_count": 9486,
+      "sha256": "c836bd6846a4a1a68224fd37472d43cdc95e3c2adf82ef8ab17e37b82c0cc2e5"
+    },
+    "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf",
+    "audit_validator_sha256": "624ba627f9a2521d0c726be8f7829ef7f398bd7976d835fb4b3f1673ba45520e"
+  },
+  "clean_test_server_stop_and_audit_checkpoint_saved": true,
+  "accepted_output_catalog": ".tools\\nexus-source-research\\native-standalone-accepted\\catalog.json",
+  "accepted_output_source_count": 17,
+  "source_results": [
+    {
+      "source_id": "modrinth-2pavx3ow-bd12de12",
+      "revision": "mtZfFNP2",
+      "candidate_features": 0,
+      "candidate_structures": 14,
+      "accepted_features": 0,
+      "accepted_structures": 0,
+      "rejections": 14,
+      "sample_rejections": [
+        {
+          "kind": "structure",
+          "resource_id": "letsdoaddon-structures:barn",
+          "reason": "IllegalArgumentException: Missing structure block meadow:bench (add block_remap)"
+        },
+        {
+          "kind": "structure",
+          "resource_id": "letsdoaddon-structures:bear_den_tree",
+          "reason": "IllegalArgumentException: Missing structure block vinery:grass_slab (add block_remap)"
+        },
+        {
+          "kind": "structure",
+          "resource_id": "letsdoaddon-structures:crimson_vinery",
+          "reason": "IllegalArgumentException: Missing structure block nethervinery:crimson_wine_rack_big (add block_remap)"
+        }
+      ]
+    },
+    {
+      "source_id": "modrinth-83n027rl-b70a4dd2",
+      "revision": "MovCb9hp",
+      "candidate_features": 5,
+      "candidate_structures": 33,
+      "accepted_features": 3,
+      "accepted_structures": 29,
+      "rejections": 6,
+      "sample_rejections": [
+        {
+          "kind": "feature",
+          "resource_id": "oceanborne:giant_reef_dead",
+          "reason": "IllegalStateException: Failed to get element oceanborne:reef from registry minecraft:worldgen/processor_list"
+        },
+        {
+          "kind": "feature",
+          "resource_id": "oceanborne:giant_reef_living",
+          "reason": "IllegalStateException: Failed to get element oceanborne:reef from registry minecraft:worldgen/processor_list"
+        },
+        {
+          "kind": "structure",
+          "resource_id": "minecraft:mansion",
+          "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999972 + 36 bytes where max allowed: 8000000"
+        }
+      ]
+    },
+    {
+      "source_id": "modrinth-9ojckh8g-15b30bf1",
+      "revision": "37DrPSZ2",
+      "candidate_features": 0,
+      "candidate_structures": 4,
+      "accepted_features": 0,
+      "accepted_structures": 3,
+      "rejections": 1,
+      "sample_rejections": [
+        {
+          "kind": "structure",
+          "resource_id": "lots_o_ruins:nexus_standalone/bigbig_fosil",
+          "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999966 + 36 bytes where max allowed: 8000000"
+        }
+      ]
+    },
+    {
+      "source_id": "modrinth-bul8sb7j-1026fe96",
+      "revision": "ELtMbjTD",
+      "candidate_features": 0,
+      "candidate_structures": 1,
+      "accepted_features": 0,
+      "accepted_structures": 1,
+      "rejections": 0,
+      "sample_rejections": []
+    },
+    {
+      "source_id": "modrinth-higlvuba-98be4460",
+      "revision": "LD2nSYiK",
+      "candidate_features": 0,
+      "candidate_structures": 2,
+      "accepted_features": 0,
+      "accepted_structures": 2,
+      "rejections": 0,
+      "sample_rejections": []
+    },
+    {
+      "source_id": "modrinth-hruvfs4s-63aea1b7",
+      "revision": "n6ot5jmx",
+      "candidate_features": 0,
+      "candidate_structures": 4,
+      "accepted_features": 0,
+      "accepted_structures": 4,
+      "rejections": 0,
+      "sample_rejections": []
+    },
+    {
+      "source_id": "modrinth-i4dsardz-76c3fb02",
+      "revision": "wAi4t4QT",
+      "candidate_features": 0,
+      "candidate_structures": 4,
+      "accepted_features": 0,
+      "accepted_structures": 4,
+      "rejections": 0,
+      "sample_rejections": []
+    },
+    {
+      "source_id": "modrinth-jokenaiy-e507064e",
+      "revision": "ve7RhSZW",
+      "candidate_features": 0,
+      "candidate_structures": 13,
+      "accepted_features": 0,
+      "accepted_structures": 7,
+      "rejections": 6,
+      "sample_rejections": [
+        {
+          "kind": "structure",
+          "resource_id": "awesomedungeon:desert_temple_husk",
+          "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999996 + 12 bytes where max allowed: 8000000"
+        },
+        {
+          "kind": "structure",
+          "resource_id": "awesomedungeon:jungle_giant_tree",
+          "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999996 + 12 bytes where max allowed: 8000000"
+        },
+        {
+          "kind": "structure",
+          "resource_id": "awesomedungeon:swamp_big_temple",
+          "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999996 + 12 bytes where max allowed: 8000000"
+        }
+      ]
+    },
+    {
+      "source_id": "modrinth-k5ug8gzy-d87bd6da",
+      "revision": "JCYuUzxm",
+      "candidate_features": 1,
+      "candidate_structures": 1,
+      "accepted_features": 0,
+      "accepted_structures": 1,
+      "rejections": 1,
+      "sample_rejections": [
+        {
+          "kind": "feature",
+          "resource_id": "battle_castles:battlecastle_feature",
+          "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: battle_castles:structure_feature"
+        }
+      ]
+    },
+    {
+      "source_id": "modrinth-o3es5a0r-0c7d88f2",
+      "revision": "Vi62r0f5",
+      "candidate_features": 0,
+      "candidate_structures": 14,
+      "accepted_features": 0,
+      "accepted_structures": 11,
+      "rejections": 3,
+      "sample_rejections": [
+        {
+          "kind": "structure",
+          "resource_id": "awesomedungeonocean:brigantine",
+          "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999979 + 28 bytes where max allowed: 8000000"
+        },
+        {
+          "kind": "structure",
+          "resource_id": "awesomedungeonocean:frigate_large",
+          "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999992 + 48 bytes where max allowed: 8000000"
+        },
+        {
+          "kind": "structure",
+          "resource_id": "awesomedungeonocean:frigate_medium",
+          "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999986 + 36 bytes where max allowed: 8000000"
+        }
+      ]
+    },
+    {
+      "source_id": "modrinth-piqpxt8s-c400aafe",
+      "revision": "W0QfM1az",
+      "candidate_features": 0,
+      "candidate_structures": 7,
+      "accepted_features": 0,
+      "accepted_structures": 7,
+      "rejections": 0,
+      "sample_rejections": []
+    },
+    {
+      "source_id": "modrinth-pyzg4o8v-10c552a4",
+      "revision": "zVgh2cSe",
+      "candidate_features": 0,
+      "candidate_structures": 14,
+      "accepted_features": 0,
+      "accepted_structures": 9,
+      "rejections": 5,
+      "sample_rejections": [
+        {
+          "kind": "structure",
+          "resource_id": "pp_legendarydungeons:abandoned_research_outpost/001_tortera_variants",
+          "reason": "IllegalArgumentException: Missing template entity cobblemon:pokemon"
+        },
+        {
+          "kind": "structure",
+          "resource_id": "pp_legendarydungeons:abandoned_research_outpost/001_tortera_variants_swamp",
+          "reason": "IllegalArgumentException: Missing template entity cobblemon:pokemon"
+        },
+        {
+          "kind": "structure",
+          "resource_id": "pp_legendarydungeons:abandoned_research_outpost/003_medicinal_brews",
+          "reason": "IllegalArgumentException: Missing structure block cobblemon:medicinal_leek (add block_remap)"
+        }
+      ]
+    },
+    {
+      "source_id": "modrinth-qdns5oat-23ff82b4",
+      "revision": "aXBjA1o2",
+      "candidate_features": 64,
+      "candidate_structures": 123,
+      "accepted_features": 9,
+      "accepted_structures": 4,
+      "rejections": 174,
+      "sample_rejections": [
+        {
+          "kind": "feature",
+          "resource_id": "repurposed_structures:decor/crimson_mineshaft_dense_plants",
+          "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: repurposed_structures:structure_crimson_plants"
+        },
+        {
+          "kind": "feature",
+          "resource_id": "repurposed_structures:decor/dark_forest_mineshaft_vines_long",
+          "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: repurposed_structures:structure_vines"
+        },
+        {
+          "kind": "feature",
+          "resource_id": "repurposed_structures:decor/end_mineshaft_chorus",
+          "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: repurposed_structures:structure_chorus"
+        }
+      ]
+    },
+    {
+      "source_id": "modrinth-tltnscvf-88b2d4ad",
+      "revision": "DhD8obdv",
+      "candidate_features": 0,
+      "candidate_structures": 4,
+      "accepted_features": 0,
+      "accepted_structures": 4,
+      "rejections": 0,
+      "sample_rejections": []
+    },
+    {
+      "source_id": "modrinth-uezdsimy-fb06ee69",
+      "revision": "Bh4jGiMe",
+      "candidate_features": 0,
+      "candidate_structures": 10,
+      "accepted_features": 0,
+      "accepted_structures": 7,
+      "rejections": 3,
+      "sample_rejections": [
+        {
+          "kind": "structure",
+          "resource_id": "endless_desert:ancient_crypts",
+          "reason": "IllegalArgumentException: Unresolved source graph: [\"pool:endless_desert:the_crypts/maze_basements\",\"template:endless_desert:the_crypts/basement_root1\",\"template:endless_desert:the_crypts/basement_root2\",\"template:endless_desert:the_crypts/corridor3\"]"
+        },
+        {
+          "kind": "structure",
+          "resource_id": "endless_desert:shrouded_temple",
+          "reason": "NbtAccounterException: Tried to read NBT tag that was too big; tried to allocate: 7999998 + 10 bytes where max allowed: 8000000"
+        },
+        {
+          "kind": "structure",
+          "resource_id": "endless_desert:the_crypts",
+          "reason": "IllegalArgumentException: Unresolved source graph: [\"pool:endless_desert:the_crypts/maze_basements\",\"template:endless_desert:the_crypts/basement_root1\",\"template:endless_desert:the_crypts/basement_root2\",\"template:endless_desert:the_crypts/corridor3\"]"
+        }
+      ]
+    },
+    {
+      "source_id": "modrinth-vwzxtsfd-2f4c3c50",
+      "revision": "UX53UL3Y",
+      "candidate_features": 0,
+      "candidate_structures": 1,
+      "accepted_features": 0,
+      "accepted_structures": 1,
+      "rejections": 0,
+      "sample_rejections": []
+    },
+    {
+      "source_id": "modrinth-xf3mz6j0-5d29fdff",
+      "revision": "UrjGBb9i",
+      "candidate_features": 0,
+      "candidate_structures": 2,
+      "accepted_features": 0,
+      "accepted_structures": 0,
+      "rejections": 2,
+      "sample_rejections": [
+        {
+          "kind": "structure",
+          "resource_id": "wither_storm__structures:nexus_standalone/tainted_village",
+          "reason": "IllegalArgumentException: Missing structure block witherstormmod:tainted_dirt (add block_remap)"
+        },
+        {
+          "kind": "structure",
+          "resource_id": "wither_storm__structures:nexus_standalone/tainted_pirate_ship",
+          "reason": "IllegalArgumentException: Missing structure block witherstormmod:tainted_flesh_block (add block_remap)"
+        }
+      ]
+    },
+    {
+      "source_id": "modrinth-zvqgzpps-fbcde78c",
+      "revision": "VRoJzPUc",
+      "candidate_features": 0,
+      "candidate_structures": 8,
+      "accepted_features": 0,
+      "accepted_structures": 1,
+      "rejections": 7,
+      "sample_rejections": [
+        {
+          "kind": "structure",
+          "resource_id": "minecraft:pillager_outpost",
+          "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":1,\"minCount\":1,\"type\":\"minecraft:vindicator\",\"weight\":1}]; No key count in MapLike[{\"maxCount\":1,\"minCount\":1,\"type\":\"minecraft:pillager\",\"weight\":4}] missed input: {\"monster\":{\"bounding_box\":\"full\",\"s"
+        },
+        {
+          "kind": "structure",
+          "resource_id": "minecraft:swamp_hut",
+          "reason": "IllegalStateException: No key count in MapLike[{\"maxCount\":1,\"minCount\":1,\"type\":\"minecraft:witch\",\"weight\":1}] missed input: {\"monster\":{\"bounding_box\":\"full\",\"spawns\":[{\"maxCount\":1,\"minCount\":1,\"type\":\"minecraft:witch\",\"weight\":1}]}}"
+        },
+        {
+          "kind": "structure",
+          "resource_id": "minecraft:village_desert",
+          "reason": "IllegalArgumentException: Missing structure block morevillagers:purpur_altar (add block_remap)"
+        }
+      ]
+    },
+    {
+      "source_id": "modrinth-zygypyfq-9b135810",
+      "revision": "aVsikHca",
+      "candidate_features": 62,
+      "candidate_structures": 4,
+      "accepted_features": 0,
+      "accepted_structures": 4,
+      "rejections": 62,
+      "sample_rejections": [
+        {
+          "kind": "feature",
+          "resource_id": "yungsextras:desert/misc/desert_chillzone",
+          "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/placement_modifier_type]: yungsextras:rng_initializer; Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: yungsextras:desert_chil"
+        },
+        {
+          "kind": "feature",
+          "resource_id": "yungsextras:desert/misc/desert_giant_torch",
+          "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/placement_modifier_type]: yungsextras:rng_initializer; Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: yungsextras:desert_gian"
+        },
+        {
+          "kind": "feature",
+          "resource_id": "yungsextras:desert/misc/desert_ruins_0",
+          "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/placement_modifier_type]: yungsextras:rng_initializer; Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: yungsextras:desert_ruin"
+        }
+      ]
+    }
+  ]
+}

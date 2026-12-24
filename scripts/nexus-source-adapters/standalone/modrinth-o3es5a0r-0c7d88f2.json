@@ -1,0 +1,28 @@
+{
+  "standalone_templates": [
+    {
+      "id": "awesomedungeonocean:ocean_ruin_vanilla_temple",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Awesome Dungeon Ocean 4.0.1 source template at data/awesomedungeonocean/structure/ocean_ruin_vanilla_temple.nbt (archive SHA-256 cfc6184830c84cbb38005fa6580372e84859abdafded832407865a2014059eaa). Measured NBT size 44x17x48, 5503 block entries, 203774 decoded bytes, 16 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:barrel, minecraft:mob_spawner. Custom block states for native material review: none. Loot refs: awesomedungeonocean:chests/awesome_dungeon.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "awesomedungeonocean:ocean_warn_temple",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Awesome Dungeon Ocean 4.0.1 source template at data/awesomedungeonocean/structure/ocean_warn_temple.nbt (archive SHA-256 cfc6184830c84cbb38005fa6580372e84859abdafded832407865a2014059eaa). Measured NBT size 38x12x22, 4349 block entries, 160842 decoded bytes, 10 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:mob_spawner, minecraft:barrel. Custom block states for native material review: none. Loot refs: awesomedungeonocean:chests/awesome_dungeon.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "awesomedungeonocean:ocean_temple_quad",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Awesome Dungeon Ocean 4.0.1 source template at data/awesomedungeonocean/structure/ocean_temple_quad.nbt (archive SHA-256 cfc6184830c84cbb38005fa6580372e84859abdafded832407865a2014059eaa). Measured NBT size 24x10x24, 1581 block entries, 61940 decoded bytes, 2 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:barrel. Custom block states for native material review: none. Loot refs: awesomedungeonocean:chests/awesome_dungeon.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "awesomedungeonocean:ocean_quad",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Awesome Dungeon Ocean 4.0.1 source template at data/awesomedungeonocean/structure/ocean_quad.nbt (archive SHA-256 cfc6184830c84cbb38005fa6580372e84859abdafded832407865a2014059eaa). Measured NBT size 21x9x21, 1014 block entries, 39314 decoded bytes, 5 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:barrel, minecraft:mob_spawner. Custom block states for native material review: none. Loot refs: awesomedungeonocean:chests/awesome_dungeon.",
+      "bake_jigsaws": false
+    }
+  ]
+}

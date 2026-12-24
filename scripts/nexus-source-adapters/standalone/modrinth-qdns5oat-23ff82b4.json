@@ -1,0 +1,28 @@
+{
+  "standalone_templates": [
+    {
+      "id": "repurposed_structures:monuments/desert/body/ne_corner",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Repurposed Structures - Neoforge/Forge 7.8.6+26.3-neoforge source template at data/repurposed_structures/structure/monuments/desert/body/ne_corner.nbt (archive SHA-256 2bdaf5637fd0bbcc254e01c50161a7053924e37b602d93b45d9cbec804ddd53c). Measured NBT size 29x22x29, 6982 block entries, 252814 decoded bytes, 1 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest. Custom block states requiring native material review: none. Loot table refs: repurposed_structures:chests/monuments/desert.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "repurposed_structures:monuments/desert/body/nw_corner",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Repurposed Structures - Neoforge/Forge 7.8.6+26.3-neoforge source template at data/repurposed_structures/structure/monuments/desert/body/nw_corner.nbt (archive SHA-256 2bdaf5637fd0bbcc254e01c50161a7053924e37b602d93b45d9cbec804ddd53c). Measured NBT size 29x22x29, 6982 block entries, 252815 decoded bytes, 1 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest. Custom block states requiring native material review: none. Loot table refs: repurposed_structures:chests/monuments/desert.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "repurposed_structures:monuments/icy/body/ne_corner",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Repurposed Structures - Neoforge/Forge 7.8.6+26.3-neoforge source template at data/repurposed_structures/structure/monuments/icy/body/ne_corner.nbt (archive SHA-256 2bdaf5637fd0bbcc254e01c50161a7053924e37b602d93b45d9cbec804ddd53c). Measured NBT size 29x22x29, 6982 block entries, 252808 decoded bytes, 1 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest. Custom block states requiring native material review: none. Loot table refs: repurposed_structures:chests/monuments/icy.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "repurposed_structures:monuments/icy/body/nw_corner",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Repurposed Structures - Neoforge/Forge 7.8.6+26.3-neoforge source template at data/repurposed_structures/structure/monuments/icy/body/nw_corner.nbt (archive SHA-256 2bdaf5637fd0bbcc254e01c50161a7053924e37b602d93b45d9cbec804ddd53c). Measured NBT size 29x22x29, 6982 block entries, 252809 decoded bytes, 1 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest. Custom block states requiring native material review: none. Loot table refs: repurposed_structures:chests/monuments/icy.",
+      "bake_jigsaws": false
+    }
+  ]
+}

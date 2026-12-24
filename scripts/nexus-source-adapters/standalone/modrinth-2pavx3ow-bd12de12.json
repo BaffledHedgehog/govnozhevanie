@@ -1,0 +1,16 @@
+{
+  "standalone_templates": [
+    {
+      "id": "letsdoaddon-structures:mangrove_hut/mangrove_hut_small",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned [Let's Do Addon] Structures 1.7.2 source template at data/letsdoaddon-structures/structures/mangrove_hut/mangrove_hut_small.nbt (archive SHA-256 58dacc74b4703fc8f9508376964f82d2cf0a654c4f00e954426e25175f2775f3). Measured NBT size 20x14x28, 7593 block entries, 287409 decoded bytes, 9 block entities, 0 jigsaws; air blocks 6026, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:bed, minecraft:chiseled_bookshelf, minecraft:chest, minecraft:barrel. Custom block states requiring native material review: bloomingnature:cattail, bloomingnature:fir_door, bloomingnature:fir_fence, bloomingnature:fir_fence_gate, bloomingnature:fir_planks, bloomingnature:fir_slab, bloomingnature:fir_stairs, bloomingnature:fir_trapdoor, bloomingnature:fir_window, bloomingnature:stripped_fir_log, bloomingnature:swamp_cypress_log, bloomingnature:swamp_cypress_wood. Loot table refs: letsdoaddon-structures:chests/mangrove_hut.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "letsdoaddon-structures:swamp_well/swamp_well",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned [Let's Do Addon] Structures 1.7.2 source template at data/letsdoaddon-structures/structures/swamp_well/swamp_well.nbt (archive SHA-256 58dacc74b4703fc8f9508376964f82d2cf0a654c4f00e954426e25175f2775f3). Measured NBT size 8x6x9, 416 block entries, 16480 decoded bytes, 0 block entities, 0 jigsaws; air blocks 298, structure_void blocks 0. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states requiring native material review: bloomingnature:fir_fence, meadow:climbing_rope, meadow:climbing_rope_topmount, meadow:wooden_water_cauldron, vinery:grass_slab. Loot table refs: none.",
+      "bake_jigsaws": false
+    }
+  ]
+}

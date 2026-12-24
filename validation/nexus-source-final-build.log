@@ -1,0 +1,67 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.6.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build
+
+> Configure project :
+Fabric Loom: 1.17.21
+
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :processIncludeJars UP-TO-DATE
+> Task :jar UP-TO-DATE
+> Task :sourcesJar UP-TO-DATE
+> Task :assemble UP-TO-DATE
+> Task :compileRulesTestJava UP-TO-DATE
+> Task :processRulesTestResources NO-SOURCE
+> Task :rulesTestClasses UP-TO-DATE
+> Task :artifactProgressionRulesTest
+> Task :artifactQualityRulesTest
+
+> Task :contentRulesTest
+D:\servers_mew\govnozhevanie\scripts\check-mod.py:116: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  colors = set(marker.convert("RGBA").getdata())
+ContentRulesTest PASS: JSON, models/UVs, textures, animations, sounds, translations, post targets/uniforms, 26.3 mixin descriptors, namespace, host tag, no reflection.
+
+> Task :generationRulesTest
+NexusRarityRulesTest PASS: unbounded magnitude/count tails, analytic survival, mean and deterministic draws
+NexusLootEnchantmentLevelsTest PASS: per-enchantment maxima, rare declining unbounded excess, int representation
+NexusEnchantmentRulesTest PASS: max median4, strict useful profile pools
+MapScanOrderRulesTest PASS: 49 origins, complete unique radial coverage, corners, negative coordinates and all map scales.
+MovementRulesTest PASS: 8192 neighbourhoods; host-only movement, air preference, no burial, uniform choice.
+PhaseSoundRulesTest PASS: threshold jitter, endpoint arming, alternating sounds, teleport jumps.
+ProcessingClockRulesTest PASS: legacy, adjacent, delayed, backwards and large elapsed times.
+DrillWorkRateRulesTest PASS: coal, deepslate, quartz, debris, mixed patches, timing and catch-up.
+CopperFlowRulesTest PASS: grate capacity, parallel paths, bypasses and consumer transactions.
+TpsHistoryRulesTest PASS: real 5/60/900-second windows, warmup, lag gaps, rollover and variable tick rates.
+VoltageHistoryRulesTest PASS: warmup, rising, falling, constant, mixed and wrapped 100-tick windows.
+CrimsonPatternsRulesTest PASS: star, spline/arc line geometry, complete cross grids, pentagram, triangle/square edges, and cylinder hitboxes.
+RoninPatternsRulesTest PASS: one-tick / 100-segment cadence, warnings/sweeps, constant variation, axis rotation and finite AABB hits.
+MobDistanceCurveRulesTest PASS: original progression through 100k, linear tail to 1000 at 30M, monotonicity and bounded spread.
+WorldDecayRulesTest PASS: thresholds, rates, bounds, spawn-relative distance and continuous seeded terrain.
+MeteorCraterRulesTest PASS: deterministic irregular blast, directional reach, broken contours, coherent floor and bounded volume.
+WorldDecayStructuresTest PASS: continuous 1.5x/100k structure frequency curve.
+NexusTerrainRulesTest PASS: 692 family/topology IDs, 100 distinct raw fractals, 200 weighted source recipes, 9,566,208 samples, deterministic parallel fields; 4676 ms total; slowest fractal_minkowski_sausage/mass 61.1 ms/13,824 samples.
+NexusProjectGeometryRulesTest PASS: 200 source projects, 200 distinct fixed-seed raw volume masks, 1,920,000 samples; 247 ms.
+Nexus Atlas pre-decoration density: 64 profiles, 3328 4-block bands, min final solid 0.000, near-air 325, cave-cut slab profiles 0, max run 0.
+Volumetric caves: 737280 samples, 0.165 open, largest horizontal cut 0.516.
+NexusAtlasRulesTest PASS: 80/20 worlds, 100 reachable biomes, 2..30 distinct cave floors, parallel/far-coordinate stability
+NexusGeologyRulesTest PASS: eight 3-D material styles; rare strata 23/4096; 256 raw32-cube masks, accidental cakes 0, max common Y/(X+Z) transition ratio 0.5289998613394609; deterministic bounded palettes
+NexusSpecialMobsRulesTest PASS: deterministic one/two-slot assignment, distinct species, all choices reachable
+NexusEcologyRulesTest PASS: deterministic 1..N subsets, all variants reachable, spawn caps enforced
+NexusSpawnPoolRulesTest PASS:20�50 replacement tickets, rare fullcatalogue, unique cohort seeds, deterministic per-biome subsets, repeated special variants
+NexusSourceSelectionRulesTest PASS: 10000 seeds, 1000 reachable synthetic catalog entries, 1M biome subsets, legacy pools 479/10000
+GenerationRulesTest PASS: 197589 chunk plans, 10783 deposits; 262500 unreachable attempts, spacing, bounds, negative coordinates and determinism.
+
+> Task :skinRulesTest
+Texture markers PASS: skin, echo skin, reacting ore, scope control, and phantom pearl RGBA.
+
+> Task :compileTestJava NO-SOURCE
+> Task :processTestResources NO-SOURCE
+> Task :testClasses UP-TO-DATE
+> Task :test NO-SOURCE
+> Task :validateAccessWidener NO-SOURCE
+> Task :check
+> Task :build
+
+BUILD SUCCESSFUL in 23s
+11 actionable tasks: 5 executed, 6 up-to-date

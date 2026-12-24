@@ -1,0 +1,16 @@
+{
+  "standalone_templates": [
+    {
+      "id": "wither_storm__structures:tainted_village",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Wither Storm Structure Collection 1.0.0 source template at data/wither_storm__structures/structures/tainted_village.nbt (archive SHA-256 cb2ffa98bd093af4af3b5c3abae5ebd5f8dd18f86a5888651104b5a9891fce80). Measured NBT size 49x13x49, 2649 block entries, 95814 decoded bytes, 0 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states for native material review: witherstormmod:tainted_cobblestone, witherstormmod:tainted_dirt, witherstormmod:tainted_flesh_block, witherstormmod:tainted_flesh_veins, witherstormmod:tainted_glass, witherstormmod:tainted_leaves, witherstormmod:tainted_log, witherstormmod:tainted_planks, witherstormmod:tainted_stone. Loot refs: none.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "wither_storm__structures:tainted_pirate_ship",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Wither Storm Structure Collection 1.0.0 source template at data/wither_storm__structures/structures/tainted_pirate_ship.nbt (archive SHA-256 cb2ffa98bd093af4af3b5c3abae5ebd5f8dd18f86a5888651104b5a9891fce80). Measured NBT size 17x29x47, 1599 block entries, 57968 decoded bytes, 0 block entities, 0 jigsaws; air blocks 0, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states for native material review: witherstormmod:tainted_cobblestone, witherstormmod:tainted_fence, witherstormmod:tainted_flesh_block, witherstormmod:tainted_flesh_veins, witherstormmod:tainted_glass, witherstormmod:tainted_log, witherstormmod:tainted_planks. Loot refs: none.",
+      "bake_jigsaws": false
+    }
+  ]
+}

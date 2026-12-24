@@ -1,0 +1,10 @@
+{
+  "standalone_templates": [
+    {
+      "id": "revampedvillages:hut",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Grand Capitals 1.4.1 source template at data/revampedvillages/structure/hut.nbt (archive SHA-256 fe7a93d34dcaae7290c577afa2a94221cdca0568525b53932454ba5ed639ed20). Measured NBT size 16x30x18, 8640 block entries, 332007 decoded bytes, 11 block entities, 0 jigsaws; air blocks 6178, structure_void blocks 1. Preserves the source template geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:chest, minecraft:banner, minecraft:barrel, minecraft:bed. Custom block states requiring native material review: none. Loot table refs: minecraft:chests/simple_dungeon, minecraft:chests/woodland_mansion.",
+      "bake_jigsaws": false
+    }
+  ]
+}

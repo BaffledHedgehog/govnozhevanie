@@ -1,0 +1,16 @@
+{
+  "standalone_templates": [
+    {
+      "id": "minecraft:village/plains/houses/plains_big_house_1",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Lios Overhauled Villages 0.1.3 source template at data/minecraft/structure/village/plains/houses/plains_big_house_1.nbt (archive SHA-256 258cbc5f953ac3ebd923f814699a96b1fbc11f81555acec35bae512224c5cf40). Measured NBT size 23x13x27, 8073 block entries, 313663 decoded bytes, 15 block entities, 0 jigsaws; air blocks 4964, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: minecraft:bed, minecraft:sign, minecraft:chest. Custom block states for native material review: none. Loot refs: minecraft:chests/village/village_cartographer.",
+      "bake_jigsaws": false
+    },
+    {
+      "id": "minecraft:village/plains/houses/plains_fletcher_house_1",
+      "kind": "complete_building",
+      "evidence": "Reviewed pinned Lios Overhauled Villages 0.1.3 source template at data/minecraft/structure/village/plains/houses/plains_fletcher_house_1.nbt (archive SHA-256 258cbc5f953ac3ebd923f814699a96b1fbc11f81555acec35bae512224c5cf40). Measured NBT size 17x14x11, 2618 block entries, 101605 decoded bytes, 0 block entities, 0 jigsaws; air blocks 1482, structure_void blocks 0. Preserves source geometry as a standalone complete building adaptation; it does not claim to recreate a multi-piece parent village or structure. Block entity IDs: none. Custom block states for native material review: none. Loot refs: none.",
+      "bake_jigsaws": false
+    }
+  ]
+}

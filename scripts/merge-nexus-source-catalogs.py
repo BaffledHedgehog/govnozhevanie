@@ -17,10 +17,15 @@ def sha256(path: Path) -> str:
 
 
 def upstream_identity(row: dict) -> str:
-    parts = urlparse(row.get("upstream_artifact_url", "")).path.split("/")
-    if len(parts) > 3 and parts[1] == "data" and re.fullmatch(r"[A-Za-z0-9]{8}", parts[2]):
-        return "modrinth:" + parts[2]
-    return row.get("canonical_id") or row.get("url") or row["id"]
+    for field in ("upstream_artifact_url", "artifact_url"):
+        parts = urlparse(row.get(field, "")).path.split("/")
+        if len(parts) > 3 and parts[1] == "data" and re.fullmatch(r"[A-Za-z0-9]{8}", parts[2]):
+            return "modrinth:" + parts[2]
+    for field in ("modrinth_project_id", "modrinth_id", "canonical_id", "canonical_source_id"):
+        raw = row.get(field, "").removeprefix("modrinth:")
+        if re.fullmatch(r"[A-Za-z0-9]{8}", raw):
+            return "modrinth:" + raw
+    return row.get("canonical_id") or row.get("canonical_source_id") or row.get("url") or row["id"]
 
 
 def main() -> int:
@@ -61,11 +66,17 @@ def main() -> int:
                 parser.error(f"payload identity mismatch: {asset}")
             if len(payload.get("features", [])) != row["features"] or len(payload.get("structures", [])) != row["structures"]:
                 parser.error(f"payload count mismatch: {asset}")
+            if row["features"] + row["structures"] <= 0:
+                parser.error(f"source contains no native accepted content: {source_id}")
             rows[source_id] = (row, asset)
             projects.add(identity)
         inputs.append({"catalog_sha256": sha256(catalog), "source_count": len(value["sources"])})
     if len(rows) > 10000:
         parser.error("merged catalog exceeds 10,000 projects")
+    if not rows:
+        parser.error("refusing to install an empty source library")
+    feature_projects = sum(row["features"] > 0 for row, _ in rows.values())
+    structure_projects = sum(row["structures"] > 0 for row, _ in rows.values())
     result = {"schema": 1, "native_data_version": version, "sources": [row for row, _ in sorted(rows.values(), key=lambda pair: pair[0]["id"])],
               "merged_from": inputs, "source_count": len(rows)}
     encoded = (json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
@@ -86,6 +97,8 @@ def main() -> int:
     temporary.write_bytes(encoded)
     temporary.replace(output)
     print(json.dumps({"status": "merged_native_catalog", "source_count": len(rows),
+                      "feature_projects": feature_projects, "structure_projects": structure_projects,
+                      "target_500_plus_500_distinct_met": len(rows) >= 1000 and feature_projects >= 500 and structure_projects >= 500,
                       "features": sum(row["features"] for row, _ in rows.values()),
                       "structures": sum(row["structures"] for row, _ in rows.values()), "native_data_version": version,
                       "output": str(output)}, ensure_ascii=False))
