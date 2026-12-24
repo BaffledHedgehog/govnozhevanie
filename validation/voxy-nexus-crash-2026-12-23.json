@@ -11,7 +11,7 @@
   "crashing_client_shaderpack": "off",
   "compat_module_present_in_crashing_client": false,
   "failing_path": "ModelFactory.processTextureBakeResult:666 -> captureColourConstant:858 -> ModelFactory$1.getBlockTint:826",
-  "cause": "Voxy model bake passes a null indexed biome slot to grass tint resolution.",
+  "cause": "Voxy texture bake dereferences null slots in its own local indexed biome list. A client-side registration race can publish biome callbacks out of ID order; addBiome0 fills intervening slots with null.",
   "fix_already_in_source": "voxy-compat/src/main/java/dev/govnoshevanie2/voxycompat/mixin/VoxyBiomeTintMixin.java",
   "fix_behavior": "Substitute Voxy DEFAULT_BIOME only for null biome arguments at both tint bake callsites. Preserve all IDs and non-null biomes.",
   "compat_jar": "voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.2.jar",
@@ -30,5 +30,15 @@
   "test_scope": "Real Voxy+Sodium+Nvidium client with injected sparse biome slots; not the remote player session and not every client mod from the crash report.",
   "installation": "Place one copy of the compatibility JAR in the affected player client mods folder and fully restart Minecraft. Dedicated-server install does not apply the mixin.",
   "remote_server_deployed": false,
-  "player_client_modified": false
+  "player_client_modified": false,
+  "causal_evidence_scope": "The crash stack confirms the null-biome bake failure. The exact upstream scheduling event in the remote player session is not recorded.",
+  "server_malformed_biome_data_proven": false,
+  "client_bytecode_audit": {
+    "jar_sha256": "c1a18126cb4c0d9e48e6b8a5b0ce17b0053e34473356ab94e8a971b0686bb290",
+    "Mapper.registerNewBiome": "Unlock at bytecode71, storage write at113, callback at135: callbacks are not serialized by the ID assignment lock.",
+    "ModelFactory.addBiome0": "Fills missing local ID slots with null at bytecode30..35; null skip in existing-color update at313..318.",
+    "ModelFactory.processTextureBakeResult": "Tint loop passes every local slot to captureColourConstant at1574 without a null check.",
+    "ModelFactory.processAllThings": "Unknown biome names already use DEFAULT_BIOME; missing registry entries are not needed to produce the crashing null slots."
+  },
+  "server_only_fix": "No equivalent guaranteed fix identified: server does not control client-local registration callback order. No content/LOD restriction was applied."
 }

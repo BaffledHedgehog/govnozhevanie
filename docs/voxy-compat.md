@@ -78,9 +78,11 @@ and fog/fade stages, while ordinary pixels retain the native blend behavior.
 The SSAO path treats a full sentinel as non-occluding and preserves its color
 and alpha. These changes do not replace the ordinary near-rendering path.
 
-The adapter also handles unused biome ID slots in Voxy's model bakery. After
-dynamic dimension registry changes, its indexed biome list can contain null
-entries. Voxy 0.2.20-beta already skips these slots in one update path, but its
+The adapter also handles unused biome ID slots in Voxy's model bakery. Voxy
+assigns its own local IDs and invokes new-biome callbacks after releasing the
+mapper lock, so concurrent registrations can publish callbacks out of ID order.
+Its bakery explicitly fills intervening slots with null. This does not require
+invalid server biome IDs. Voxy 0.2.20-beta skips these slots in one update path, but its
 texture-baking path dereferences them while computing grass/foliage tints. The
 adapter supplies Voxy's own fallback biome for those slots, preserving all IDs
 and every non-null biome. This client crash cannot be fixed by a server shader.
@@ -130,5 +132,10 @@ module in their client `mods` folder, and fully restart Minecraft. Installing
 it on the dedicated server or reloading a resource pack does not install a
 client mixin. No world or Voxy-cache deletion is required. This diagnoses the
 reported stack; it does not claim that unrelated client crashes are fixed.
+
+Server-side packet ordering cannot guarantee the order in which Voxy's client
+workers invoke those callbacks. Replacing Nexus biomes with a restricted vanilla
+palette or withholding LOD data would change rendering/content and would not be
+an equivalent fix for the client's null handling. No such restriction is applied.
 
 Evidence: [December 23 crash diagnosis](../validation/voxy-nexus-crash-2026-12-23.json).
