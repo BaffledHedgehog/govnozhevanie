@@ -26,13 +26,15 @@ INSTANCE_MODS = Path("C:/Users/yarik_temp/AppData/Roaming/FreesmLauncher/instanc
 WORK = W / "voxy-sky-client"
 CLIENT_GAME = W / "voxy-sky-client-game"
 VOXY_JAR = INSTANCE_MODS / "voxy-0.2.20-beta.jar"
-COMPAT_JAR = ROOT / "voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.1.jar"
 MAIN = S / "mods/govnoshevanie2-0.1.0.jar"
 parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--compat-jar", type=Path,
+                    default=ROOT / "voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.2.jar")
 parser.add_argument("--nvidium",action="store_true")
 parser.add_argument("--clouds",action="store_true")
 parser.add_argument("--cloud-range",type=int,default=128,metavar="2..128")
 arguments = parser.parse_args()
+COMPAT_JAR = arguments.compat_jar.resolve()
 if not 2 <= arguments.cloud_range <= 128:
     parser.error("--cloud-range must be between 2 and 128 chunks")
 USE_NVIDIUM = arguments.nvidium
@@ -86,6 +88,7 @@ compile_probe = helper["compile_probe"]
 server_classpath = (ROOT / "build/libs/govnoshevanie2-0.1.0.jar").as_posix() + ";" + \
     (ROOT / ".tools/scanner-beam-check/factory-render-server.args").read_text(
         encoding="utf-8").splitlines()[3].strip('"')
+server_classpath = server_classpath.replace("E:/servers_mew/govnozhevanie/", ROOT.as_posix() + "/")
 fixture = compile_probe("voxy_sky_visual_fixture", [ROOT / "scripts/java/VoxySkyVisualFixture.java"],
                         server_classpath, "dev.govnoshevanie2.VoxySkyVisualFixture", "server")
 

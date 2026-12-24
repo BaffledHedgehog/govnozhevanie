@@ -109,10 +109,26 @@ the failing case. The tests preserve the biome list's indexed positions.
 
 Reports: [client captures](../validation/voxy-sky-client.json),
 [blend readback](../validation/voxy-blending.json). The tested artifact is
-`voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.1.jar`; install it in
+`voxy-compat/build/libs/govnoshevanie2-voxy-compat-0.1.2.jar`; install it in
 the client `mods` folder. Voxy users must use the version above. The server must
 also use the updated resource pack containing the adapter include.
 
 Crash diagnosis and installed artifact: [crash report](../validation/voxy-client-crash.json).
 The second renderer check is recorded in
 [Nvidium client captures](../validation/voxy-sky-client-nvidium.json).
+
+## December 23 Nexus client crash
+
+`crash-2026-12-23_23.48.04-client.txt` has the same null-biome tint failure:
+`ModelFactory$1.getBlockTint:826`, called through `captureColourConstant:858`
+and `processTextureBakeResult:666`. The client was in `nexus/18/world`, with
+Voxy `0.2.20-beta`, Sodium and Nvidium; Iris was installed with shaders off.
+The compatibility module is absent from that report's loaded-mod list.
+
+Give the affected player the client JAR above, keep only one version of this
+module in their client `mods` folder, and fully restart Minecraft. Installing
+it on the dedicated server or reloading a resource pack does not install a
+client mixin. No world or Voxy-cache deletion is required. This diagnoses the
+reported stack; it does not claim that unrelated client crashes are fixed.
+
+Evidence: [December 23 crash diagnosis](../validation/voxy-nexus-crash-2026-12-23.json).

@@ -1,10 +1,16 @@
 {
   "status": "PASS",
-  "tested_mod_sha256": "a5a642bb4af3b91c9644b2c82cf0630541150978ab833ff2f62e101cd9731ccb",
-  "compat_jar_sha256": "fc2472f68cad82b3ae38332e65aedbfaee7c31b2789c8491fa21dd1ddbd74cc4",
+  "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf",
+  "compat_jar_sha256": "978297ba6c8c199093b23d480e8c5a5e88c9d6833b2780fc1bc6e324ee4c10a3",
   "voxy_version": "0.2.20-beta",
+  "cloud_regression_requested": false,
+  "cloud_range_chunks_requested": 128,
+  "marker_clock_and_reload_assertion_cloud_status": "unchanged",
+  "fancy_bare_sky_oracle_scope": "current, day during day, night during night; opposite-time measurements are diagnostic",
+  "cloud_native_reference_samples": {},
   "nvidium_requested": true,
-  "compat_version": "0.1.0",
+  "nvidium_enabled": true,
+  "compat_version": "0.1.2",
   "voxy_lod_section_distance": 64.0,
   "vanilla_client_render_distance": 4,
   "target_distance_chunks": [
@@ -26,155 +32,215 @@
     "unsafe_null_biome_control_npes": 2,
     "visits": [
       {
-        "panel_state": "minecraft:bee_nest",
-        "panel": "day_sky_block",
-        "chunk_full": true,
         "index": 0,
-        "chunk_x": -5,
-        "chunk_z": 15
+        "chunk_full": true,
+        "panel": "day_sky_block",
+        "panel_state": "minecraft:bee_nest",
+        "chunk_z": 15,
+        "chunk_x": -5
       },
       {
-        "panel_state": "minecraft:bee_nest",
-        "panel": "night_sky_block",
-        "chunk_full": true,
         "index": 1,
-        "chunk_x": -2,
-        "chunk_z": 15
-      },
-      {
+        "chunk_full": true,
+        "panel": "night_sky_block",
         "panel_state": "minecraft:bee_nest",
-        "panel": "sky_block",
-        "chunk_full": true,
-        "index": 2,
-        "chunk_x": 1,
-        "chunk_z": 15
+        "chunk_z": 15,
+        "chunk_x": -2
       },
       {
-        "panel_state": "minecraft:beehive",
-        "panel": "end_sky_block",
+        "index": 2,
         "chunk_full": true,
+        "panel": "sky_block",
+        "panel_state": "minecraft:bee_nest",
+        "chunk_z": 15,
+        "chunk_x": 1
+      },
+      {
         "index": 3,
-        "chunk_x": 4,
-        "chunk_z": 15
+        "chunk_full": true,
+        "panel": "end_sky_block",
+        "panel_state": "minecraft:beehive",
+        "chunk_z": 15,
+        "chunk_x": 4
       }
     ],
     "lod_chunk_evidence": [
       {
-        "all_panel_center_chunks_not_full": true,
         "unloaded_chunks": [
           "0:-5,15",
           "1:-2,15",
           "2:1,15",
           "3:4,15"
         ],
+        "all_panel_center_chunks_not_full": true,
         "phase": "lod_day"
       },
       {
-        "all_panel_center_chunks_not_full": true,
         "unloaded_chunks": [
           "0:-5,15",
           "1:-2,15",
           "2:1,15",
           "3:4,15"
         ],
+        "all_panel_center_chunks_not_full": true,
         "phase": "lod_day_after_reload"
       },
       {
-        "all_panel_center_chunks_not_full": true,
         "unloaded_chunks": [
           "0:-5,15",
           "1:-2,15",
           "2:1,15",
           "3:4,15"
         ],
+        "all_panel_center_chunks_not_full": true,
         "phase": "lod_night"
       }
     ],
     "camera_metadata": {
       "voxy-native-day-before.png": {
-        "yaw": 0.0,
+        "cloud_status": "FANCY",
         "pitch": 0.0,
-        "x": 0.5,
-        "y": 281.6199998855591,
+        "yaw": 0.0,
         "z": 0.5,
-        "fov": 76.99999
+        "y": 281.6199998855591,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 128,
+        "game_time": 706535
       },
       "voxy-native-day-after.png": {
-        "yaw": 0.0,
+        "cloud_status": "FANCY",
         "pitch": 0.0,
-        "x": 0.5,
-        "y": 281.6199998855591,
+        "yaw": 0.0,
         "z": 0.5,
-        "fov": 76.99999
+        "y": 281.6199998855591,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 128,
+        "game_time": 706535
       },
       "voxy-native-night-before.png": {
-        "yaw": 0.0,
+        "cloud_status": "FANCY",
         "pitch": 0.0,
-        "x": 0.5,
-        "y": 281.6199998855591,
+        "yaw": 0.0,
         "z": 0.5,
-        "fov": 76.99999
+        "y": 281.6199998855591,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 128,
+        "game_time": 706555
       },
       "voxy-native-night-after.png": {
-        "yaw": 0.0,
+        "cloud_status": "FANCY",
         "pitch": 0.0,
-        "x": 0.5,
-        "y": 281.6199998855591,
+        "yaw": 0.0,
         "z": 0.5,
-        "fov": 76.99999
+        "y": 281.6199998855591,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 128,
+        "game_time": 706555
       },
       "voxy-lod-day-before.png": {
-        "yaw": 0.0,
+        "cloud_status": "FANCY",
         "pitch": 0.0,
-        "x": 0.5,
-        "y": 281.6199998855591,
+        "yaw": 0.0,
         "z": 0.5,
-        "fov": 76.99999
+        "y": 281.6199998855591,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 128,
+        "game_time": 706595
       },
       "voxy-lod-day-after.png": {
-        "yaw": 0.0,
+        "cloud_status": "FANCY",
         "pitch": 0.0,
-        "x": 0.5,
-        "y": 281.6199998855591,
+        "yaw": 0.0,
         "z": 0.5,
-        "fov": 76.99999
+        "y": 281.6199998855591,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 128,
+        "game_time": 706595
       },
       "voxy-lod-day-after-reload-before.png": {
-        "yaw": 0.0,
+        "cloud_status": "FANCY",
         "pitch": 0.0,
-        "x": 0.5,
-        "y": 281.6199998855591,
+        "yaw": 0.0,
         "z": 0.5,
-        "fov": 76.99999
+        "y": 281.6199998855591,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 128,
+        "game_time": 706595
       },
       "voxy-lod-day-after-reload-after.png": {
-        "yaw": 0.0,
+        "cloud_status": "FANCY",
         "pitch": 0.0,
-        "x": 0.5,
-        "y": 281.6199998855591,
+        "yaw": 0.0,
         "z": 0.5,
-        "fov": 76.99999
+        "y": 281.6199998855591,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 128,
+        "game_time": 706595
       },
       "voxy-lod-night-before.png": {
-        "yaw": 0.0,
+        "cloud_status": "FANCY",
         "pitch": 0.0,
-        "x": 0.5,
-        "y": 281.6199998855591,
+        "yaw": 0.0,
         "z": 0.5,
-        "fov": 76.99999
+        "y": 281.6199998855591,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 128,
+        "game_time": 706615
       },
       "voxy-lod-night-after.png": {
-        "yaw": 0.0,
+        "cloud_status": "FANCY",
         "pitch": 0.0,
-        "x": 0.5,
-        "y": 281.6199998855591,
+        "yaw": 0.0,
         "z": 0.5,
-        "fov": 76.99999
+        "y": 281.6199998855591,
+        "x": 0.5,
+        "fov": 76.99999,
+        "cloud_range_chunks": 128,
+        "game_time": 706615
       }
     },
     "server_fixture": {
-      "passed": true,
-      "world_and_player_restored": true,
+      "world_ticks_frozen_between_reference_and_lod": true,
+      "panel_vertical_size": "32x32x8",
+      "world_game_time_restored": true,
+      "visited_chunks": [
+        {
+          "chunk_z": 15,
+          "index": 0,
+          "chunk_x": -5,
+          "dimension": "minecraft:overworld"
+        },
+        {
+          "chunk_z": 15,
+          "index": 1,
+          "chunk_x": -2,
+          "dimension": "minecraft:overworld"
+        },
+        {
+          "chunk_z": 15,
+          "index": 2,
+          "chunk_x": 1,
+          "dimension": "minecraft:overworld"
+        },
+        {
+          "chunk_z": 15,
+          "index": 3,
+          "chunk_x": 4,
+          "dimension": "minecraft:overworld"
+        }
+      ],
+      "panel_z": 252,
+      "target_render_distance_chunks": 4,
+      "cloud_regression": false,
       "native_sky_environment_at_freeze": {
         "native_day": {
           "clock_time": 1326000,
@@ -622,46 +688,47 @@
           "game_time": 706615
         }
       },
-      "world_ticks_frozen_between_reference_and_lod": true,
-      "panel_vertical_size": "32x32x8",
-      "voxy_section_render_distance": 64,
-      "forced_chunks_restored": true,
-      "visited_chunks": [
-        {
-          "index": 0,
-          "chunk_x": -5,
-          "dimension": "minecraft:overworld",
-          "chunk_z": 15
-        },
-        {
-          "index": 1,
-          "chunk_x": -2,
-          "dimension": "minecraft:overworld",
-          "chunk_z": 15
-        },
-        {
-          "index": 2,
-          "chunk_x": 1,
-          "dimension": "minecraft:overworld",
-          "chunk_z": 15
-        },
-        {
-          "index": 3,
-          "chunk_x": 4,
-          "dimension": "minecraft:overworld",
-          "chunk_z": 15
-        }
-      ],
+      "world_and_player_restored": true,
+      "passed": true,
       "panels": 4,
       "server_tickrate_restored": true,
-      "panel_z": 252,
-      "target_render_distance_chunks": 4,
-      "world_game_time_restored": true
+      "voxy_section_render_distance": 64,
+      "forced_chunks_restored": true
     }
   },
   "server": {
-    "passed": true,
-    "world_and_player_restored": true,
+    "world_ticks_frozen_between_reference_and_lod": true,
+    "panel_vertical_size": "32x32x8",
+    "world_game_time_restored": true,
+    "visited_chunks": [
+      {
+        "chunk_z": 15,
+        "index": 0,
+        "chunk_x": -5,
+        "dimension": "minecraft:overworld"
+      },
+      {
+        "chunk_z": 15,
+        "index": 1,
+        "chunk_x": -2,
+        "dimension": "minecraft:overworld"
+      },
+      {
+        "chunk_z": 15,
+        "index": 2,
+        "chunk_x": 1,
+        "dimension": "minecraft:overworld"
+      },
+      {
+        "chunk_z": 15,
+        "index": 3,
+        "chunk_x": 4,
+        "dimension": "minecraft:overworld"
+      }
+    ],
+    "panel_z": 252,
+    "target_render_distance_chunks": 4,
+    "cloud_regression": false,
     "native_sky_environment_at_freeze": {
       "native_day": {
         "clock_time": 1326000,
@@ -1109,41 +1176,12 @@
         "game_time": 706615
       }
     },
-    "world_ticks_frozen_between_reference_and_lod": true,
-    "panel_vertical_size": "32x32x8",
-    "voxy_section_render_distance": 64,
-    "forced_chunks_restored": true,
-    "visited_chunks": [
-      {
-        "index": 0,
-        "chunk_x": -5,
-        "dimension": "minecraft:overworld",
-        "chunk_z": 15
-      },
-      {
-        "index": 1,
-        "chunk_x": -2,
-        "dimension": "minecraft:overworld",
-        "chunk_z": 15
-      },
-      {
-        "index": 2,
-        "chunk_x": 1,
-        "dimension": "minecraft:overworld",
-        "chunk_z": 15
-      },
-      {
-        "index": 3,
-        "chunk_x": 4,
-        "dimension": "minecraft:overworld",
-        "chunk_z": 15
-      }
-    ],
+    "world_and_player_restored": true,
+    "passed": true,
     "panels": 4,
     "server_tickrate_restored": true,
-    "panel_z": 252,
-    "target_render_distance_chunks": 4,
-    "world_game_time_restored": true
+    "voxy_section_render_distance": 64,
+    "forced_chunks_restored": true
   },
   "lod_native_reference_rgb": {
     "day": {
@@ -1360,13 +1398,13 @@
   "pre_post_marker_pixels_rgba": {
     "day:day": {
       "far_before_rgba": [
-        229,
+        0,
         0,
         0,
         255
       ],
       "native_before_rgba": [
-        229,
+        0,
         0,
         0,
         255
@@ -1374,55 +1412,55 @@
     },
     "day:night": {
       "far_before_rgba": [
-        230,
+        0,
         0,
         0,
         255
       ],
       "native_before_rgba": [
-        230,
-        207,
-        232,
+        0,
+        0,
+        0,
         255
       ]
     },
     "day:current": {
       "far_before_rgba": [
-        227,
+        0,
         0,
         0,
         255
       ],
       "native_before_rgba": [
-        227,
-        242,
-        70,
+        0,
+        0,
+        0,
         255
       ]
     },
     "day:end": {
       "far_before_rgba": [
-        228,
+        0,
         0,
         0,
         255
       ],
       "native_before_rgba": [
-        228,
-        58,
-        4,
+        0,
+        0,
+        0,
         255
       ]
     },
     "day_reload:day": {
       "far_before_rgba": [
-        229,
+        0,
         0,
         0,
         255
       ],
       "native_before_rgba": [
-        229,
+        0,
         0,
         0,
         255
@@ -1430,55 +1468,55 @@
     },
     "day_reload:night": {
       "far_before_rgba": [
-        230,
+        0,
         0,
         0,
         255
       ],
       "native_before_rgba": [
-        230,
-        207,
-        232,
+        0,
+        0,
+        0,
         255
       ]
     },
     "day_reload:current": {
       "far_before_rgba": [
-        227,
+        0,
         0,
         0,
         255
       ],
       "native_before_rgba": [
-        227,
-        242,
-        70,
+        0,
+        0,
+        0,
         255
       ]
     },
     "day_reload:end": {
       "far_before_rgba": [
-        228,
+        0,
         0,
         0,
         255
       ],
       "native_before_rgba": [
-        228,
-        58,
-        4,
+        0,
+        0,
+        0,
         255
       ]
     },
     "night:day": {
       "far_before_rgba": [
-        229,
+        0,
         0,
         0,
         255
       ],
       "native_before_rgba": [
-        229,
+        0,
         0,
         0,
         255
@@ -1486,43 +1524,43 @@
     },
     "night:night": {
       "far_before_rgba": [
-        230,
+        0,
         0,
         0,
         255
       ],
       "native_before_rgba": [
-        230,
-        207,
-        232,
+        0,
+        0,
+        0,
         255
       ]
     },
     "night:current": {
       "far_before_rgba": [
-        227,
+        0,
         0,
         0,
         255
       ],
       "native_before_rgba": [
-        227,
-        242,
-        70,
+        0,
+        0,
+        0,
         255
       ]
     },
     "night:end": {
       "far_before_rgba": [
-        228,
+        0,
         0,
         0,
         255
       ],
       "native_before_rgba": [
-        228,
-        58,
-        4,
+        0,
+        0,
+        0,
         255
       ]
     }
@@ -3151,6 +3189,7 @@
     "end": 0.0
   },
   "assertions": {
+    "every_native_and_far_marker_has_visible_sky_color": true,
     "every_far_marker_matches_native_reference_day_and_night": true,
     "native_and_lod_panel_centers_align_within_two_pixels": true,
     "current_native_reference_changes_with_clock": true,
@@ -3171,6 +3210,5 @@
     "voxy-lod-night-before.png": "voxy-sky-nvidium-voxy-lod-night-before.png",
     "voxy-lod-night-after.png": "voxy-sky-nvidium-voxy-lod-night-after.png"
   },
-  "server_stopped_and_ledger_drained": true,
-  "nvidium_enabled": true
+  "server_stopped_and_ledger_drained": true
 }
