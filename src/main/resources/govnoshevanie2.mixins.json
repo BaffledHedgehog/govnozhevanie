@@ -3,6 +3,7 @@
   "package": "dev.govnoshevanie2.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "ArtifactHealthPersistenceMixin",
     "ArtifactExtraProjectileMixins$Weapons",
     "ArtifactExtraProjectileMixins$Counts",
     "ArtifactExtraProjectileMixins$Damage",

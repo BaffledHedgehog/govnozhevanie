@@ -53,7 +53,12 @@ public final class LegacyLootEnchantments {
 
     private static boolean walk(ItemStack stack, int depth, Budget budget) {
         if (stack.isEmpty() || depth > 32 || --budget.left < 0) return false;
-        boolean changed = enchants(stack);
+        boolean changed = RelicBalanceMigration.repair(stack,NexusArtifacts.itemServer());
+        if(ArtifactItems.isArtifact(stack)){
+            var before=stack.getComponentsPatch();ArtifactItems.refresh(stack);
+            changed|=!before.equals(stack.getComponentsPatch());
+        }
+        changed |= enchants(stack);
         if (depth < 32 && budget.left > 0) {
             changed |= contents(stack, DataComponents.CONTAINER, depth, budget);
             changed |= contents(stack, DataComponents.BUNDLE_CONTENTS, depth, budget);

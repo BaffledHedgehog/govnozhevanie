@@ -1,0 +1,254 @@
+{
+  "status": "PROFILE_ANALYZED",
+  "sampled_at_utc": "2026-12-24T08:43:01Z",
+  "duration_ms": 54764,
+  "server_mod_sha256": "de1c2340d8700533d9de01b9cef9fdccbe89097bd61d916add17d954801d6dad",
+  "profiler": "native Minecraft JFR; no Spark installed",
+  "profiler_stopped": true,
+  "execution_samples": 6277,
+  "server_thread_samples": 3727,
+  "server_tick": {
+    "minMs": 0.0,
+    "averageMs": 65.29817872,
+    "maxMs": 160.260816,
+    "p99": 146.80673704,
+    "p90": 104.62741199999999,
+    "p75": 81.29298,
+    "p50": 53.329474
+  },
+  "main_thread_inclusive_samples": {
+    "ItemEntity.tick": 865,
+    "AbstractMinecart.tick": 276,
+    "FireBlock.tick": 262,
+    "Mob.tick": 335,
+    "CopperNetworks.Network.tick": 91,
+    "NexusWorlds.save": 61,
+    "ArtifactPassives.mineQueued": 21
+  },
+  "worker_execution_samples": {
+    "gv2-electric-light": 1223,
+    "c2me-worker-0": 524,
+    "minecraft_overworld - Light": 251,
+    "gv2-lod-encode": 35
+  },
+  "sample_scope": "Inclusive stack counts, not disjoint wall-time shares; do not sum overlapping methods.",
+  "gc_stop_world": {
+    "count": 37,
+    "sum_seconds": 5.557588431,
+    "max_seconds": 1.368335132,
+    "fraction_of_55_seconds": 0.10104706238181818
+  },
+  "native_report_heap": {
+    "allocationRateBytesPerSecond": 453380520.9056604,
+    "gcCount": 30,
+    "gcOverHeadPercent": 0.3315134,
+    "gcTotalDurationMs": 18155
+  },
+  "file_io": {
+    "write": {
+      "totalBytes": 681702962,
+      "count": 111007,
+      "bytesPerSecond": 12624128.925925925,
+      "countPerSecond": 2055.685185185185,
+      "topContributors": [
+        {
+          "path": "./world/./dimensions/minecraft/overworld/govnoshevanie2/map_surface/r.-17464.58593.mca",
+          "totalBytes": 318222693
+        },
+        {
+          "path": "./world/./gv2_nexus/chains.json.tmp",
+          "totalBytes": 88062976
+        },
+        {
+          "path": "./world/./dimensions/minecraft/overworld/govnoshevanie2/map_surface/r.0.-1.mca",
+          "totalBytes": 24243240
+        },
+        {
+          "path": "./world/./dimensions/minecraft/overworld/govnoshevanie2/map_surface/r.1.-5.mca",
+          "totalBytes": 17250632
+        },
+        {
+          "path": "world/data/lss-timestamps.bin.tmp.a90132cbedab35",
+          "totalBytes": 11163130
+        },
+        {
+          "path": "world/data/lss-timestamps.bin.tmp.a9013229384cd2",
+          "totalBytes": 11163130
+        },
+        {
+          "path": "world/data/lss-timestamps.bin.tmp.a9013a2261a6a2",
+          "totalBytes": 11163130
+        },
+        {
+          "path": "world/data/lss-timestamps.bin.tmp.a901302db3a78a",
+          "totalBytes": 11163130
+        },
+        {
+          "path": "world/data/lss-timestamps.bin.tmp.a9013997376c78",
+          "totalBytes": 11163130
+        },
+        {
+          "path": "world/data/lss-timestamps.bin.tmp.a9013613a97112",
+          "totalBytes": 11163130
+        }
+      ]
+    },
+    "read": {
+      "totalBytes": 13250770,
+      "count": 1093,
+      "bytesPerSecond": 245384.62962962964,
+      "countPerSecond": 20.24074074074074,
+      "topContributors": [
+        {
+          "path": "./world/dimensions/minecraft/overworld/region/r.-17464.58593.mca",
+          "totalBytes": 11636736
+        },
+        {
+          "path": "./world/dimensions/minecraft/overworld/region/r.-17463.58593.mca",
+          "totalBytes": 884736
+        },
+        {
+          "path": "./world/dimensions/minecraft/overworld/entities/r.-17464.58593.mca",
+          "totalBytes": 458752
+        },
+        {
+          "path": "./world/dimensions/minecraft/overworld/region/r.-17463.58592.mca",
+          "totalBytes": 196608
+        },
+        {
+          "path": "./world/dimensions/minecraft/overworld/region/r.-17464.58592.mca",
+          "totalBytes": 24576
+        },
+        {
+          "path": "world/dimensions/minecraft/overworld/region/r.-17464.58593.mca",
+          "totalBytes": 24576
+        },
+        {
+          "path": "/home/container/versions/26.3/server-26.3.jar",
+          "totalBytes": 14485
+        },
+        {
+          "path": "./world/dimensions/minecraft/overworld/poi/r.-17463.58593.mca",
+          "totalBytes": 8192
+        },
+        {
+          "path": "/home/container/libraries/it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar",
+          "totalBytes": 1076
+        },
+        {
+          "path": "/dev/urandom",
+          "totalBytes": 1024
+        }
+      ]
+    },
+    "chunksRead": {
+      "totalBytes": 10950700,
+      "count": 1068,
+      "bytesPerSecond": 202790.74074074073,
+      "countPerSecond": 19.77777777777778,
+      "topContributors": [
+        {
+          "level": "world",
+          "dimension": "minecraft:overworld",
+          "x": -558839,
+          "z": 1874995,
+          "totalBytes": 367886,
+          "count": 17,
+          "averageSize": 21640.354
+        },
+        {
+          "level": "world",
+          "dimension": "minecraft:overworld",
+          "x": -558841,
+          "z": 1874994,
+          "totalBytes": 316200,
+          "count": 20,
+          "averageSize": 15810.0
+        },
+        {
+          "level": "world",
+          "dimension": "minecraft:overworld",
+          "x": -558828,
+          "z": 1874989,
+          "totalBytes": 304010,
+          "count": 14,
+          "averageSize": 21715.0
+        },
+        {
+          "level": "world",
+          "dimension": "minecraft:overworld",
+          "x": -558838,
+          "z": 1874995,
+          "totalBytes": 298020,
+          "count": 15,
+          "averageSize": 19868.0
+        },
+        {
+          "level": "world",
+          "dimension": "minecraft:overworld",
+          "x": -558829,
+          "z": 1874988,
+          "totalBytes": 292852,
+          "count": 14,
+          "averageSize": 20918.0
+        },
+        {
+          "level": "world",
+          "dimension": "minecraft:overworld",
+          "x": -558829,
+          "z": 1874987,
+          "totalBytes": 287994,
+          "count": 14,
+          "averageSize": 20571.0
+        },
+        {
+          "level": "world",
+          "dimension": "minecraft:overworld",
+          "x": -558842,
+          "z": 1874994,
+          "totalBytes": 280752,
+          "count": 16,
+          "averageSize": 17547.0
+        },
+        {
+          "level": "world",
+          "dimension": "minecraft:overworld",
+          "x": -558842,
+          "z": 1874993,
+          "totalBytes": 271492,
+          "count": 13,
+          "averageSize": 20884.0
+        },
+        {
+          "level": "world",
+          "dimension": "minecraft:overworld",
+          "x": -558829,
+          "z": 1874989,
+          "totalBytes": 258324,
+          "count": 11,
+          "averageSize": 23484.0
+        },
+        {
+          "level": "world",
+          "dimension": "minecraft:overworld",
+          "x": -558841,
+          "z": 1874990,
+          "totalBytes": 257192,
+          "count": 13,
+          "averageSize": 19784.0
+        }
+      ]
+    },
+    "chunksWritten": {
+      "totalBytes": 0,
+      "count": 0,
+      "bytesPerSecond": 0.0,
+      "countPerSecond": 0.0,
+      "topContributors": []
+    }
+  },
+  "allocation_caveat": "ObjectAllocationSample weights are estimates and initial samples include recorder startup/retransformation allocations; do not treat their summed weights as exact live bytes.",
+  "raw_profile_sha256": "72f9ddd9d016b18b4e69084c1078c2a9464accb335af20987dfdc5408f935a3b",
+  "remote_profile": "debug/server-2026-12-24-114301.jfr",
+  "server_restarted_for_profile": false
+}

@@ -277,6 +277,7 @@ public final class NexusArtifacts {
     /** Immutable projection; bounded component snapshots invalidate automatically when bonuses change. */
     public static double effectiveQuality(ItemStack stack,MinecraftServer server){
         if(server==null)return storedQuality(stack);
+        RelicBalanceMigration.repair(stack,server);
         var key=new QualityKey(stack.getItem(),stack.getComponentsPatch());
         synchronized(QUALITY_CACHE){
             var cache=QUALITY_CACHE.computeIfAbsent(server,ignored->new LinkedHashMap<QualityKey,Double>(128,.75f,true){
@@ -288,6 +289,8 @@ public final class NexusArtifacts {
     }
     public static double actionScale(ItemStack stack){return stack.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER).getDoubleOr("action_scale",1);}
     public static void refreshMarked(ItemStack stack){if(isArtifact(stack))writeQuality(stack,storedQuality(stack));}
+    static MinecraftServer itemServer(){var server=recipeServer;return server!=null&&server.isSameThread()?server:null;}
+    static void refreshMarked(ItemStack stack,MinecraftServer server){if(isArtifact(stack))writeQuality(stack,appraisedQuality(stack,server));}
     public static void refreshPlayerInventory(ServerPlayer player){
         if(player.isSpectator())return;
         for(int i=0;i<player.getInventory().getContainerSize();i++)refreshLegacy(player.getInventory().getItem(i),player.level().getServer());
@@ -296,6 +299,7 @@ public final class NexusArtifacts {
     public static void refreshLegacy(ItemStack stack){refreshLegacy(stack,null);}
     public static void refreshLegacy(ItemStack stack,MinecraftServer server){
         if(stack.isEmpty())return;
+        LegacyLootEnchantments.repair(stack);
         boolean generated=false;
         for(var type:List.of(DataComponents.ENCHANTMENTS,DataComponents.STORED_ENCHANTMENTS)){
             var enchants=stack.get(type);if(enchants!=null)for(var holder:enchants.keySet())if(generated(holder.unwrapKey().map(k->k.identifier()).orElse(null)))generated=true;
@@ -502,10 +506,11 @@ public final class NexusArtifacts {
         CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{var m=t.getCompoundOrEmpty(MARKER).copy();m.putBoolean("action_cooldown_from_item",true);t.put(MARKER,m);});
         var calibrated=calibrateBudget(stack,intrinsic,server,desired);var calibration=calibrated.calibration();
         CustomData.update(DataComponents.CUSTOM_DATA,stack,t->{var m=t.getCompoundOrEmpty(MARKER).copy();
-            m.putDouble("sampled_budget",desired);m.putDouble("ability_power_scale",calibration.scale());
+            m.putDouble("sampled_budget",desired);m.putInt("quality_depth",depth);m.putDouble("ability_power_scale",calibration.scale());
             m.putDouble("budget_scale",calibration.scale());m.putDouble("budget_intrinsic_floor",calibrated.intrinsicFloor());m.putBoolean("budget_within",calibrated.within());
             m.putDouble("appraisal_floor",calibration.floorQuality());t.put(MARKER,m);});
         writeQuality(stack,appraisedQuality(stack,server));
+        RelicBalanceMigration.mark(stack);
         return stack;
     }
     public static ItemStack applyArtifact(ItemStack stack,Stats stats){if(!stack.isEmpty())writeQuality(stack,quality(stats));return stack;}

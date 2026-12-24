@@ -1,0 +1,248 @@
+{
+  "error": "",
+  "metrics": {
+    "reported_hoe": {
+      "saved_budget": 8.659172548133668,
+      "before": 1092.8112679768649,
+      "after": 8.659005206614655
+    },
+    "legacy_artifacts": [
+      {
+        "progress": 0.371,
+        "original_after": 4.0,
+        "original_before": 4.0,
+        "level": 7
+      },
+      {
+        "progress": 0.371,
+        "original_after": 45.4485773237064,
+        "original_before": 45.4485773237064,
+        "level": 7
+      },
+      {
+        "progress": 0.371,
+        "original_after": 64.0,
+        "original_before": 64.0,
+        "level": 7
+      },
+      {
+        "progress": 0.37099999999999994,
+        "original_after": 92.32005115519375,
+        "original_before": 943.5192512675936,
+        "level": 7
+      },
+      {
+        "progress": 0.37099999999999994,
+        "original_after": 141.1949329151094,
+        "original_before": 5530809.652967363,
+        "level": 7
+      },
+      {
+        "progress": 0.371,
+        "original_after": 207.97892956682523,
+        "original_before": 850064639985.3052,
+        "level": 7
+      },
+      {
+        "progress": 0.37099999999999994,
+        "original_after": 1341.9831465171715,
+        "original_before": 1e+100,
+        "level": 7
+      }
+    ],
+    "actual_owner_bag": [
+      {
+        "original_before": 850064639985.3052,
+        "slot": 0,
+        "original_after": 207.97892956682523,
+        "bonuses_after": {
+          "vein_blocks": 61.95667102673479,
+          "bow_power%": 0.16676173638445752,
+          "range_damage": 0.32432317209870637,
+          "ranged_void%": 0.21603627827670688,
+          "dash_momentum%": 0.23770694193792918
+        },
+        "level": 0
+      },
+      {
+        "original_before": 45.4485773237064,
+        "slot": 1,
+        "original_after": 45.4485773237064,
+        "bonuses_after": {
+          "melee_void": 19.998151723365687,
+          "food_regeneration%": 0.19248602219298294,
+          "saturation_regeneration": 0.3274052628447817,
+          "vein_blocks": 7.101223793873751,
+          "enchantment_strength": 1.3244562385591712
+        },
+        "level": 20
+      },
+      {
+        "original_before": 5530809.652967363,
+        "slot": 2,
+        "original_after": 141.1949329151094,
+        "bonuses_after": {
+          "first_hit_damage": 0.7706867806570618,
+          "jump_critical_bonus": 0.23616196636274717,
+          "range_damage%": 0.16117120292598358
+        },
+        "level": 0
+      },
+      {
+        "original_before": 83016.96061286014,
+        "slot": 3,
+        "original_after": 117.7099385189955,
+        "bonuses_after": {
+          "saturation_regeneration": 0.51355301953351,
+          "barehand_damage": 0.2635648649796838,
+          "thrown_speed%": 0.12169106726851896,
+          "post_hit_immunity": 0.36603650778337954
+        },
+        "level": 0
+      },
+      {
+        "original_before": 943.5192512675936,
+        "slot": 4,
+        "original_after": 92.32005115519375,
+        "bonuses_after": {
+          "attack_damage": 8.770597282748657,
+          "firework_duration%": 0.14453505940870834,
+          "elytra_collision_protection%": 0.11420076054196952,
+          "soul_speed%": 0.1186325045020133,
+          "melee_protection": 0.2282692564177338
+        },
+        "level": 0
+      },
+      {
+        "original_before": 289.6965426691519,
+        "slot": 5,
+        "original_after": 84.81530350777919,
+        "bonuses_after": {
+          "max_health": 118.14126316808031,
+          "thorns%": 0.11538142293027871,
+          "melee_protection%": 0.231401037052056,
+          "enchantment_strength%": 0.09820948364047308,
+          "bow_punch": 0.6964138902923804
+        },
+        "level": 20
+      },
+      {
+        "original_before": 33.268572358102865,
+        "slot": 6,
+        "original_after": 33.268572358102865,
+        "bonuses_after": {
+          "mending": 5.305306601885833,
+          "protection": 0.11622328330865281,
+          "food_nutrition": 0.17869028369598453,
+          "electric_protection": 0.7901991047231592,
+          "chest_loot%": 0.08052966494037055
+        },
+        "level": 20
+      }
+    ]
+  },
+  "checks": [
+    "reported +883.91 mining-speed carrier reproduces excessive practical quality",
+    "legacy carrier migrates once",
+    "actual bonuses fit the saved8.659172548 budget, not just the lore",
+    "carrier/count and authored melee modifiers survive",
+    "embedded native backup restores the original generated components exactly",
+    "repeated migration is byte-stable and cannot reroll/weaken again",
+    "3930 renewable absorption is weakened to its original budget",
+    "real absorption power is reduced",
+    "indivisible resistance floor reduces proc availability rather than preserving excessive defense",
+    "pre-budget fallback uses a stable encoded fingerprint through native save/load",
+    "native loaded shulker and nested bundle use the shared migration walk",
+    "container slot indices and unrelated empty slots are preserved",
+    "both direct and nested relic bonuses are repaired",
+    "second recursive pass makes no component changes",
+    "ordinary unmarked player gear remains unchanged",
+    "legacy artifact preserves level and fractional progress: original=4.0",
+    "ordinary values stay intact; excess compresses continuously without a fixed cap",
+    "sealed stat choice/roll factor retained at corrected strength: stat=0",
+    "sealed stat choice/roll factor retained at corrected strength: stat=1",
+    "sealed stat choice/roll factor retained at corrected strength: stat=2",
+    "sealed stat choice/roll factor retained at corrected strength: stat=3",
+    "sealed stat choice/roll factor retained at corrected strength: stat=4",
+    "raw consumed value retains its normalized investment ratio",
+    "artifact migration is idempotent",
+    "legacy artifact preserves level and fractional progress: original=45.4485773237064",
+    "ordinary values stay intact; excess compresses continuously without a fixed cap",
+    "sealed stat choice/roll factor retained at corrected strength: stat=0",
+    "sealed stat choice/roll factor retained at corrected strength: stat=1",
+    "sealed stat choice/roll factor retained at corrected strength: stat=2",
+    "sealed stat choice/roll factor retained at corrected strength: stat=3",
+    "sealed stat choice/roll factor retained at corrected strength: stat=4",
+    "raw consumed value retains its normalized investment ratio",
+    "artifact migration is idempotent",
+    "legacy artifact preserves level and fractional progress: original=64.0",
+    "ordinary values stay intact; excess compresses continuously without a fixed cap",
+    "sealed stat choice/roll factor retained at corrected strength: stat=0",
+    "sealed stat choice/roll factor retained at corrected strength: stat=1",
+    "sealed stat choice/roll factor retained at corrected strength: stat=2",
+    "sealed stat choice/roll factor retained at corrected strength: stat=3",
+    "sealed stat choice/roll factor retained at corrected strength: stat=4",
+    "raw consumed value retains its normalized investment ratio",
+    "artifact migration is idempotent",
+    "legacy artifact preserves level and fractional progress: original=943.5192512675936",
+    "ordinary values stay intact; excess compresses continuously without a fixed cap",
+    "sealed stat choice/roll factor retained at corrected strength: stat=0",
+    "sealed stat choice/roll factor retained at corrected strength: stat=1",
+    "sealed stat choice/roll factor retained at corrected strength: stat=2",
+    "sealed stat choice/roll factor retained at corrected strength: stat=3",
+    "sealed stat choice/roll factor retained at corrected strength: stat=4",
+    "raw consumed value retains its normalized investment ratio",
+    "legacy artifact receipt retains exact original fields",
+    "artifact migration is idempotent",
+    "legacy artifact preserves level and fractional progress: original=5530809.652967363",
+    "ordinary values stay intact; excess compresses continuously without a fixed cap",
+    "sealed stat choice/roll factor retained at corrected strength: stat=0",
+    "sealed stat choice/roll factor retained at corrected strength: stat=1",
+    "sealed stat choice/roll factor retained at corrected strength: stat=2",
+    "sealed stat choice/roll factor retained at corrected strength: stat=3",
+    "sealed stat choice/roll factor retained at corrected strength: stat=4",
+    "raw consumed value retains its normalized investment ratio",
+    "legacy artifact receipt retains exact original fields",
+    "artifact migration is idempotent",
+    "legacy artifact preserves level and fractional progress: original=8.500646399853052E11",
+    "ordinary values stay intact; excess compresses continuously without a fixed cap",
+    "sealed stat choice/roll factor retained at corrected strength: stat=0",
+    "sealed stat choice/roll factor retained at corrected strength: stat=1",
+    "sealed stat choice/roll factor retained at corrected strength: stat=2",
+    "sealed stat choice/roll factor retained at corrected strength: stat=3",
+    "sealed stat choice/roll factor retained at corrected strength: stat=4",
+    "raw consumed value retains its normalized investment ratio",
+    "legacy artifact receipt retains exact original fields",
+    "artifact migration is idempotent",
+    "legacy artifact preserves level and fractional progress: original=1.0E100",
+    "ordinary values stay intact; excess compresses continuously without a fixed cap",
+    "sealed stat choice/roll factor retained at corrected strength: stat=0",
+    "sealed stat choice/roll factor retained at corrected strength: stat=1",
+    "sealed stat choice/roll factor retained at corrected strength: stat=2",
+    "sealed stat choice/roll factor retained at corrected strength: stat=3",
+    "sealed stat choice/roll factor retained at corrected strength: stat=4",
+    "raw consumed value retains its normalized investment ratio",
+    "legacy artifact receipt retains exact original fields",
+    "artifact migration is idempotent",
+    "anvil repairs stale donor value before crediting upgrades",
+    "actual downloaded owner bag migrates using native saved-data codec",
+    "actual bag preserves occupied slot/count/carrier and level: slot=0",
+    "actual bag value follows declared curve: slot=0",
+    "actual bag preserves occupied slot/count/carrier and level: slot=1",
+    "actual bag value follows declared curve: slot=1",
+    "actual bag preserves occupied slot/count/carrier and level: slot=2",
+    "actual bag value follows declared curve: slot=2",
+    "actual bag preserves occupied slot/count/carrier and level: slot=3",
+    "actual bag value follows declared curve: slot=3",
+    "actual bag preserves occupied slot/count/carrier and level: slot=4",
+    "actual bag value follows declared curve: slot=4",
+    "actual bag preserves occupied slot/count/carrier and level: slot=5",
+    "actual bag value follows declared curve: slot=5",
+    "actual bag preserves occupied slot/count/carrier and level: slot=6",
+    "actual bag value follows declared curve: slot=6",
+    "actual migrated owner bag is stable after native serialization/reload"
+  ],
+  "status": "PASS",
+  "tested_mod_sha256": "27c1725481896a2124e5331d1d50a591a5fe0af40c82d075e53434868309bb9f",
+  "world_and_ledger_saved": true
+}

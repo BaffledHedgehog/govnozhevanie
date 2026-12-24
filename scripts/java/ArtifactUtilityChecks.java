@@ -60,6 +60,8 @@ public final class ArtifactUtilityChecks {
             check.accept(ArtifactPassives.value(actor,"vein_blocks")==60000,"actual native chain attribute is exactly60000");
             int loadedBefore=level.getChunkSource().getLoadedChunksCount();
             check.accept(actor.gameMode.destroyBlock(miningCenter)&&nativeBreaks==1,"native original glass break queues one additional60000-block job");
+            // The cooperative wave can outlive movement and native inventory stack replacement.
+            actor.setPos(actor.getX()+32,actor.getY(),actor.getZ());
             int slices=0,maxPerSlice=0;boolean bounded=true;
             while(ArtifactPassives.veinPending(actor)&&slices++<5000){
                 long before=nativeBreaks;ArtifactPassives.tick(actor);int broken=(int)(nativeBreaks-before);maxPerSlice=Math.max(maxPerSlice,broken);
@@ -106,6 +108,14 @@ public final class ArtifactUtilityChecks {
             for(int i=0;i<5000&&ArtifactPassives.veinPending(actor);i++)ArtifactPassives.tick(actor);
             check.accept(!ArtifactPassives.veinPending(actor)&&nativeBreaks==2&&level.getBlockState(second).isAir(),"oversized native job terminates after available matching loaded blocks are exhausted");
             check.accept(level.getChunkSource().getChunkNow(outside.getX()>>4,outside.getZ()>>4)==null,"spherical frontier never loads its unloaded boundary chunk");
+            actor.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STICK));
+            level.setBlock(center,miningBlock.defaultBlockState(),18);level.setBlock(second,miningBlock.defaultBlockState(),18);
+            nativeBreaks=0;lastDistance=0;orderBroken=false;
+            check.accept(actor.gameMode.destroyBlock(center),"equivalent-tool original break succeeds");
+            actor.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,actor.getMainHandItem().copy());
+            for(int i=0;i<5000&&ArtifactPassives.veinPending(actor);i++)ArtifactPassives.tick(actor);
+            check.accept(nativeBreaks==2&&level.getBlockState(second).isAir(),"equal native stack replacement retains queued wave");
+            actor.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);
             nativeBreaks=0;lastDistance=0;orderBroken=false;
             level.setBlock(center,miningBlock.defaultBlockState(),18);level.setBlock(second,miningBlock.defaultBlockState(),18);
             check.accept(actor.gameMode.destroyBlock(center),"native hand-change original break succeeds");

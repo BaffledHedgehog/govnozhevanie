@@ -17,6 +17,10 @@ abstract class NexusArtifactMenuMixin {
         if (player.isSpectator()) return;
         var server = player.level().getServer();
         NexusArtifacts.refreshPlayerInventory(player);
-        for (var slot : menu.slots) NexusArtifacts.refreshLegacy(slot.getItem(), server);
+        for (var slot : menu.slots) {
+            var before=slot.getItem().getComponentsPatch();
+            NexusArtifacts.refreshLegacy(slot.getItem(), server);
+            if(!before.equals(slot.getItem().getComponentsPatch()))slot.setChanged();
+        }
     }
 }

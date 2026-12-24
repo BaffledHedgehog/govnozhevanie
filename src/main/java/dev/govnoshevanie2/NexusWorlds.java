@@ -107,6 +107,15 @@ public final class NexusWorlds {
         NexusClientRegistrySync.request(player);
     }
     public static NexusProfile profile(ServerLevel level){return level instanceof NexusServerLevel nexus?nexus.nexusProfile():PhantomTerrainSampler.nexusProfile(level);}
+    /** Saved item provenance lookup only; never restores a level or loads chunks. */
+    static NexusProfile itemProfile(MinecraftServer server,net.minecraft.resources.Identifier key){
+        var state=SERVERS.get(server);
+        if(state==null||key==null||!key.getNamespace().equals(Govnoshevanie2.ID))return null;
+        var parts=key.getPath().split("/",3);
+        if(parts.length<3||!parts[0].equals("nexus"))return null;
+        try{var world=state.worlds.get(Long.parseUnsignedLong(parts[1],36));return world==null?null:world.profile;}
+        catch(NumberFormatException ignored){return null;}
+    }
     /** Catalogue keys for login/suggestions only; never opens or generates a level. */
     public static Set<ResourceKey<Level>> dimensionKeys(MinecraftServer server, Set<ResourceKey<Level>> loadedKeys) {
         var state=SERVERS.get(server);

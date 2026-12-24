@@ -1,0 +1,21 @@
+{
+  "checks": [
+    "bag supplies native maximum health120 (actual=120.0, expected=120.0)",
+    "native player NBT saves the actual110 HP (actual=110.0, expected=110.0)",
+    "disconnect bookkeeping does not reduce outgoing HP (actual=110.0, expected=110.0)",
+    "native loading initially clamps to20 before bag bonuses (actual=20.0, expected=20.0)",
+    "bag maximum is restored after native loading (actual=120.0, expected=120.0)",
+    "rejoining restores110 saved HP instead of remaining at20 (actual=110.0, expected=110.0)",
+    "restoration is consumed once and does not undo later damage (actual=95.0, expected=95.0)",
+    "actually removing the bag still caps HP to20 (actual=20.0, expected=20.0)",
+    "real native damage is accepted between loading and bonus restoration",
+    "loading restoration retains the intervening1 HP damage (actual=109.0, expected=109.0)",
+    "rebalanced artifact applies the lower final maximum50 (actual=50.0, expected=50.0)",
+    "saved HP is bounded by the current final maximum (actual=50.0, expected=50.0)",
+    "loading restoration never resurrects a dead player (actual=0.0, expected=0.0)"
+  ],
+  "status": "PASS",
+  "error": "",
+  "tested_mod_sha256": "27c1725481896a2124e5331d1d50a591a5fe0af40c82d075e53434868309bb9f",
+  "world_and_ledger_saved": true
+}

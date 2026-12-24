@@ -76,7 +76,7 @@ public final class ArtifactPassives {
         final BlockPos center;
         final BlockState original;
         final net.minecraft.server.level.ServerLevel level;
-        final ItemStack tool;
+        ItemStack tool;
         final boolean bareHand;
         final PriorityQueue<VeinCell> cells=new PriorityQueue<>(Comparator.comparingLong(VeinCell::distance)
                 .thenComparingInt(VeinCell::x0).thenComparingInt(VeinCell::y0).thenComparingInt(VeinCell::z0));
@@ -89,7 +89,10 @@ public final class ArtifactPassives {
         }
         boolean sameTool(ServerPlayer player) {
             var held=player.getMainHandItem();
-            return bareHand?held.isEmpty():held==tool&&!tool.isEmpty();
+            if(bareHand)return held.isEmpty();
+            if(held.isEmpty()||!ItemStack.isSameItemSameComponents(held,tool))return false;
+            tool=held; // Equivalent native stack replacements must not cancel an in-flight wave.
+            return true;
         }
         long undiscoveredDistance(){
             if(!discovering)return Long.MAX_VALUE;
@@ -322,7 +325,7 @@ public final class ArtifactPassives {
     private static void mineQueued(ServerPlayer player,State state) {
         VeinTask task=state.vein;
         if(task==null)return;
-        if(player.level()!=task.level || !task.sameTool(player) || player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(task.center))>256) {state.vein=null;return;}
+        if(player.level()!=task.level || !task.sameTool(player)) {state.vein=null;return;}
         int broken=0;
         state.mining = true;
         try {

@@ -22,6 +22,7 @@ public final class ArtifactBags {
     public static final int SIZE=12;
     private static final Map<MinecraftServer,Map<UUID,Session>> SESSIONS=new IdentityHashMap<>();
     private static final java.util.concurrent.ConcurrentMap<UUID,BundleContents> VIEWS=new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<ServerPlayer,Float> LOADED_HEALTH=new IdentityHashMap<>();
     private ArtifactBags() {}
     static final class Storage extends SavedData {
         static final Codec<Storage> CODEC=ItemStack.OPTIONAL_CODEC.listOf(0,SIZE).fieldOf("items")
@@ -62,6 +63,27 @@ public final class ArtifactBags {
         var inventory=player.getInventory();
         for(int i=0;i<inventory.getContainerSize();i++)if(inventory.getItem(i).is(Content.ARTIFACT_BAG))return true;
         return false;
+    }
+    /** Native player loading clamps Health before the inventory's bag passives are available. */
+    public static void loadedHealth(ServerPlayer player,float savedHealth){
+        LOADED_HEALTH.remove(player);
+        float missing=savedHealth-player.getHealth();
+        if(Float.isFinite(missing)&&missing>0&&player.isAlive())LOADED_HEALTH.put(player,missing);
+    }
+    /** Restore only HP lost to loading, retaining any subsequent damage or healing. */
+    private static void restoreLoadedHealth(ServerPlayer player,boolean finalPass){
+        Float missing=LOADED_HEALTH.remove(player);
+        if(missing==null||!player.isAlive())return;
+        float before=player.getHealth();
+        float restored=Math.min(before+missing,player.getMaxHealth());
+        if(restored>before)player.setHealth(restored);
+        float remaining=missing-Math.max(0,restored-before);
+        if(!finalPass&&remaining>0)LOADED_HEALTH.put(player,remaining);
+    }
+    private static void joined(ServerPlayer player){
+        publish(player);
+        if(carriesBag(player))ArtifactPassives.refresh(player,storage(player).items(),true);
+        restoreLoadedHealth(player,false);
     }
     public static BundleContents contents(ServerPlayer player){
         var storage=storage(player);
@@ -128,6 +150,7 @@ public final class ArtifactBags {
                     if(previous.player!=null&&previous.player!=player)ArtifactPassives.refresh(previous.player,List.of(),false);
                     ArtifactPassives.refresh(player,List.of(),false);
                 }
+                restoreLoadedHealth(player,true);
                 continue;
             }
             var session=sessions.computeIfAbsent(player.getUUID(),ignored->new Session(storage(player)));
@@ -139,18 +162,21 @@ public final class ArtifactBags {
                 publish(player);
                 player.containerMenu.broadcastFullState();
             }
+            restoreLoadedHealth(player,true);
         }
     }
     public static void initialize(){
         ServerTickEvents.END_SERVER_TICK.register(ArtifactBags::tick);
-        ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->publish(handler.player));
+        ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->joined(handler.player));
         ServerPlayConnectionEvents.DISCONNECT.register((handler,server)->{
             VIEWS.remove(handler.player.getUUID());
             var sessions=SESSIONS.get(server);var previous=sessions==null?null:sessions.remove(handler.player.getUUID());
             if(previous!=null&&previous.player!=null&&previous.player!=handler.player)
                 ArtifactPassives.refresh(previous.player,List.of(),false);
-            ArtifactPassives.refresh(handler.player,List.of(),false);
+            // The outgoing player's Health may still be saved by native disconnect handling.
+            // Its transient modifiers die with the entity; removing them here clips saved HP.
+            LOADED_HEALTH.remove(handler.player);
         });
-        ServerLifecycleEvents.SERVER_STOPPED.register(server->{SESSIONS.remove(server);VIEWS.clear();});
+        ServerLifecycleEvents.SERVER_STOPPED.register(server->{SESSIONS.remove(server);VIEWS.clear();LOADED_HEALTH.clear();});
     }
 }

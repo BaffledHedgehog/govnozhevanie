@@ -14,6 +14,7 @@ public final class ArtifactItems {
     private static final int BALANCE_VERSION=2;
     private static final int CRITICAL_DAMAGE_VERSION=1;
     private static final int VALUE_CURVE_VERSION=1;
+    private static final int ECONOMY_VERSION=1;
     private ArtifactItems() {}
     private static CompoundTag data(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER); }
     public static boolean isArtifact(ItemStack stack) {
@@ -105,6 +106,7 @@ public final class ArtifactItems {
         tag.putInt("balance_version",BALANCE_VERSION);
         tag.putInt("critical_damage_version",CRITICAL_DAMAGE_VERSION);
         tag.putInt("value_curve_version",VALUE_CURVE_VERSION);
+        tag.putInt("economy_version",ECONOMY_VERSION);
         tag.putLong("seed", seed);
         tag.putDouble("original", value);
         tag.putDouble("value", value);
@@ -145,6 +147,7 @@ public final class ArtifactItems {
     }
     public static ItemStack merge(ItemStack target, ItemStack donor) {
         if (!isArtifact(target) || !isArtifact(donor)) return ItemStack.EMPTY;
+        rebalance(target);rebalance(donor);
         double maximum = ArtifactProgression.maximum(original(target));
         if (value(target) >= maximum) return ItemStack.EMPTY;
         double raw=invested(donor);
@@ -203,7 +206,8 @@ public final class ArtifactItems {
         boolean oldCritical=saved.getIntOr("critical_damage_version",0)<CRITICAL_DAMAGE_VERSION;
         boolean oldCurve=saved.getIntOr("value_curve_version",0)<VALUE_CURVE_VERSION;
         boolean oldInvestment=!saved.contains("invested");
-        if(!oldBalance&&!oldCritical&&!oldCurve&&!oldInvestment)return;
+        boolean oldEconomy=saved.getIntOr("economy_version",0)<ECONOMY_VERSION;
+        if(!oldBalance&&!oldCritical&&!oldCurve&&!oldInvestment&&!oldEconomy)return;
         var balanced=saved.copy();
         for(int i=0;i<=4;i++){
             String id=saved.getStringOr("stat_"+i,"");double base=saved.getDoubleOr("base_"+i,-1);
@@ -219,7 +223,33 @@ public final class ArtifactItems {
         balanced.putInt("critical_damage_version",CRITICAL_DAMAGE_VERSION);
         balanced.putInt("value_curve_version",VALUE_CURVE_VERSION);
         if(oldInvestment)balanced.putDouble("invested",saved.getDoubleOr("value",0));
+        if(oldEconomy){
+            double oldOriginal=saved.getDoubleOr("original",0);
+            double corrected=legacyOriginal(oldOriginal);
+            if(corrected<oldOriginal){
+                // Provenance of the nine consumed relics was never stored. Keep the sealed
+                // stat choices, roll factors, level, fractional progress and spent-value ratio.
+                // Only legacy excess over the existing high-value curve breakpoint is compressed.
+                double ratio=corrected/oldOriginal;
+                balanced.put("economy_backup",saved.copy());
+                balanced.putDouble("original",corrected);
+                balanced.putDouble("value",Math.clamp(saved.getDoubleOr("value",oldOriginal)*ratio,corrected,ArtifactProgression.maximum(corrected)));
+                balanced.putDouble("invested",Math.clamp(saved.getDoubleOr("invested",saved.getDoubleOr("value",oldOriginal))*ratio,corrected,balanced.getDoubleOr("value",corrected)));
+                for(int i=0;i<=4;i++){
+                    var stat=ArtifactStats.find(saved.getStringOr("stat_"+i,""));
+                    if(stat==null||!saved.contains("base_"+i))continue;
+                    double oldBase=stat.rolledBase(oldOriginal,relative(saved,i));
+                    double factor=oldBase>0?stat.rolledBase(corrected,relative(saved,i))/oldBase:0;
+                    balanced.putDouble("base_"+i,balanced.getDoubleOr("base_"+i,0)*factor);
+                }
+            }
+            balanced.putInt("economy_version",ECONOMY_VERSION);
+        }
         CustomData.update(DataComponents.CUSTOM_DATA,stack,root->root.put(MARKER,balanced));
+    }
+    /** Unbounded, continuous migration curve; ordinary original values through64 are untouched. */
+    static double legacyOriginal(double value){
+        return value<=64?value:64+9/Math.log(5)*Math.log1p((value-64)/9*Math.log(5));
     }
     private static boolean relative(CompoundTag tag,int index) {
         String id=tag.getStringOr("stat_"+index,"");
