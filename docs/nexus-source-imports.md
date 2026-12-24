@@ -94,6 +94,16 @@ Missing inventory items have a usable vanilla material fallback. Native loot
 tables remain intact. Datapack commands are not executed; command-block commands
 are disabled during adaptation.
 
+An explicit source adapter may also list `standalone_templates` (at most 16).
+Each entry names an inspected template ID, its evidence, and whether it is a
+complete building or an adapted building component. Unreviewed orphan templates
+are never automatically promoted to structures. The importer wraps these
+buildings in a native depth-zero jigsaw root. An explicitly reviewed component
+can bake connector blocks to their authored `final_state`; unsupported block-NBT
+suffixes are rejected rather than discarded. This preserves the building, but
+does not claim to reproduce its original multi-piece settlement or custom code.
+The resulting graph still requires the same native codec and NBT audit.
+
 Source payloads have a 16 MB input limit, the index a 4 MB limit, and individual
 NBT decoding an 8 MB native allocation budget. Imported templates fit a 96 by
 128 by 96 bound, at most 262,144 cells; graph templates and native structure

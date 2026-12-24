@@ -188,8 +188,10 @@ public final class NexusImportedCatalogAudit implements ModInitializer {
         boolean unchanged=registryAccessUnchanged&&registryIdsUnchanged&&registryVersionUnchanged;
         JsonObject tagFixture=testInlineTagExpansion(serverAccess);boolean tagFixturePassed=tagFixture.get("passed").getAsBoolean();
         JsonObject providerFixture=testTypedProviderRemapping(serverAccess);boolean providerFixturePassed=providerFixture.get("passed").getAsBoolean();
+        JsonObject primitiveFixture=testPrimitiveBlockStateRemapping(serverAccess);boolean primitiveFixturePassed=primitiveFixture.get("passed").getAsBoolean();
         JsonObject effectFixture=testNoEffectGate();boolean effectFixturePassed=effectFixture.get("passed").getAsBoolean();
-        JsonObject report=object("status",acceptedFeatures+acceptedStructures>0&&unchanged&&tagFixturePassed&&providerFixturePassed&&effectFixturePassed?"PASS":"FAIL",
+        JsonObject report=object("status",acceptedFeatures+acceptedStructures>0&&unchanged&&tagFixturePassed&&providerFixturePassed
+                        &&primitiveFixturePassed&&effectFixturePassed?"PASS":"FAIL",
                 "catalog",indexPath.toString(),"source_count",candidates.size(),"codec_accepted_source_count",acceptedProjects,
                 "codec_accepted_feature_count",acceptedFeatures,"codec_accepted_structure_count",acceptedStructures,
                 "assigned_role_accepted_source_count",assignedRoleAccepted,"rejection_count",rejectionCount,
@@ -201,6 +203,7 @@ public final class NexusImportedCatalogAudit implements ModInitializer {
                 "server_registry_version_unchanged",registryVersionUnchanged);
         report.add("server_registry_snapshot_before",beforeRegistries);report.add("server_registry_snapshot_after",afterRegistries);
         report.add("inline_only_custom_block_tag_fixture",tagFixture);report.add("typed_provider_remapping_fixture",providerFixture);
+        report.add("primitive_block_state_remapping_fixture",primitiveFixture);
         report.add("no_effect_asset_gate_fixture",effectFixture);
         report.add("sources",sourceReports);report.add("error_samples",globalErrors);
         writeReport(reportPath,report);writeProgress("complete",null);done=true;
@@ -548,47 +551,86 @@ public final class NexusImportedCatalogAudit implements ModInitializer {
             "stem_provider","fruit_provider","flower_provider","mushroom_provider","provider","filling_provider",
             "inner_layer_provider","alternate_inner_layer_provider","middle_layer_provider","outer_layer_provider",
             "stem_state","hat_state","decor_state","entries","data","states","rules","fallback","then","source");
+    private static final Set<String> DIRECT_BLOCK_STATE_FIELDS=Set.of("state","block_state","stem_state","hat_state","decor_state","default_state");
+    private static final Set<String> PROVIDER_BLOCK_STATE_VALUES=Set.of("state","block_state","data","states");
+    private static final Set<String> BLOCK_HOLDER_FIELDS=Set.of("blocks","replaceable","allowed_blocks","valid_blocks","can_place_on","block");
+    private static final Set<String> BLOCK_PREDICATE_TYPES=Set.of("matching_blocks","matching_block_tag","matching_block_tag_predicate",
+            "matching_block_state");
+    private static final Set<String> NATIVE_PROVIDER_REFERENCE_IDS=Set.of("minecraft:soil_beneath_tree");
     private static final Set<String> PROVIDER_TYPES=Set.of("simple_state_provider","weighted_state_provider","rule_based_state_provider",
             "simple","weighted","rule_based","randomized_int_state_provider","randomized_int","rotated_block_provider","rotated",
             "noise_provider","noise","noise_threshold_provider","noise_threshold","dual_noise_provider","dual_noise");
     private static JsonElement adaptFeatureStates(JsonElement value,String parent,JsonObject remap,JsonArray provenance,int depth) {
-        return adaptFeatureStates(value,parent,remap,provenance,depth,false);
+        return adaptFeatureStates(value,parent,remap,provenance,depth,false,false,false);
     }
-    private static JsonElement adaptFeatureStates(JsonElement value,String parent,JsonObject remap,JsonArray provenance,int depth,boolean inheritedProviderContext) {
+    private static JsonElement adaptFeatureStates(JsonElement value,String parent,JsonObject remap,JsonArray provenance,int depth,
+            boolean inheritedProviderContext,boolean inheritedDirectStateContext,boolean inheritedBlockHolderContext) {
         if(depth>128)throw new IllegalArgumentException("Typed feature block-state graph exceeds depth 128");
         boolean providerContext=inheritedProviderContext||parent!=null&&ROOT_PROVIDER_FIELDS.contains(parent);
-        if(value.isJsonArray()) {JsonArray result=new JsonArray();for(var child:value.getAsJsonArray())result.add(adaptFeatureStates(child,parent,remap,provenance,depth+1,providerContext));return result;}
+        boolean directStateContext=inheritedDirectStateContext||parent!=null&&DIRECT_BLOCK_STATE_FIELDS.contains(parent)
+                ||providerContext&&parent!=null&&PROVIDER_BLOCK_STATE_VALUES.contains(parent);
+        boolean blockHolderContext=inheritedBlockHolderContext;
+        if(value.isJsonArray()) {JsonArray result=new JsonArray();for(var child:value.getAsJsonArray())result.add(adaptFeatureStates(child,parent,remap,provenance,
+                depth+1,providerContext,directStateContext,blockHolderContext));return result;}
+        if(value.isJsonPrimitive()&&value.getAsJsonPrimitive().isString()) {
+            String sourceId=value.getAsString();
+            if(directStateContext)return new JsonPrimitive(adaptBlockId(sourceId,Map.of(),remap,provenance,"feature_state",true));
+            if(blockHolderContext)return new JsonPrimitive(adaptBlockId(sourceId,Map.of(),remap,provenance,"feature_block_holder",true));
+            return value.deepCopy();
+        }
         if(!value.isJsonObject())return value.deepCopy();
         JsonObject source=value.getAsJsonObject();JsonObject result=new JsonObject();
         if(source.has("type")&&source.get("type").isJsonPrimitive()) {
             String type=source.get("type").getAsString();int colon=type.indexOf(':');
             String path=colon>=0?type.substring(colon+1):type;
             if(PROVIDER_TYPES.contains(path))providerContext=true;
+            if(BLOCK_PREDICATE_TYPES.contains(path))blockHolderContext=true;
         }
-        String idField=providerContext?(source.has("Name")?"Name":source.has("name")?"name":source.has("id")?"id":null):null;
+        String predicateType=source.has("predicate_type")&&source.get("predicate_type").isJsonPrimitive()
+                ?source.get("predicate_type").getAsString():"";
+        boolean ruleTestBlockMatch=predicateType.equals("minecraft:block_match")||predicateType.equals("block_match");
+        if(ruleTestBlockMatch)blockHolderContext=true;
+        boolean oreTarget=source.has("state")&&source.has("target")&&source.get("target").isJsonObject();
+        String idField=(providerContext||directStateContext)?(source.has("Name")?"Name":source.has("name")?"name":source.has("id")?"id":null):null;
         if(idField!=null&&source.get(idField).isJsonPrimitive()&&source.get(idField).getAsJsonPrimitive().isString()) {
             String sourceId=source.get(idField).getAsString();Identifier parsed=Identifier.tryParse(sourceId);
-            String target=remap.has(sourceId)?remap.get(sourceId).getAsString():sourceId;
-            if(!sourceId.equals(target))recordProvenance(provenance,sourceId,target,
-                    "Explicit per-source block remap used for a typed feature state.",false,"feature_state");
-            if(parsed!=null&&!remap.has(sourceId)&&BuiltInRegistries.BLOCK.getOptional(parsed).isEmpty()) {
-                Map<String,String> properties=properties(source.has("Properties")?source.get("Properties"):source.get("properties"));
-                var proposal=NexusImportMaterials.proposeWithEvidence(sourceId,properties);
-                if(proposal.isPresent()) {
-                    target=proposal.get().blockId();remap.addProperty(sourceId,target);
-                    recordProvenance(provenance,sourceId,target,proposal.get().reason(),proposal.get().requiresBlockEntityDataPreservation(),"feature_state");
-                }
-            }
+            Map<String,String> stateProperties=properties(source.has("Properties")?source.get("Properties"):source.get("properties"));
+            String target=adaptBlockId(sourceId,stateProperties,remap,provenance,"feature_state",providerContext||directStateContext);
             for(var entry:source.entrySet())result.add(entry.getKey(),entry.getKey().equals(idField)?new JsonPrimitive(target):
                     adaptFeatureStates(entry.getValue(),entry.getKey(),remap,provenance,depth+1,
-                            providerContext&&isTypedProviderChild(entry.getKey())));
+                            providerContext&&isTypedProviderChild(entry.getKey()),DIRECT_BLOCK_STATE_FIELDS.contains(entry.getKey())
+                                    ||providerContext&&PROVIDER_BLOCK_STATE_VALUES.contains(entry.getKey())||oreTarget&&entry.getKey().equals("state"),
+                            blockHolderContext&&BLOCK_HOLDER_FIELDS.contains(entry.getKey())));
             return result;
         }
         boolean implicitRuleBased=providerContext&&!source.has("type")&&source.has("fallback")&&source.has("rules");
         if(implicitRuleBased)result.addProperty("type","minecraft:rule_based");
-        for(var entry:source.entrySet())result.add(entry.getKey(),adaptFeatureStates(entry.getValue(),entry.getKey(),remap,provenance,depth+1,
-                providerContext&&isTypedProviderChild(entry.getKey())));
+        for(var entry:source.entrySet()) {
+            String field=entry.getKey();boolean childProvider=providerContext&&isTypedProviderChild(field);
+            boolean childDirectState=DIRECT_BLOCK_STATE_FIELDS.contains(field)
+                    ||providerContext&&PROVIDER_BLOCK_STATE_VALUES.contains(field)||oreTarget&&field.equals("state");
+            boolean childBlockHolder=(blockHolderContext&&BLOCK_HOLDER_FIELDS.contains(field))||ruleTestBlockMatch&&field.equals("block");
+            result.add(field,adaptFeatureStates(entry.getValue(),field,remap,provenance,depth+1,
+                    childProvider,childDirectState,childBlockHolder));
+        }
         return result;
+    }
+    private static String adaptBlockId(String sourceId,Map<String,String> requiredProperties,JsonObject remap,
+            JsonArray provenance,String origin,boolean allowProposal) {
+        if(sourceId.startsWith("#"))return sourceId;
+        String target=remap.has(sourceId)?remap.get(sourceId).getAsString():sourceId;
+        if(!sourceId.equals(target)) {
+            recordProvenance(provenance,sourceId,target,"Explicit per-source block remap used for a typed block state or holder.",false,origin);
+            return target;
+        }
+        Identifier parsed=Identifier.tryParse(sourceId);
+        if(parsed==null||BuiltInRegistries.BLOCK.getOptional(parsed).isPresent()||!allowProposal
+                ||NATIVE_PROVIDER_REFERENCE_IDS.contains(sourceId))return sourceId;
+        var proposal=NexusImportMaterials.proposeWithEvidence(sourceId,requiredProperties);
+        if(proposal.isEmpty())return sourceId;
+        target=proposal.get().blockId();remap.addProperty(sourceId,target);
+        recordProvenance(provenance,sourceId,target,proposal.get().reason(),proposal.get().requiresBlockEntityDataPreservation(),origin);
+        return target;
     }
     private static boolean isTypedProviderChild(String field) {
         return PROVIDER_CHILD_FIELDS.contains(field);
@@ -826,6 +868,60 @@ public final class NexusImportedCatalogAudit implements ModInitializer {
                 "typed_tree_states_remapped",treeFields,"implicit_rule_based_type_added",addedRuleType,
                 "native_rule_provider_codec_accepted",ruleProviderCodecAccepted,"native_rule_provider_codec_error",ruleProviderCodecError,
                 "tree_fixture",adapted,"rule_provider_fixture",normalizedRule,"block_remap",remap);
+    }
+    private static JsonObject testPrimitiveBlockStateRemapping(net.minecraft.core.RegistryAccess access) {
+        JsonObject ore=object("feature",object("type","minecraft:ore","config",object("size",4,
+                        "discard_chance_on_air_exposure",0.0,"targets",array(object("state","new_ores_26_3_neo:angelite_ore",
+                                "target",object("predicate_type","minecraft:block_match","block","tbbc:rockslate_block"))))),
+                "placement",new JsonArray());
+        JsonObject remap=new JsonObject();JsonArray provenance=new JsonArray();
+        JsonObject adaptedOre=adaptFeatureStates(ore,null,remap,provenance,0).getAsJsonObject();
+        JsonObject target=adaptedOre.getAsJsonObject("feature").getAsJsonObject("config").getAsJsonArray("targets")
+                .get(0).getAsJsonObject();
+        boolean oreStateRemapped=target.get("state").getAsString().equals("minecraft:iron_ore");
+        boolean blockMatchRemapped=target.getAsJsonObject("target").get("block").getAsString().equals("minecraft:stone");
+        boolean oreCodecAccepted=false;String oreCodecError="";
+        try {decode(PlacedFeature.DIRECT_CODEC,NexusImportFormats.normalize(adaptedOre),access);oreCodecAccepted=true;}
+        catch(RuntimeException failure){oreCodecError=String.valueOf(failure.getMessage());}
+
+        JsonObject blockPredicate=object("type","minecraft:matching_blocks","blocks",array("tbbc:rockslate_block"));
+        JsonObject adaptedPredicate=adaptFeatureStates(blockPredicate,null,remap,provenance,0).getAsJsonObject();
+        boolean predicateBlockRemapped=adaptedPredicate.getAsJsonArray("blocks").get(0).getAsString().equals("minecraft:stone");
+        boolean predicateCodecAccepted=false;String predicateCodecError="";
+        try {decode(net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate.CODEC,adaptedPredicate,access);predicateCodecAccepted=true;}
+        catch(RuntimeException failure){predicateCodecError=String.valueOf(failure.getMessage());}
+
+        JsonObject providerSource=object("type","minecraft:simple_state_provider",
+                "state",object("Name","demo:axis_log","Properties",object("axis","y")));
+        JsonObject providerRemap=object("demo:axis_log","minecraft:acacia_log");
+        JsonObject adaptedProvider=adaptFeatureStates(providerSource,null,providerRemap,new JsonArray(),0).getAsJsonObject();
+        JsonElement normalizedProvider=NexusImportFormats.normalize(adaptedProvider);
+        boolean propertyProviderCodecAccepted=false;String propertyProviderCodecError="";
+        try {
+            decode(net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider.CODEC,normalizedProvider,access);
+            propertyProviderCodecAccepted=true;
+        }catch(RuntimeException failure){propertyProviderCodecError=String.valueOf(failure.getMessage());}
+        boolean axisPreserved=normalizedProvider.isJsonObject()&&normalizedProvider.getAsJsonObject().get("id").getAsString()
+                .equals("minecraft:acacia_log")&&normalizedProvider.getAsJsonObject().getAsJsonObject("properties").get("axis").getAsString().equals("y");
+
+        JsonObject nativeProviderRef=object("type","minecraft:tree","below_trunk_provider","minecraft:soil_beneath_tree");
+        JsonObject genericStrings=object("entity",object("id","new_ores_26_3_neo:angelite_ore"),
+                "data",object("id","tbbc:rockslate_block"),"block","tbbc:rockslate_block");
+        JsonObject untouchedRefs=adaptFeatureStates(nativeProviderRef,null,new JsonObject(),new JsonArray(),0).getAsJsonObject();
+        JsonObject untouchedGeneric=adaptFeatureStates(genericStrings,null,remap,new JsonArray(),0).getAsJsonObject();
+        boolean providerReferencePreserved=untouchedRefs.get("below_trunk_provider").getAsString().equals("minecraft:soil_beneath_tree");
+        boolean genericStringsPreserved=untouchedGeneric.getAsJsonObject("entity").get("id").getAsString().equals("new_ores_26_3_neo:angelite_ore")
+                &&untouchedGeneric.getAsJsonObject("data").get("id").getAsString().equals("tbbc:rockslate_block")
+                &&untouchedGeneric.get("block").getAsString().equals("tbbc:rockslate_block");
+        boolean passed=oreStateRemapped&&blockMatchRemapped&&oreCodecAccepted&&predicateBlockRemapped&&predicateCodecAccepted
+                &&axisPreserved&&propertyProviderCodecAccepted&&providerReferencePreserved&&genericStringsPreserved;
+        return object("passed",passed,"primitive_ore_state_remapped",oreStateRemapped,"block_match_rule_test_remapped",blockMatchRemapped,
+                "ore_native_codec_accepted",oreCodecAccepted,"ore_codec_error",oreCodecError,
+                "block_predicate_holder_remapped",predicateBlockRemapped,"block_predicate_native_codec_accepted",predicateCodecAccepted,
+                "block_predicate_codec_error",predicateCodecError,"property_state_preserved",axisPreserved,
+                "property_provider_native_codec_accepted",propertyProviderCodecAccepted,"property_provider_codec_error",propertyProviderCodecError,
+                "native_soil_provider_reference_preserved",providerReferencePreserved,"untyped_strings_preserved",genericStringsPreserved,
+                "block_remap",remap,"provenance",provenance);
     }
     private static JsonObject testNoEffectGate() {
         JsonObject zeroCount=object("feature",object("type","minecraft:flower","config",object()),

@@ -127,6 +127,80 @@ def inferred_placement(configured: dict) -> tuple[list[dict], int, str]:
             "inferred sparse surface/tree/flora placement for a configured-feature orphan")
 
 
+def reviewed_standalone_templates(adapter: dict) -> list[dict]:
+    """Only explicitly reviewed buildings become standalone roots, never all orphan NBT."""
+    records = adapter.get("standalone_templates", [])
+    if not isinstance(records, list) or len(records) > 16:
+        fail("adapter standalone_templates must contain at most 16 reviewed templates")
+    seen = set()
+    for record in records:
+        if not isinstance(record, dict):
+            fail("standalone template review must be an object")
+        template_id = record.get("id")
+        if not isinstance(template_id, str) or ":" not in template_id or not ID_RE.fullmatch(template_id):
+            fail("standalone template review requires a namespaced template id")
+        if template_id in seen:
+            fail(f"duplicate standalone template review: {template_id}")
+        seen.add(template_id)
+        if record.get("kind") not in {"complete_building", "adapted_building_component"}:
+            fail(f"{template_id}: unsupported standalone adaptation kind")
+        evidence = record.get("evidence")
+        if not isinstance(evidence, str) or not 16 <= len(evidence.strip()) <= 2000:
+            fail(f"{template_id}: standalone adaptation requires explicit review evidence")
+        if not isinstance(record.get("bake_jigsaws", False), bool):
+            fail(f"{template_id}: bake_jigsaws must be boolean")
+    return records
+
+
+def bake_standalone_jigsaws(encoded: str, nbtlib) -> tuple[str, int]:
+    """Keep authored final states while explicitly detaching a reviewed building component."""
+    raw = gzip.decompress(base64.b64decode(encoded, validate=True))
+    template = nbtlib.File.parse(io.BytesIO(raw))
+    palettes = template.get("palettes")
+    if palettes is None:
+        palette = template.get("palette")
+        if palette is None:
+            fail("reviewed standalone template has no block palette")
+        palettes = [palette]
+    if not palettes or any(len(palette) != len(palettes[0]) for palette in palettes):
+        fail("reviewed standalone template has inconsistent palettes")
+    replacements = {}
+    baked = 0
+    for block in template.get("blocks", []):
+        tile = block.get("nbt")
+        if tile is None or str(tile.get("id", "")) != "minecraft:jigsaw":
+            continue
+        final = str(tile.get("final_state", "minecraft:air"))
+        # NBT suffixes require a real block-entity adapter, rather than silently losing data.
+        match = re.fullmatch(r"([a-z0-9_.-]+:[a-z0-9_./-]+)(?:\[([a-z0-9_=,.-]+)\])?", final)
+        if match is None:
+            fail(f"unsupported jigsaw final_state in standalone adaptation: {final}")
+        properties = {}
+        if match.group(2):
+            for entry in match.group(2).split(","):
+                pair = entry.split("=")
+                if len(pair) != 2 or not all(pair) or pair[0] in properties:
+                    fail(f"invalid jigsaw final_state properties: {final}")
+                properties[pair[0]] = pair[1]
+        if final not in replacements:
+            index = len(palettes[0])
+            for palette in palettes:
+                state = nbtlib.Compound({"Name": nbtlib.String(match.group(1))})
+                if properties:
+                    state["Properties"] = nbtlib.Compound({key: nbtlib.String(value) for key, value in properties.items()})
+                palette.append(state)
+            replacements[final] = index
+        block["state"] = nbtlib.Int(replacements[final])
+        del block["nbt"]
+        baked += 1
+    stream = io.BytesIO()
+    template.write(stream)
+    data = stream.getvalue()
+    if len(data) > MAX_NBT:
+        fail("baked standalone template exceeds the NBT input bound")
+    return base64.b64encode(gzip.compress(data, mtime=0)).decode("ascii"), baked
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--archive", required=True, type=Path)
@@ -163,6 +237,16 @@ def main() -> int:
             fail("adapter pool_remap must map string IDs to string IDs")
     else:
         pool_remap = {}
+    standalone_reviews = reviewed_standalone_templates(adapter)
+    block_remap = adapter.get("block_remap", {})
+    if not isinstance(block_remap, dict) or len(block_remap) > 1024 or not all(
+            isinstance(key, str) and ":" in key and ID_RE.fullmatch(key)
+            and isinstance(value, str) and ":" in value and ID_RE.fullmatch(value)
+            for key, value in block_remap.items()):
+        fail("adapter block_remap must contain at most 1024 namespaced block-ID pairs")
+    if block_remap and (not isinstance(adapter.get("material_remap_evidence"), str)
+                        or not 16 <= len(adapter["material_remap_evidence"].strip()) <= 4000):
+        fail("adapter block_remap requires material_remap_evidence")
     features: list[dict] = []
     feature_rejections: list[dict] = []
     configured_features: dict[str, dict] = {}
@@ -667,10 +751,53 @@ def main() -> int:
                                "missing_dependencies": sorted(missing),
                                "source_path": root["source_path"], "sha256": root["sha256"]}
             structures.append(group)
+        for review in standalone_reviews:
+            template_id = review["id"]
+            namespace, path = template_id.split(":", 1)
+            root_id = namespace + ":nexus_standalone/" + path
+            if root_id in structure_defs:
+                fail(f"standalone root collides with authored structure: {root_id}")
+            pool_id = root_id
+            record = load_template(template_id)
+            missing = []
+            encoded = None
+            baked = 0
+            if record is None:
+                missing.append("template:" + template_id)
+            else:
+                encoded = record["template"]
+                if review.get("bake_jigsaws", False):
+                    try:
+                        encoded, baked = bake_standalone_jigsaws(encoded, nbtlib)
+                    except (ValueError, KeyError, TypeError) as exc:
+                        encoded = None
+                        missing.append("standalone_adaptation:" + template_id)
+                        resource_rejections.append({"source_path": record["source_path"],
+                                                    "kind": "standalone_jigsaw_baking", "id": template_id,
+                                                    "reason": str(exc)[:500]})
+                elif record["jigsaw_pools"]:
+                    missing.append("standalone_adaptation:unbaked_jigsaws:" + template_id)
+            structures.append({
+                "id": root_id,
+                "value": {"type": "minecraft:jigsaw", "biomes": "#minecraft:is_overworld",
+                          "step": "surface_structures", "spawn_overrides": {},
+                          "terrain_adaptation": "none", "start_pool": pool_id, "size": 0,
+                          "start_height": {"absolute": 0}, "project_start_to_heightmap": "WORLD_SURFACE_WG",
+                          "max_distance_from_center": 96, "use_expansion_hack": False},
+                "templates": {template_id: encoded} if encoded else {},
+                "pools": {pool_id: {"fallback": "minecraft:empty", "elements": [{"weight": 1,
+                    "element": {"element_type": "minecraft:single_pool_element", "location": template_id,
+                                "processors": "minecraft:empty", "projection": "rigid"}}]}},
+                "processors": {}, "feature_definitions": {}, "pool_remap": {},
+                "missing_dependencies": missing,
+                "source_path": record["source_path"] if record else template_id,
+                "sha256": record["sha256"] if record else "",
+                "standalone_adaptation": {"kind": review["kind"], "evidence": review["evidence"],
+                                          "baked_jigsaws": baked},
+            })
     finally:
         template_zip.close()
-    # Keep any loose templates out of the structures count; root-level placement
-    # requires a structure JSON. Orphan template review can be done from archive.
+    # Unreviewed loose templates remain outside the structure pool.
     args.output.parent.mkdir(parents=True, exist_ok=True)
     catalog = {"schema": 1, "sources": []}
     if args.output.exists():
@@ -688,6 +815,11 @@ def main() -> int:
              "resource_warnings": resource_warnings,
              "unsupported_source_stages": source_stage_warnings,
              "ignored_trailing_empty_source_stages": ignored_trailing_empty_source_stages}
+    if block_remap:
+        asset["block_remap"] = block_remap
+        asset["material_remap_provenance"] = [{"source": key, "target": value,
+            "reason": adapter["material_remap_evidence"], "adapter_sha256": adapter_hash}
+            for key, value in sorted(block_remap.items())]
     asset_bytes = json.dumps(asset, ensure_ascii=False, sort_keys=True,
                              separators=(",", ":")).encode("utf-8")
     if len(asset_bytes) > 16_000_000:

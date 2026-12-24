@@ -1,0 +1,273 @@
+{
+  "status": "PASS",
+  "catalog": "D:\\servers_mew\\govnozhevanie\\.tools\\nexus-source-research\\primitive-targeted\\catalog.json",
+  "selected_project_count": 10,
+  "codec_accepted_source_count": 8,
+  "codec_accepted_feature_count": 141,
+  "codec_accepted_structure_count": 0,
+  "assigned_role_accepted_source_count": 8,
+  "material_analogs_enabled": true,
+  "published_server_registries": false,
+  "tested_mod_sha256": "52fdd1a473da4edc4ea4c2c56b240565fcc4f89a0cf7160f5a9d5a9a585dfbdf",
+  "audit_validator_sha256": "624ba627f9a2521d0c726be8f7829ef7f398bd7976d835fb4b3f1673ba45520e",
+  "primitive_block_state_remapping_fixture": {
+    "passed": true,
+    "primitive_ore_state_remapped": true,
+    "block_match_rule_test_remapped": true,
+    "ore_native_codec_accepted": true,
+    "ore_codec_error": "",
+    "block_predicate_holder_remapped": true,
+    "block_predicate_native_codec_accepted": true,
+    "block_predicate_codec_error": "",
+    "property_state_preserved": true,
+    "property_provider_native_codec_accepted": true,
+    "property_provider_codec_error": "",
+    "native_soil_provider_reference_preserved": true,
+    "untyped_strings_preserved": true,
+    "block_remap": {
+      "new_ores_26_3_neo:angelite_ore": "minecraft:iron_ore",
+      "tbbc:rockslate_block": "minecraft:stone"
+    },
+    "provenance": [
+      {
+        "source_block": "new_ores_26_3_neo:angelite_ore",
+        "target_block": "minecraft:iron_ore",
+        "reason": "Mapped an ore-shaped source block to native iron ore; retained deepslate context when present.",
+        "preserve_block_entity_data": false,
+        "origin": "feature_state"
+      },
+      {
+        "source_block": "tbbc:rockslate_block",
+        "target_block": "minecraft:stone",
+        "reason": "Mapped a recognizable solid material or shape to a registered vanilla block.",
+        "preserve_block_entity_data": false,
+        "origin": "feature_block_holder"
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "modrinth-1nde79go-86cdd4f5",
+      "title": "Floralis",
+      "assigned_role": "feature",
+      "candidate_features": 32,
+      "accepted_features": 32,
+      "assigned_role_ready": true,
+      "rejection_count": 0,
+      "archive_sha256": "31b92cb873523cb6e91e932903568dd075279f5c7d9c5e7a1c7a1170cfc991a0",
+      "asset_sha256": "43fe61d8b186281fa673e2cfa057213caaf860a8b3c94ad00caa23572a419cc4",
+      "error_samples": []
+    },
+    {
+      "id": "modrinth-4wsscs27-5ce29500",
+      "title": "Create: Oreos",
+      "assigned_role": "feature",
+      "candidate_features": 4,
+      "accepted_features": 0,
+      "assigned_role_ready": false,
+      "rejection_count": 4,
+      "archive_sha256": "59bfe227c311d3b1f7ac6a5211f47c1168bf456bb0b050f416bad8a152a992df",
+      "asset_sha256": "4377df84cb207fdbd691511574f1f35a1f553fb050dc86105c0d660f06ef5be4",
+      "error_samples": [
+        {
+          "source": "modrinth-4wsscs27-5ce29500",
+          "kind": "feature",
+          "id": "create_oreos:generate_strawberries",
+          "reason": "IllegalStateException: No key type in MapLike[{\"id\":\"create_oreos:strawberry_bush_ripe\"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: create_oreos:strawberry_bush_ripe",
+          "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+        },
+        {
+          "source": "modrinth-4wsscs27-5ce29500",
+          "kind": "feature",
+          "id": "create_oreos:generate_vanilla",
+          "reason": "IllegalStateException: No key type in MapLike[{\"id\":\"create_oreos:vanilla_plant\"}]; Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: create_oreos:vanilla_plant",
+          "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+        },
+        {
+          "source": "modrinth-4wsscs27-5ce29500",
+          "kind": "feature",
+          "id": "create_oreos:strawberry_bush_unripe",
+          "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"create_oreos:strawberry_bush_unripe\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: create_oreos:strawberry_bush_unripe",
+          "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+        },
+        {
+          "source": "modrinth-4wsscs27-5ce29500",
+          "kind": "feature",
+          "id": "create_oreos:vanilla_plant",
+          "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"create_oreos:vanilla_plant\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: create_oreos:vanilla_plant",
+          "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+        }
+      ]
+    },
+    {
+      "id": "modrinth-5j0ytycf-c4a73c69",
+      "title": "The Below Bedrock Caves",
+      "assigned_role": "feature",
+      "candidate_features": 20,
+      "accepted_features": 20,
+      "assigned_role_ready": true,
+      "rejection_count": 0,
+      "archive_sha256": "c8bf76263ca8785a03179a76d457b6f2f262c6cb921cc14c4d5847f40148c432",
+      "asset_sha256": "2b6627515743db11bc2ddd51e3901a3d2e4d6e33c7703c6faa42d628185e0f7b",
+      "error_samples": []
+    },
+    {
+      "id": "modrinth-7iuv1sei-c4aecada",
+      "title": "New Ores and Armors",
+      "assigned_role": "feature",
+      "candidate_features": 40,
+      "accepted_features": 38,
+      "assigned_role_ready": true,
+      "rejection_count": 2,
+      "archive_sha256": "275a1ff50244f9325a0cb68a208a8ffb2b61a5a0663bc760367f8a8b44173347",
+      "asset_sha256": "f70ab0ababc9334089d9196b720402b8f4b64231c8eb6de052de1204bc7ef93c",
+      "error_samples": [
+        {
+          "source": "modrinth-7iuv1sei-c4aecada",
+          "kind": "feature",
+          "id": "new_ores_26_3_neo:meteor_feature",
+          "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: new_ores_26_3_neo:structure_feature",
+          "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+        },
+        {
+          "source": "modrinth-7iuv1sei-c4aecada",
+          "kind": "feature",
+          "id": "new_ores_26_3_neo:sleel_block",
+          "reason": "IllegalArgumentException: Feature with no targets cannot add Nexus content",
+          "location": "knot//dev.govnoshevanie2.NexusImportedCatalogAudit.requireEffectfulFeature(NexusImportedCatalogAudit.java:728)"
+        }
+      ]
+    },
+    {
+      "id": "modrinth-bexcdsgj-54da3a83",
+      "title": "Sulfur Caves Plus",
+      "assigned_role": "feature",
+      "candidate_features": 16,
+      "accepted_features": 15,
+      "assigned_role_ready": true,
+      "rejection_count": 1,
+      "archive_sha256": "2caea6dc7d7bb07184085126c6bc79fcd370f2fd9342d72d7372b8427f244b67",
+      "asset_sha256": "3e09e7f8c88980f27b488013b6733ab74bc60a890374fc1c0e05308de8cc6a49",
+      "error_samples": [
+        {
+          "source": "modrinth-bexcdsgj-54da3a83",
+          "kind": "feature",
+          "id": "sulfurcavesplus:sulfur_vein_under_lava",
+          "reason": "IllegalStateException: Unknown registry key in ResourceKey[minecraft:root / minecraft:worldgen/feature_type]: sulfurcavesplus:sulfur_vein_under_lava",
+          "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+        }
+      ]
+    },
+    {
+      "id": "modrinth-boe3chj8-0c1ca3f2",
+      "title": "SimpleOres Recontinued",
+      "assigned_role": "feature",
+      "candidate_features": 10,
+      "accepted_features": 10,
+      "assigned_role_ready": true,
+      "rejection_count": 0,
+      "archive_sha256": "b53e9ec8839ea016137bcf4cd48e141571327ca4d899705bf11c7535dd0b0dc2",
+      "asset_sha256": "ec847f8b6f0130e3e6296d2a21cdfa05a95cabbe0e78fd2cd2d63aca178d5d37",
+      "error_samples": []
+    },
+    {
+      "id": "modrinth-euv7fom2-8f9b19ec",
+      "title": "Skniro's Nether and End Ores",
+      "assigned_role": "feature",
+      "candidate_features": 16,
+      "accepted_features": 16,
+      "assigned_role_ready": true,
+      "rejection_count": 0,
+      "archive_sha256": "b33678ac2866e7ffc39c20f0ff054240e7b810e2e7882cad74e5b91f6f0e6e98",
+      "asset_sha256": "47261a20377688bc9816234e353bb717d32eede594d94a1d6c9cc5de16fcdb60",
+      "error_samples": []
+    },
+    {
+      "id": "modrinth-f9vuwq3s-772b03cc",
+      "title": "Immersive Ores",
+      "assigned_role": "feature",
+      "candidate_features": 6,
+      "accepted_features": 3,
+      "assigned_role_ready": true,
+      "rejection_count": 3,
+      "archive_sha256": "bc18c80c60761256ce11a5900adbaf4fa3ccedd932c9f1f555c87f34cc2f1afd",
+      "asset_sha256": "b01b7ee67cfa7ce4c2d654bc3eb2f38fabe4846e6ad0f0b3c6ccc3ec2eafcd05",
+      "error_samples": [
+        {
+          "source": "modrinth-f9vuwq3s-772b03cc",
+          "kind": "feature",
+          "id": "immersiveores:enderium_geode_placed",
+          "reason": "IllegalStateException: Failed to parse either. First: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: immersiveores:enderium_block; Second: Not a JSON object: \"immersiveores:enderium_block\"; Failed to parse either. First: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: immersiveores:enderium_ore; Second: Not a JSON object: \"immersiveores:enderium_ore\"; List must have contents; No key type in MapLike[{\"id\":\"immersiveores:enderium_block\"}]; Unknown reg",
+          "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+        },
+        {
+          "source": "modrinth-f9vuwq3s-772b03cc",
+          "kind": "feature",
+          "id": "immersiveores:vibranium_geode_placed",
+          "reason": "IllegalStateException: Failed to parse either. First: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: immersiveores:vibranium_block; Second: Not a JSON object: \"immersiveores:vibranium_block\"; Failed to parse either. First: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: immersiveores:vibranium_ore; Second: Not a JSON object: \"immersiveores:vibranium_ore\"; List must have contents; No key type in MapLike[{\"id\":\"immersiveores:vibranium_block\"}]; Unknow",
+          "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+        },
+        {
+          "source": "modrinth-f9vuwq3s-772b03cc",
+          "kind": "feature",
+          "id": "immersiveores:vulpus_geode_placed",
+          "reason": "IllegalStateException: Failed to parse either. First: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: immersiveores:vulpus_block; Second: Not a JSON object: \"immersiveores:vulpus_block\"; Failed to parse either. First: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: immersiveores:vulpus_ore; Second: Not a JSON object: \"immersiveores:vulpus_ore\"; List must have contents; No key type in MapLike[{\"id\":\"immersiveores:vulpus_block\"}]; Unknown registry key ",
+          "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+        }
+      ]
+    },
+    {
+      "id": "modrinth-twsupmsw-f4e84681",
+      "title": "Ore's O' Plenty",
+      "assigned_role": "feature",
+      "candidate_features": 5,
+      "accepted_features": 0,
+      "assigned_role_ready": false,
+      "rejection_count": 5,
+      "archive_sha256": "7d1378a1c63ebe044737a239ce2a608829f7be3329331f141996eb51ef970a70",
+      "asset_sha256": "9d67100baac2a055deb7f4a5531fe0f40c2734b8bbefe21d2fddc177e85b896f",
+      "error_samples": [
+        {
+          "source": "modrinth-twsupmsw-f4e84681",
+          "kind": "feature",
+          "id": "ores:malachite",
+          "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"ores:malachite\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: ores:malachite; Failed to parse either. First: Not a string: {\"id\":\"ores:malachite\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: ores:malachite; Failed to parse either. First: Not a string: {\"id\":\"ores:malachite\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]",
+          "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+        },
+        {
+          "source": "modrinth-twsupmsw-f4e84681",
+          "kind": "feature",
+          "id": "ores:nickelore",
+          "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"ores:nickelore\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: ores:nickelore; Failed to parse either. First: Not a string: {\"id\":\"ores:nickelore\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: ores:nickelore; Failed to parse either. First: Not a string: {\"id\":\"ores:nickelore\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]",
+          "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+        },
+        {
+          "source": "modrinth-twsupmsw-f4e84681",
+          "kind": "feature",
+          "id": "ores:osmiumore",
+          "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"ores:osmiumore\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: ores:osmiumore; Failed to parse either. First: Not a string: {\"id\":\"ores:osmiumore\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: ores:osmiumore; Failed to parse either. First: Not a string: {\"id\":\"ores:osmiumore\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]",
+          "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+        },
+        {
+          "source": "modrinth-twsupmsw-f4e84681",
+          "kind": "feature",
+          "id": "ores:tungstenore",
+          "reason": "IllegalStateException: Failed to parse either. First: Not a string: {\"id\":\"ores:tungstenore\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: ores:tungstenore; Failed to parse either. First: Not a string: {\"id\":\"ores:tungstenore\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecraft:block]: ores:tungstenore; Failed to parse either. First: Not a string: {\"id\":\"ores:tungstenore\"}; Second: Unknown registry key in ResourceKey[minecraft:root / minecr",
+          "location": "knot//com.mojang.serialization.DataResult$Error.getOrThrow(DataResult.java:287)"
+        }
+      ]
+    },
+    {
+      "id": "modrinth-vntedtab-e63f886f",
+      "title": "More ores",
+      "assigned_role": "feature",
+      "candidate_features": 7,
+      "accepted_features": 7,
+      "assigned_role_ready": true,
+      "rejection_count": 0,
+      "archive_sha256": "3b6e8af5cefc6f5d37cfa7bf8c404f6cb879b0d792412502c5e0c1a79392b5aa",
+      "asset_sha256": "dbdf265586b8ef6116fb0752df8bdfcffff2f4ca8341b57ae76a2e64c4c4e1b5",
+      "error_samples": []
+    }
+  ]
+}
