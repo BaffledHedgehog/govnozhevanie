@@ -65,6 +65,11 @@ public final class RelicBalanceMigrationProbe implements ModInitializer {
         check(!LegacyLootEnchantments.repair(loaded),"second recursive pass makes no component changes");
         var ordinary=Items.DIAMOND_PICKAXE.getDefaultInstance();var copy=ordinary.copy();
         check(!LegacyLootEnchantments.repair(ordinary)&&ItemStack.isSameItemSameComponents(ordinary,copy),"ordinary unmarked player gear remains unchanged");
+        var moderate=Items.STONE_HOE.getDefaultInstance();
+        moderate.set(DataComponents.ATTRIBUTE_MODIFIERS,moderate.get(DataComponents.ATTRIBUTE_MODIFIERS).withModifierAdded(Attributes.BLOCK_BREAK_SPEED,new AttributeModifier(Govnoshevanie2.id("artifact/moderate"),5,AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.MAINHAND));
+        mark(moderate,.01);var attrsBefore=moderate.get(DataComponents.ATTRIBUTE_MODIFIERS);double moderateBefore=NexusArtifacts.appraisedQuality(moderate,server);
+        RelicBalanceMigration.repair(moderate,server);
+        check(moderateBefore<1000&&moderate.get(DataComponents.ATTRIBUTE_MODIFIERS).equals(attrsBefore)&&NexusArtifacts.appraisedQuality(moderate,server)==moderateBefore,"moderate legacy relic is preserved even if an old sampled budget was lower");
         artifactMigration();
         savedBag(server);
     }
@@ -91,7 +96,7 @@ public final class RelicBalanceMigrationProbe implements ModInitializer {
     }
     private void artifactMigration(){
         var records=new ArrayList<Map<String,Object>>();
-        for(double original:new double[]{4,45.4485773237064,64,943.5192512675936,5530809.652967363,850064639985.3052,1e100}){
+        for(double original:new double[]{4,45.4485773237064,64,943.5192512675936,999999,1000000,5530809.652967363,850064639985.3052,1e100}){
             long seed=2381;
             var artifact=ArtifactItems.create(original,seed);
             CustomData.update(DataComponents.CUSTOM_DATA,artifact,root->{
@@ -103,7 +108,7 @@ public final class RelicBalanceMigrationProbe implements ModInitializer {
             var before=artifact.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty("gv2_passive_artifact");
             ArtifactItems.refresh(artifact);double corrected=ArtifactItems.original(artifact);
             check(ArtifactItems.isArtifact(artifact)&&ArtifactItems.level(artifact)==level&&Math.abs(ArtifactProgression.progress(corrected,ArtifactItems.value(artifact))-progress)<1e-12,"legacy artifact preserves level and fractional progress: original="+original);
-            check(original<=64?corrected==original:corrected<original&&corrected>64,"ordinary values stay intact; excess compresses continuously without a fixed cap");
+            check(original<ArtifactItems.LEGACY_REBALANCE_THRESHOLD?corrected==original:corrected<original&&corrected>64,"values below one million stay intact; only largest legacy values compress without a fixed cap");
             var fresh=ArtifactItems.create(corrected,seed);
             var expected=fresh.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty("gv2_passive_artifact");
             var after=artifact.getOrDefault(DataComponents.CUSTOM_DATA,CustomData.EMPTY).copyTag().getCompoundOrEmpty("gv2_passive_artifact");
@@ -112,7 +117,7 @@ public final class RelicBalanceMigrationProbe implements ModInitializer {
                 check(after.getStringOr("stat_"+i,"").equals(before.getStringOr("stat_"+i,""))&&Math.abs(actual-wanted)<=1e-10*Math.max(1,wanted),"sealed stat choice/roll factor retained at corrected strength: stat="+i);
             }
             check(Math.abs(ArtifactItems.invested(artifact)/corrected-2)<1e-10,"raw consumed value retains its normalized investment ratio");
-            if(original>64)check(after.getCompoundOrEmpty("economy_backup").equals(before),"legacy artifact receipt retains exact original fields");
+            if(original>=ArtifactItems.LEGACY_REBALANCE_THRESHOLD)check(after.getCompoundOrEmpty("economy_backup").equals(before),"legacy artifact receipt retains exact original fields");
             var once=artifact.copy();ArtifactItems.refresh(artifact);
             check(ItemStack.isSameItemSameComponents(artifact,once),"artifact migration is idempotent");
             records.add(Map.of("original_before",original,"original_after",corrected,"level",level,"progress",progress));

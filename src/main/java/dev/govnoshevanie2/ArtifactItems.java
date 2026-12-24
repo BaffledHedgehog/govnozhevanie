@@ -15,6 +15,7 @@ public final class ArtifactItems {
     private static final int CRITICAL_DAMAGE_VERSION=1;
     private static final int VALUE_CURVE_VERSION=1;
     private static final int ECONOMY_VERSION=1;
+    static final double LEGACY_REBALANCE_THRESHOLD=1_000_000;
     private ArtifactItems() {}
     private static CompoundTag data(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getCompoundOrEmpty(MARKER); }
     public static boolean isArtifact(ItemStack stack) {
@@ -229,7 +230,7 @@ public final class ArtifactItems {
             if(corrected<oldOriginal){
                 // Provenance of the nine consumed relics was never stored. Keep the sealed
                 // stat choices, roll factors, level, fractional progress and spent-value ratio.
-                // Only legacy excess over the existing high-value curve breakpoint is compressed.
+                // Only the largest legacy artifacts are eligible; ordinary saved rolls stay intact.
                 double ratio=corrected/oldOriginal;
                 balanced.put("economy_backup",saved.copy());
                 balanced.putDouble("original",corrected);
@@ -247,9 +248,9 @@ public final class ArtifactItems {
         }
         CustomData.update(DataComponents.CUSTOM_DATA,stack,root->root.put(MARKER,balanced));
     }
-    /** Unbounded, continuous migration curve; ordinary original values through64 are untouched. */
+    /** Targeted legacy repair only; values below one million are preserved verbatim. */
     static double legacyOriginal(double value){
-        return value<=64?value:64+9/Math.log(5)*Math.log1p((value-64)/9*Math.log(5));
+        return value<LEGACY_REBALANCE_THRESHOLD?value:64+9/Math.log(5)*Math.log1p((value-64)/9*Math.log(5));
     }
     private static boolean relative(CompoundTag tag,int index) {
         String id=tag.getStringOr("stat_"+index,"");

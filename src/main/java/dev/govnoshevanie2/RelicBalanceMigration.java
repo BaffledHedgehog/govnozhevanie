@@ -9,6 +9,7 @@ import net.minecraft.world.item.component.CustomData;
 /** One-time repair of saved generated bonuses, using the original sampled budget when available. */
 final class RelicBalanceMigration {
     static final int VERSION=1;
+    static final double MINIMUM_QUALITY=1_000;
     private static final String MARKER="gv2_nexus_artifact";
     private RelicBalanceMigration() {}
 
@@ -18,6 +19,9 @@ final class RelicBalanceMigration {
         if(saved.getIntOr("legacy_balance_version",0)>=VERSION)return false;
         if(saved.getBooleanOr("budget_within",false)){
             mark(stack);return true; // Already produced by the complete, tested creation budget.
+        }
+        if(NexusArtifacts.appraisedQuality(stack,server)<MINIMUM_QUALITY){
+            mark(stack);return true; // User requested correcting only the largest existing outliers.
         }
         var source=stack.copy();
         var candidate=source.copy();

@@ -102,6 +102,10 @@ Smelting output, experience and speed are zero-based furnace ratings. The last p
 
 ## Saved-item rebalance (24 December 2026)
 
+Only the largest legacy rolls are eligible: actual relic quality at least1000
+and crafted artifact original value at least1000000. Smaller rolls remain intact
+even when their older sampled budget was lower.
+
 Old relic creation used exponential powers without a complete final budget. The
 current creation budget does not retroactively fix those saved components.
 `RelicBalanceMigration` now calibrates legacy items against their persisted
@@ -125,14 +129,14 @@ the old generated state for recovery, excluding unrelated cargo and lore.
 
 Old crafted artifacts never recorded their nine consumed relics, so exact
 ingredient-based reconstruction is impossible. Their legacy original value x
-uses the continuous unbounded correction:
+uses this targeted unbounded correction:
 
 ```
-x <= 64: x
-x > 64: 64 + 9 / ln(5) * ln(1 + (x - 64) / 9 * ln(5))
+x < 1000000: x
+x >= 1000000: 64 + 9 / ln(5) * ln(1 + (x - 64) / 9 * ln(5))
 ```
 
-Values through64 are unchanged. Stat IDs, relative/flat forms, sealed roll
+Values below one million are unchanged. Stat IDs, relative/flat forms, sealed roll
 factors, reached level, fractional level progress and normalized consumed-value
 investment survive. Bases are rescaled with each stat's current value curve;
 repaired donors cannot credit their obsolete billions in the anvil. The complete
