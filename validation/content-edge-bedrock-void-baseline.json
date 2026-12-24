@@ -1,0 +1,15 @@
+{
+  "error": "java.lang.AssertionError: standalone void damage passes through in full (actual=9.994507E-4, expected=4.0)",
+  "checks": [
+    "bedrock piglin retains its native armor during damage checks",
+    "native hit accepted: minecraft:generic",
+    "ordinary damage remains capped at 0.001 HP (actual=9.994507E-4, expected=0.001)",
+    "native hit accepted: minecraft:magic",
+    "armor-bypassing magic still obeys the cap (actual=9.994507E-4, expected=0.001)",
+    "native void source bypasses invulnerability",
+    "native hit accepted: minecraft:out_of_world"
+  ],
+  "status": "FAIL",
+  "tested_mod_sha256": "87d03f2c870c68719f5683c2ef20f9161ffae363db6b0c309be8725bb7bce61e",
+  "world_and_ledger_saved": true
+}

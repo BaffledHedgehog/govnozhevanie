@@ -80,6 +80,10 @@ public final class ArtifactCombat {
         return attack != null && attack.victim == victim && attack.source == source;
     }
 
+    public static float invulnerabilityBypassingDamage(LivingEntity victim, DamageSource source) {
+        return applies(victim, source) ? ACTIVE.get().invulnerabilityBypassingDamage : 0;
+    }
+
     public static float baseArmor(LivingEntity victim, DamageSource source, float totalAmount) {
         Attack attack = ACTIVE.get();
         if (!applies(victim, source)) return totalAmount;
@@ -93,6 +97,7 @@ public final class ArtifactCombat {
         if (!applies(victim, source) || attack.totalRaw() <= 0 || attack.preArmorInput() <= 0) return baseAfterMagic;
         double commonScale = attack.preArmorInput() / attack.totalRaw();
         double bonusAfterProtection = 0;
+        double bypassingInvulnerability = 0;
         float armor = victim.getArmorValue();
         float toughness = (float)victim.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
         float armorWear = 0;
@@ -110,8 +115,12 @@ public final class ArtifactCombat {
                 afterArmor = CombatRules.getDamageAfterAbsorb(victim, component, part.source(), armor, toughness);
                 armorWear += component;
             }
-            bonusAfterProtection += access.gv2$magicAbsorb(part.source(), afterArmor);
+            float protectedComponent = access.gv2$magicAbsorb(part.source(), afterArmor);
+            bonusAfterProtection += protectedComponent;
+            if (part.source().is(DamageTypeTags.BYPASSES_INVULNERABILITY))
+                bypassingInvulnerability += protectedComponent;
         }
+        attack.invulnerabilityBypassingDamage = (float)Math.min(Float.MAX_VALUE, bypassingInvulnerability);
         if (armorWear > 0) access.gv2$hurtArmor(source, armorWear);
         return (float)Math.min(Float.MAX_VALUE, baseAfterMagic + bonusAfterProtection);
     }
@@ -127,6 +136,7 @@ public final class ArtifactCombat {
         private final DamageSource source;
         private final float base;
         private float preArmorInput;
+        private float invulnerabilityBypassingDamage;
         private double totalRaw;
         private final java.util.ArrayList<Part> parts = new java.util.ArrayList<>(6);
         private Attack(Attack previous, LivingEntity victim, DamageSource source, float base) {

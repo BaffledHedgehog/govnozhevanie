@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "checks": [
+    "bedrock piglin retains its native armor during damage checks",
+    "native hit accepted: minecraft:generic",
+    "ordinary damage remains capped at 0.001 HP (actual=9.994507E-4, expected=0.001)",
+    "native hit accepted: minecraft:magic",
+    "armor-bypassing magic still obeys the cap (actual=9.994507E-4, expected=0.001)",
+    "native void source bypasses invulnerability",
+    "native hit accepted: minecraft:out_of_world",
+    "standalone void damage passes through in full (actual=4.0, expected=4.0)",
+    "native hit accepted: minecraft:generic",
+    "ordinary unarmored zombified piglin retains normal damage (actual=2.0, expected=2.0)",
+    "native hit accepted: minecraft:player_attack",
+    "non-void mixed melee damage shares one cap (actual=9.994507E-4, expected=0.001)",
+    "native hit accepted: minecraft:player_attack",
+    "mixed melee hit deals 4 void HP plus at most 0.001 non-void HP (actual=4.0009995, expected=4.001)",
+    "native hit accepted: minecraft:arrow",
+    "mixed projectile hit deals 3 void HP plus at most 0.001 non-void HP (actual=3.0009995, expected=3.001)",
+    "native hit accepted: minecraft:generic",
+    "void component state does not leak into a later ordinary hit (actual=9.994507E-4, expected=0.001)",
+    "lethal void damage kills a bedrock piglin",
+    "native kill damage also bypasses the cap",
+    "composite attack state is cleared after all native hits"
+  ],
+  "error": "",
+  "tested_mod_sha256": "de1c2340d8700533d9de01b9cef9fdccbe89097bd61d916add17d954801d6dad",
+  "world_and_ledger_saved": true,
+  "full_offline_build": "PASS: scripts/build.ps1 -Offline, including generationRulesTest",
+  "negative_control": "content-edge-bedrock-void-baseline.json: old cap reduces a native 4 HP void hit to about 0.001 HP",
+  "remote_deployed": false
+}

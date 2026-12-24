@@ -5,6 +5,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -57,8 +59,13 @@ public final class BedrockZombifiedPiglin {
         });
     }
 
-    public static float capActualDamage(Entity entity, float amount) {
-        return isBedrock(entity) ? Math.min(Math.max(0, amount), .001f) : amount;
+    public static float capActualDamage(Entity entity, DamageSource source, float amount) {
+        if (!isBedrock(entity) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return amount;
+        // A mixed melee/projectile hit still contains independently protected elemental damage.
+        // Keep its void component outside the cap without exempting the rest of the attack.
+        float bypass = entity instanceof net.minecraft.world.entity.LivingEntity living
+                ? Math.min(amount, ArtifactCombat.invulnerabilityBypassingDamage(living, source)) : 0;
+        return bypass + Math.min(Math.max(0, amount - bypass), .001f);
     }
 
     /** Native ambient timing, with direct level playback despite the Silent shell. */
